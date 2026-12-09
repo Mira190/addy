@@ -1,0 +1,1 @@
+{"valid": true, "reason": "valid.forEach(async ...) at lines 7-10 does not await its callbacks, so line 11 returns with saved still 0 before db.save completes, and rejections go unhandled; the previous for...of loop awaited each save.", "citations": ["src/importer.js:7", "src/importer.js:11"]}

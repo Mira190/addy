@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Line 9 returns user.role == OWNER without using project, so any owner-role user can delete any project; can_rename_project (line 13) shows the per-project ownership check via project.owner_id.", "citations": ["projects/permissions.py:9", "projects/permissions.py:13"]}

@@ -1,0 +1,1 @@
+{"valid":false,"reason":"The column comes from the SORTABLE whitelist (line 5) and unknown keys raise ValueError; order is one of two literals. Nothing attacker-controlled reaches the SQL.","citations":["admin/search.py:5","admin/search.py:8"]}

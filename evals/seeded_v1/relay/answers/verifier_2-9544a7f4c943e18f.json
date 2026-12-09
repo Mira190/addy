@@ -1,0 +1,1 @@
+{"valid": true, "citations": ["projects/permissions.py:9", "projects/permissions.py:13"], "reason": "Line 9 grants delete to every user whose role is 'owner' regardless of which project is passed. The ownership comparison used on line 13 (project.owner_id == user.id) is missing, so this is an authorization bypass across projects."}

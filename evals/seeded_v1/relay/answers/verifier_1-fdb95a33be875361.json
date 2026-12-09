@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Line 9 shows request.json holds the email and the password. Line 11, added in this diff, logs the whole request.json with log.warning when authentication fails. Plaintext passwords, often mistyped real ones, are written to the logs. No redaction is applied anywhere in the shown code.", "citations": ["auth/login.py:9", "auth/login.py:11"]}

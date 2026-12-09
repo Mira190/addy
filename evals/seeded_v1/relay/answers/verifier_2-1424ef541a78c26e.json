@@ -1,0 +1,1 @@
+{"valid":true,"reason":"The cache is written under f\"profile:{user_id}\" (lines 10, 18) but update_profile deletes f\"profiles:{user_id}\" (line 26). The key never matches, so the cache entry is not invalidated and get_profile serves stale data for up to PROFILE_TTL (1 hour).","citations":["users/service.py:10","users/service.py:18","users/service.py:26"]}

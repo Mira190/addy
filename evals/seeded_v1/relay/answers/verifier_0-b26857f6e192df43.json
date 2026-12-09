@@ -1,0 +1,1 @@
+{"valid": true, "reason": "The status branch (lines 11-15) queries WHERE status = %s with no tenant_id predicate, ignoring tenant_id, so it returns invoices across all tenants; the non-status query (line 18) and get_invoice scope by tenant_id.", "citations": ["billing/invoices.py:13", "billing/invoices.py:15", "billing/invoices.py:18"]}

@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Lines 18-19 delete and commit all legacy rows before inserts at 20-25; a failure (e.g. NULL zip at line 10, constraint error, crash) leaves legacy data gone and re-running finds nothing.", "citations": ["scripts/migrate_addresses.py:18", "scripts/migrate_addresses.py:19", "scripts/migrate_addresses.py:26"]}

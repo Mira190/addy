@@ -1,0 +1,1 @@
+{"valid": true, "citations": ["billing/split.py:5", "billing/split.py:6"], "reason": "Floor division at line 5 with a uniform share at line 6 loses up to len(payers)-1 cents; the returned dict does not sum to total_cents (100 over 3 gives 99). The function has no remainder handling, so this is a real defect for billing."}

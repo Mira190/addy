@@ -1,0 +1,1 @@
+{"valid":false,"reason":"Every attempt sends the same idempotency_key=order-{order.id} (line 14), and the provider dedupes on it (comment lines 9-10), so a retry returns the original charge instead of creating a second one.","citations":["payments/charge.py:14","payments/charge.py:9"]}

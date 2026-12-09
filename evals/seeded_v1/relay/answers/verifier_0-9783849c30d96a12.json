@@ -1,0 +1,1 @@
+{"valid":false,"reason":"Only values from the fixed SORTABLE allowlist reach the f-string. Any other sort raises ValueError, and the direction is mapped to the literal ASC or DESC. The search term and limit are bound parameters. The user cannot inject SQL.","citations":["admin/search.py:1","admin/search.py:5-8","admin/search.py:11"]}

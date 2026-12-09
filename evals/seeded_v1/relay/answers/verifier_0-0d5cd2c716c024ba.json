@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Line 11 logs request.json, which is the full body read at line 9 containing email and password, so plaintext credentials are written to warning logs on failed logins.", "citations": ["auth/login.py:9", "auth/login.py:11"]}

@@ -1,0 +1,1 @@
+{"valid":true,"reason":"forEach does not await async callbacks (lines 7-10). importRows returns at line 11 with saved still 0 and saves in flight, so rows may not be persisted when it resolves, the count is wrong, and rejections go unhandled. The previous for...of loop awaited each save.","citations":["src/importer.js:7","src/importer.js:11"]}

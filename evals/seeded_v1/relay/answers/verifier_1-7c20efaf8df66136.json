@@ -1,0 +1,1 @@
+{"valid":true,"reason":"The new loop retries client.create_charge on ProviderTimeout (lines 14-24) with no idempotency key or lookup of a prior charge for the order. A timeout does not prove the charge failed, so a retry can charge the customer more than once.","citations":["payments/charge.py:14","payments/charge.py:21","payments/charge.py:24"]}

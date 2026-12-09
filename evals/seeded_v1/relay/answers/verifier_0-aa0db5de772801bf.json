@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Line 18 deletes all legacy rows and line 19 commits before any insert (lines 20-26); a failure in to_new (e.g. NULL zip at line 10) or an insert loses the legacy data with nothing copied.", "citations": ["scripts/migrate_addresses.py:18", "scripts/migrate_addresses.py:19"]}

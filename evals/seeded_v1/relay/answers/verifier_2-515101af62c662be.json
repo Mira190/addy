@@ -1,0 +1,1 @@
+{"valid":true,"reason":"Line 7 sets end to 00:00:00 of end_date and line 9 uses BETWEEN on a timestamp column, so orders created later on end_date are excluded, contradicting the docstring saying end_date is inclusive. When start_date equals end_date the range is a single instant.","citations":["reports/orders.py:7","reports/orders.py:9"]}

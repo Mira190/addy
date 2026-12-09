@@ -1,0 +1,1 @@
+{"valid":true,"reason":"The new status branch (lines 11-15) queries WHERE status = %s with no tenant_id condition and passes only (status, limit), so tenant_id is unused and invoices from all tenants are returned; the non-status path (line 18) and get_invoice scope by tenant_id.","citations":["billing/invoices.py:13","billing/invoices.py:15","billing/invoices.py:18"]}

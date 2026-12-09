@@ -1,0 +1,1 @@
+{"valid":true,"reason":"On ProviderTimeout (line 21) the loop calls client.create_charge again (lines 14-18) with the same arguments and no idempotency key or existing-charge check. The provider may have processed the timed-out request, so retries can duplicate the charge.","citations":["payments/charge.py:14","payments/charge.py:21","payments/charge.py:24"]}

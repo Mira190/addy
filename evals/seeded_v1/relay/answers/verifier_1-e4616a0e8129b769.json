@@ -1,0 +1,1 @@
+{"valid": false, "reason": "Line 9 lowercases only the domain, with domain.lower(). The local part is kept as is. test_lowercases_domain_only asserts that ' Bob@Example.COM ' becomes 'Bob@example.com'. The claim that the whole address is lowercased is false.", "citations": ["accounts/signup.py:9", "tests/test_signup.py:13"]}

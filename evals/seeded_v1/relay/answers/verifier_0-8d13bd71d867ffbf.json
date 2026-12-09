@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Line 11 logs request.json, which contains the email and password read at line 9, putting plaintext credentials in logs.", "citations": ["auth/login.py:9", "auth/login.py:11"]}

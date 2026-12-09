@@ -1,0 +1,1 @@
+{"valid":true,"reason":"forEach discards the promises from the async callback, so line 11 returns before any db.save finishes. saved is 0 at return time, the caller cannot know when rows are persisted, and save rejections become unhandled. The original for...of loop awaited each save.","citations":["src/importer.js:7","src/importer.js:11"]}

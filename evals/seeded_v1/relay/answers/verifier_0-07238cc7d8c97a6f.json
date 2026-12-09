@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Validation now requires page>=1 and docstring says page=1 is first, but start = page*size at line 7 is unchanged, so page=1 starts at index size and skips the first page; items[0:size] is unreachable.", "citations": ["search/paging.py:5", "search/paging.py:7"]}

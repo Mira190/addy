@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Line 9 returns user.role == OWNER without referencing project, so any user with the owner role can delete any project, whereas can_rename_project checks project.owner_id == user.id for ownership.", "citations": ["projects/permissions.py:9", "projects/permissions.py:13"]}

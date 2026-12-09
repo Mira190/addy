@@ -1,0 +1,1 @@
+{"valid": true, "reason": "forEach(async ...) at lines 7-10 ignores the callback promises, so line 11 returns before db.save completes with saved still 0, and rejections are unhandled.", "citations": ["src/importer.js:7", "src/importer.js:11"]}

@@ -1,0 +1,1 @@
+{"valid":true,"reason":"Pages are now 1-based (lines 1-2, 5) but line 7 still computes start = page * size, so page=1 returns items[size:2*size] and the first page is unreachable.","citations":["search/paging.py:5","search/paging.py:7"]}

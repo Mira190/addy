@@ -1,0 +1,1 @@
+{"valid":true,"reason":"valid.forEach(async ...) does not await its callbacks, so importRows reaches line 11 and returns saved as 0 before db.save calls complete; rows are persisted after the response and rejections from db.save are unhandled. The previous for...of loop awaited each save.","citations":["src/importer.js:7","src/importer.js:9","src/importer.js:11"]}

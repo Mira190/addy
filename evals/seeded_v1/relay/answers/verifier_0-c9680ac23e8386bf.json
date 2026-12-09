@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Line 11 reads SESSION_TTL_SECONDS (seconds) and line 12 adds it directly to now_ms() (milliseconds, line 7); the removed constant was in ms. Sessions expire after ~28.8s instead of 8h, as is_valid (line 16) compares against the ms clock.", "citations": ["auth/session.py:7", "auth/session.py:11", "auth/session.py:12", "auth/session.py:16"]}

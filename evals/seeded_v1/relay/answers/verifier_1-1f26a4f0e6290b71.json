@@ -1,0 +1,1 @@
+{"valid":true,"reason":"The sort parameter is interpolated directly into the SQL via an f-string in ORDER BY with no allowlist or validation (only direction is normalized), so a caller-controlled sort value allows SQL injection. No guard is shown anywhere in the code.","citations":["admin/search.py:5"]}

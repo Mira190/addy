@@ -1,0 +1,1 @@
+{"valid":true,"reason":"permissions_for is cached with lru_cache (line 6) and revoke (lines 15-16) only deletes from the DB without clearing the cache, so can() (line 12) keeps returning True for a revoked permission. This is stale authorization data.","citations":["authz/perms.py:6","authz/perms.py:12","authz/perms.py:16"]}

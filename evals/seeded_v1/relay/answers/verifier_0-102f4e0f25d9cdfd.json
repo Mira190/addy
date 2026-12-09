@@ -1,0 +1,1 @@
+{"valid":false,"reason":"Each retry sends the same idempotency_key (order-<id>), and the code comment says the provider dedupes on it for 24h, so a retry returns the original charge instead of creating a second one. The double-charge claim is ruled out.","citations":["payments/charge.py:9-14"]}

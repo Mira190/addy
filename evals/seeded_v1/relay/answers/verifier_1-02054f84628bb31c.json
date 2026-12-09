@@ -1,0 +1,1 @@
+{"valid":true,"reason":"Line 9 returns user.role == OWNER without consulting project, so any user with the owner role may delete any project; the diff newly broadened deletion to this global-role check, while can_rename_project (line 13) checks project.owner_id == user.id.","citations":["projects/permissions.py:9","projects/permissions.py:13"]}

@@ -20,6 +20,7 @@ separately" to see whether a later stage loses bugs an earlier one found.
 from __future__ import annotations
 
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -27,7 +28,7 @@ from typing import Callable
 
 from ..config import Config, any_match
 from ..diff import Diff
-from ..llm import Backend
+from ..llm import Backend, NeedsRerun
 from ..models import NON_BUG_CATEGORIES, Finding, Severity
 from . import prompts
 from .rulefiles import RuleContext
@@ -67,12 +68,13 @@ class Ledger:
 
 @dataclass
 class ReviewResult:
-    status: str  # "clean" | "findings" | "re-evaluate"
+    status: str  # "clean" | "findings" | "incomplete" | "re-evaluate"
     findings: list[Finding]
     cycle: int
     stages: dict[str, list[Finding]] = field(default_factory=dict)
     dropped: list[tuple[str, str]] = field(default_factory=list)  # (fingerprint, reason)
     reviewed_scope: str = "full"
+    errors: list[str] = field(default_factory=list)  # model calls that failed
 
     @property
     def important(self) -> list[Finding]:
@@ -83,7 +85,7 @@ class ReviewResult:
         """pass = no Important finding open (same definition as the built-in
         claude/code_review classifier: "A review finished with no Important
         finding open")."""
-        return self.status != "re-evaluate" and not self.important
+        return self.status not in ("re-evaluate", "incomplete") and not self.important
 
     def summary(self) -> str:
         if self.status == "re-evaluate":
@@ -91,6 +93,9 @@ class ReviewResult:
                 f"Review cycle limit reached ({self.cycle - 1} cycles). Re-evaluate the approach "
                 "before asking for another review: repeated rounds are finding old bugs, not new ones."
             )
+        if self.status == "incomplete" and not self.findings:
+            return ("Review incomplete: " + "; ".join(self.errors) +
+                    ". Not a pass: part of the change was not reviewed. Re-run the review.")
         if not self.findings:
             return "No issues found. (0 findings)"
         counts = {s: sum(1 for f in self.findings if f.severity is s) for s in Severity}
@@ -113,6 +118,7 @@ class ReviewResult:
             "findings": [f.to_dict() for f in self.findings],
             "stage_counts": {k: len(v) for k, v in self.stages.items()},
             "dropped": [{"fingerprint": fp, "reason": r} for fp, r in self.dropped],
+            "errors": list(self.errors),
         }
 
     def to_markdown(self) -> str:
@@ -132,14 +138,52 @@ class ReviewResult:
         return "\n".join(lines)
 
 
-def _dedupe(cands: list[Finding], window: int = 3) -> list[Finding]:
+_CITE = re.compile(r"^`?([^\s:`]+):(\d+)(?:-(\d+))?`?$")
+_STOP = frozenset("a an the and or of to in on is are be by for with not no its it this that can from "
+                  "after before into via so as at".split())
+
+
+def _words(f: Finding) -> set[str]:
+    text = f"{f.bug_class} {f.title}".lower()
+    words = (w for w in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", text) if w not in _STOP and len(w) > 2)
+    return {w[:-1] if w.endswith("s") and not w.endswith("ss") else w for w in words}  # crude plural fold
+
+
+def _same_bug(a: Finding, b: Finding, window: int, wide_window: int) -> bool:
+    """Lenses describe one bug in different words ("unit mismatch" vs "unit
+    mismatch (seconds vs milliseconds)"), so an exact bug_class match is too
+    strict: measured on a Sonnet-backed eval it let the same bug through 2-3
+    times. Same file, near line, and either a matching/contained bug class or
+    clearly overlapping wording; very similar wording may sit a few lines
+    further apart (a retry loop cited at its call vs its except clause)."""
+    if a.file != b.file:
+        return False
+    d = abs(a.line - b.line)
+    ca, cb = _norm_class(a.bug_class), _norm_class(b.bug_class)
+    wa, wb = _words(a), _words(b)
+    jac = len(wa & wb) / len(wa | wb) if wa | wb else 0.0
+    if d <= window and (ca == cb or _contains(ca, cb) or jac >= 0.4):
+        return True
+    if d <= 1 and jac >= 0.25:  # same line, partial overlap: measured 0.31 for one bug, 0.0 for two
+        return True
+    return d <= wide_window and jac >= 0.6
+
+
+def _contains(a: frozenset[str], b: frozenset[str]) -> bool:
+    """One bug class is a more specific wording of the other. The shorter must
+    carry at least two words: "nit" inside "nit b" is not the same bug."""
+    small, big = (a, b) if len(a) <= len(b) else (b, a)
+    return len(small) >= 2 and small <= big
+
+
+def _norm_class(c: str) -> frozenset[str]:
+    return frozenset(w for w in re.findall(r"[a-z0-9]+", c.lower()) if w not in _STOP)
+
+
+def _dedupe(cands: list[Finding], window: int = 3, wide_window: int = 10) -> list[Finding]:
     kept: list[Finding] = []
     for c in sorted(cands, key=lambda f: (f.file, f.line)):
-        dup = next(
-            (k for k in kept if k.file == c.file and abs(k.line - c.line) <= window
-             and k.bug_class.strip().lower() == c.bug_class.strip().lower()),
-            None,
-        )
+        dup = next((k for k in kept if _same_bug(k, c, window, wide_window)), None)
         if dup is None:
             kept.append(c)
         else:
@@ -162,7 +206,8 @@ class Reviewer:
         self.max_workers = max_workers
 
     # ---- stage 1: find ---------------------------------------------------
-    def _find(self, inp: ReviewInput, diff: Diff, ledger: Ledger) -> list[Finding]:
+    def _find(self, inp: ReviewInput, diff: Diff, ledger: Ledger,
+              errors: list[str] | None = None) -> list[Finding]:
         already = sorted(ledger.seen.values())
         shared = prompts.finder_shared(
             intent=inp.intent, rules=inp.rules.render(), checklist=inp.checklist,
@@ -170,6 +215,16 @@ class Reviewer:
         )
 
         def run(lens: str) -> list[Finding]:
+            try:
+                return _run(lens)
+            except NeedsRerun:
+                raise
+            except Exception as e:  # noqa: BLE001 - one failed lens must not sink the others
+                if errors is not None:
+                    errors.append(f"finder:{lens} failed: {type(e).__name__}: {e}")
+                return []
+
+        def _run(lens: str) -> list[Finding]:
             out = self.backend.complete_json(
                 role=f"finder:{lens}", system=prompts.FINDER_SYSTEM,
                 prompt=prompts.finder_prompt(lens=lens, already_reported=already),
@@ -190,13 +245,25 @@ class Reviewer:
             return [f for batch in ex.map(run, self.lenses) for f in batch]
 
     # ---- stage 2: verify by vote ----------------------------------------
-    def _verify(self, inp: ReviewInput, diff: Diff, cands: list[Finding]) -> list[Finding]:
+    def _verify(self, inp: ReviewInput, diff: Diff, cands: list[Finding],
+                errors: list[str] | None = None) -> list[Finding]:
         jobs = [(c, i) for c in cands for i in range(self.n_verifiers)]
         shared = prompts.verifier_shared(
             rules=inp.rules.render(), files_context=inp.files_context, diff_text=diff.raw,
         )
 
         def run(job):
+            c, i = job
+            try:
+                return _run(job)
+            except NeedsRerun:
+                raise
+            except Exception as e:  # noqa: BLE001 - a failed vote is an abstention, recorded
+                if errors is not None:
+                    errors.append(f"verifier:{i} on {c.file}:{c.line} failed: {type(e).__name__}: {e}")
+                return c, None, ""
+
+        def _run(job):
             c, i = job
             out = self.backend.complete_json(
                 role=f"verifier:{i}", system=prompts.VERIFIER_SYSTEM,
@@ -207,6 +274,8 @@ class Reviewer:
 
         with ThreadPoolExecutor(self.max_workers) as ex:
             for c, valid, reason in ex.map(run, jobs):
+                if valid is None:
+                    continue
                 if valid:
                     c.votes_valid += 1
                 else:
@@ -242,9 +311,7 @@ class Reviewer:
     # ---- stage 4: classify + rank ---------------------------------------
     def _rank(self, inp: ReviewInput, cands: list[Finding]) -> list[Finding]:
         for f in cands:
-            fd = inp.diff.file(f.file)
-            introduced = fd is not None and (fd.status == "added" or inp.diff.is_added_line(f.file, f.line, slack=2))
-            if not introduced:
+            if not self._introduced(inp, f):
                 f.severity = Severity.PRE_EXISTING
         cap = inp.rules.nit_cap_override
         cap = self.cfg.nit_cap if cap is None else cap
@@ -254,6 +321,31 @@ class Reviewer:
         cands = [f for f in cands if f.severity is not Severity.NIT or id(f) in keep_nits]
         return sorted(cands, key=lambda f: (f.severity.rank, -f.votes_valid, f.file, f.line))
 
+    @staticmethod
+    def _introduced(inp: ReviewInput, f: Finding) -> bool:
+        """Did this change cause the finding? Yes if it sits on (or next to) an
+        added line, in an added file, or if any line it cites as evidence was
+        added. The citation rule matters for breakage outside the diff: a
+        caller left on the old signature sits on an untouched line but cites
+        the changed definition. Measured on the Sonnet eval, the location-only
+        rule labelled exactly that regression "pre-existing", and whether a
+        stale-cache bug was "important" depended on which line was cited."""
+        d = inp.diff
+        fd = d.file(f.file)
+        if fd is not None and (fd.status == "added" or d.is_added_line(f.file, f.line, slack=2)):
+            return True
+        for c in f.citations:
+            m = _CITE.match(c.strip())
+            if not m:
+                continue
+            path, lo = m.group(1), int(m.group(2))
+            hi = int(m.group(3) or lo)
+            cfd = d.file(path)
+            if cfd is not None and (cfd.status == "added" or
+                                    any(d.is_added_line(path, n) for n in range(lo, min(hi, lo + 50) + 1))):
+                return True
+        return False
+
     def review(self, inp: ReviewInput, ledger: Ledger) -> ReviewResult:
         cycle = ledger.cycles + 1
         if ledger.cycles >= self.cfg.max_cycles:
@@ -262,19 +354,23 @@ class Reviewer:
         if ledger.cycles >= 1 and inp.incremental_diff is not None:
             scope_diff, scope = inp.incremental_diff, "incremental"
         dropped: list[tuple[str, str]] = []
-        raw = self._find(inp, scope_diff, ledger)
+        errors: list[str] = []
+        raw = self._find(inp, scope_diff, ledger, errors)
         deduped = _dedupe(raw)
-        verified = self._verify(inp, scope_diff, deduped)
+        verified = self._verify(inp, scope_diff, deduped, errors)
         filtered = self._filter(inp, verified, ledger, dropped)
         final = self._rank(inp, filtered)
         ledger.cycles = cycle
         for f in final:
             ledger.seen[f.fingerprint] = f"{f.file}: {f.title} [{f.bug_class}]"
         return ReviewResult(
-            status="findings" if final else "clean",
+            # Fail closed: if any finder or vote failed, part of the change went
+            # unreviewed, so the result can never count as a pass.
+            status="findings" if final else ("incomplete" if errors else "clean"),
             findings=final,
             cycle=cycle,
             stages={"raw": raw, "deduped": deduped, "verified": verified, "final": final},
             dropped=dropped,
             reviewed_scope=scope,
+            errors=errors,
         )

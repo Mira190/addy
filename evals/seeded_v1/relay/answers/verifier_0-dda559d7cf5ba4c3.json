@@ -1,0 +1,1 @@
+{"valid": true, "reason": "SESSION_TTL_SECONDS (line 11) is seconds but is added directly to now_ms() (line 7, milliseconds) at line 12, so sessions last ttl milliseconds (~28.8s for 8h).", "citations": ["auth/session.py:7", "auth/session.py:11", "auth/session.py:12"]}

@@ -1,0 +1,1 @@
+{"valid":true,"reason":"Pages were changed to 1-based (default page=1, validation page>=1), but line 7 still computes start = page * size, so page=1 returns items[size:2*size] and the first page is unreachable; every page is shifted by one.","citations":["search/paging.py:5","search/paging.py:7"]}

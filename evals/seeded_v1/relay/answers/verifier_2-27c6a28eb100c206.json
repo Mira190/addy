@@ -1,0 +1,1 @@
+{"valid":true,"reason":"Page is validated as >= 1 (line 5) but line 7 still uses start = page * size, so page=1 starts at index size and the first page is skipped.","citations":["search/paging.py:7","search/paging.py:5"]}

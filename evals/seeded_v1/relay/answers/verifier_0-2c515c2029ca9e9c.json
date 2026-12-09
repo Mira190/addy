@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Lines 18-19 delete all legacy_addresses rows and commit before the inserts at 20-26; a failure in to_new (e.g. zip None) or an insert leaves legacy data permanently deleted and the new table partially filled.", "citations": ["scripts/migrate_addresses.py:18", "scripts/migrate_addresses.py:19", "scripts/migrate_addresses.py:26"]}

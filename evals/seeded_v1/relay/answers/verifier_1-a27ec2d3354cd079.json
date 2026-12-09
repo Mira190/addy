@@ -1,0 +1,1 @@
+{"valid":true,"reason":"The status branch (lines 11-15) queries WHERE status = %s with params (status, limit) and never uses tenant_id, so it returns invoices from all tenants; the unfiltered path (line 18) and get_invoice (line 24) scope by tenant_id.","citations":["billing/invoices.py:13","billing/invoices.py:15","billing/invoices.py:18","billing/invoices.py:24"]}

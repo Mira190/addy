@@ -1,0 +1,1 @@
+{"valid":true,"reason":"Pages are 1-based (lines 1-2, 5) but start = page * size on line 7 is still the 0-based formula. page=1 yields items[size:2*size], so the first page is unreachable and all pages shift. has_more on line 11 inherits the wrong start.","citations":["search/paging.py:7","search/paging.py:5"]}

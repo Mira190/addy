@@ -1,0 +1,1 @@
+{"valid":false,"reason":"With 41 items, page 2, start+size=40 and 40 < 41 is True, so has_more is True (the test asserts this). The claim that 40 == len-1 is not < len is arithmetically wrong.","citations":["search/paging.py:5","tests/test_paging.py:9"]}

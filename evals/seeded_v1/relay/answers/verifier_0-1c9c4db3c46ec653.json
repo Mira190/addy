@@ -1,0 +1,1 @@
+{"valid":false,"reason":"Line 9 lowercases only the domain (domain.lower()); the local part is preserved. The test test_lowercases_domain_only asserts Bob@example.com is kept with its local-part case. The claim is false.","citations":["accounts/signup.py:9","tests/test_signup.py:13"]}

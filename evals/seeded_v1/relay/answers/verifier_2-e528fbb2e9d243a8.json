@@ -1,0 +1,1 @@
+{"valid":true,"reason":"The DELETE on line 18 is committed on line 19 before any INSERT (lines 20-25). A failure in to_new (zip None at line 10), an insert error or a crash leaves the legacy rows deleted and nothing or only part copied, so the script cannot be safely re-run.","citations":["scripts/migrate_addresses.py:18","scripts/migrate_addresses.py:19"]}

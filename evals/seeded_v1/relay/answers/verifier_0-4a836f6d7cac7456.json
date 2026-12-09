@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Cache is written under 'profile:<id>' (lines 10, 18) but update_profile deletes 'profiles:<id>' (line 26), so the entry is never invalidated and stale data is served for up to 3600s.", "citations": ["users/service.py:10", "users/service.py:18", "users/service.py:26"]}

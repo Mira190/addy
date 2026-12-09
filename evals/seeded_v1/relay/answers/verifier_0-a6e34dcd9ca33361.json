@@ -1,0 +1,1 @@
+{"valid":false,"reason":"For 41 items on page 2, start=20 and start+size=40. Since 40 < 41, has_more is True, not False. The report arithmetic is wrong (40 is len-1, which is less than len). The test test_partial_last_page asserts True for this case. The change from <= to < fixes the exact-multiple case.","citations":["search/paging.py:4-5","tests/test_paging.py:9-10"]}

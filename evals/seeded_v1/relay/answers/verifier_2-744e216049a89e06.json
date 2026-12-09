@@ -1,0 +1,1 @@
+{"valid":true,"reason":"Line 9 grants delete to any user whose role is owner and never looks at project. The sibling can_rename_project (line 13) scopes ownership with project.owner_id == user.id, so an owner-role user can delete projects they do not own.","citations":["projects/permissions.py:9","projects/permissions.py:13"]}

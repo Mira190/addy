@@ -53,6 +53,8 @@ def _cmp(left: Any, op: str, right: Any, order: list[str] | None) -> bool:
     if op in ("=", "!="):
         eq = str(left).lower() == str(right).lower()
         return eq if op == "=" else not eq
+    li: float
+    ri: float
     if order is not None:
         try:
             li, ri = order.index(str(left)), order.index(str(right))
@@ -97,7 +99,7 @@ def _atom(text: str, env: Env) -> bool:
         if out_name not in ans.outputs:
             return False
         left = ans.outputs[out_name]
-        order = env.orders.get(f"{name}.{out_name}")
+        order = env.orders.get(f"{name}.{out_name}")  # type: ignore[assignment]
     return _cmp(left, op, value, order)
 
 

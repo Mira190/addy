@@ -1,0 +1,1 @@
+{"valid": true, "reason": "expires_at_ms is milliseconds (now_ms, line 7) but line 12 adds ttl from SESSION_TTL_SECONDS directly; the old constant was in ms, so sessions now expire after ttl milliseconds.", "citations": ["auth/session.py:7", "auth/session.py:11", "auth/session.py:12"]}

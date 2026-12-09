@@ -61,7 +61,7 @@ def mine(observations: list[Observation], backend: Backend,
         prop = RuleProposal(pattern, prs, write_rule(pattern, obs))
         examples = "\n".join(f"- {o.pr}: {o.text}" for o in obs)
 
-        def attempt(i: int) -> dict[str, Any]:
+        def attempt(i: int, prop: RuleProposal = prop, examples: str = examples) -> dict[str, Any]:
             return backend.complete_json(
                 role=f"disprover:{i}", system=DISPROVER_SYSTEM,
                 prompt=f"<rule>\n{prop.rule_text}\n</rule>\n<examples>\n{examples}\n</examples>",

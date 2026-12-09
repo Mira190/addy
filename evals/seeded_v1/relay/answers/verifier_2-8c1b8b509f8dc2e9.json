@@ -1,0 +1,1 @@
+{"valid":true,"reason":"sort is interpolated into the ORDER BY clause with an f-string on line 5 and is not checked against an allow-list. Only direction is normalised (line 2). Identifiers cannot be bound with %s, so a crafted sort value injects SQL. Nothing in the shown code constrains it.","citations":["admin/search.py:5","admin/search.py:1"]}

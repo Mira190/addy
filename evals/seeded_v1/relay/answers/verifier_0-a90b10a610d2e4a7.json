@@ -1,0 +1,1 @@
+{"valid":true,"reason":"Line 9 shows request.json contains the email and password keys. Line 11 logs the whole request.json on every failed login, so the plaintext password (often a mistyped real one) is written to the logs. Nothing in the code redacts it.","citations":["auth/login.py:9","auth/login.py:11"]}

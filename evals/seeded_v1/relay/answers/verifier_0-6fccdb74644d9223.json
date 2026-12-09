@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Cache written under 'profile:<id>' (lines 10, 18) but line 26 deletes 'profiles:<id>', so invalidation never hits and stale profiles persist up to 3600s.", "citations": ["users/service.py:10", "users/service.py:18", "users/service.py:26"]}

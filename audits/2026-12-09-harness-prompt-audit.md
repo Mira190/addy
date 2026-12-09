@@ -55,3 +55,7 @@ This audit did not run your code or prompts, so it has not measured what any cha
 2. 基线：当前配置跑一遍，记录 recall/precision 与 `usage`（缓存命中率应 > 0）。
 3. 逐项单变量实验：verifiers 1/3/5（H5）、lens 数（H6）、每角色 effort（H4）、max_tokens（H3，看 truncated）。
 4. 只保留在 eval 上不降质量且省成本的改动；结果写回本文件。
+
+## 4. 后续：Sonnet 实测
+
+第 3 节的验证计划已用 Sonnet 作后端执行一次，见 `audits/2026-12-09-sonnet-eval.md`（发现并修复了 4 个引擎缺陷）。

@@ -1,0 +1,1 @@
+{"valid":false,"reason":"The DELETE and the inserts run inside a single `with conn:` block (lines 12-21), which commits only on success and rolls back everything on any exception. A failure in the loop therefore undoes the DELETE, and no data is lost.","citations":["scripts/migrate_addresses.py:12","scripts/migrate_addresses.py:15"]}

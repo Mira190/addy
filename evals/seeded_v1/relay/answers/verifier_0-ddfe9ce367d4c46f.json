@@ -1,0 +1,1 @@
+{"valid": true, "reason": "On ProviderTimeout (line 21) create_charge is called again (lines 14-18) with no idempotency key or existing-charge check; the first call may have succeeded, so the customer can be charged multiple times.", "citations": ["payments/charge.py:14", "payments/charge.py:21", "payments/charge.py:24"]}

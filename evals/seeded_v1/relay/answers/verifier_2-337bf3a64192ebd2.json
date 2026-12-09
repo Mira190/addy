@@ -1,0 +1,1 @@
+{"valid":true,"reason":"Pages are declared 1-based and page=0 is rejected, but line 7 still computes start = page * size. page=1 returns items[size:2*size], so the first page is unreachable and all pages are shifted. has_more on line 11 inherits the wrong start. It should be (page-1)*size.","citations":["search/paging.py:7","search/paging.py:5","search/paging.py:11"]}

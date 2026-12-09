@@ -138,3 +138,132 @@ def test_levels_change_breadth():
         r.review(inp(), Ledger())
         assert len({c[0] for c in be.calls if c[0].startswith("finder")}) == lenses
         assert len({c[0] for c in be.calls if c[0].startswith("verifier")}) == voters
+
+
+def test_eval_judge_accepts_region_answers():
+    from addyflow.evals import keyword_judge
+    from addyflow.models import Finding
+    ans = {"file": "p.py", "line": 14, "line_end": 24, "keywords_any": ["idempot", "twice"]}
+    hit = Finding(file="p.py", line=21, title="Retry is not idempotent", body="", bug_class="retry")
+    assert keyword_judge(hit, ans)
+    assert not keyword_judge(hit, {**ans, "line_end": 14})          # strict single line misses it
+    assert not keyword_judge(Finding(file="p.py", line=21, title="slow backoff", body="",
+                                     bug_class="perf"), ans)          # right place, wrong bug
+    assert not keyword_judge(Finding(file="p.py", line=40, title="not idempotent", body="",
+                                     bug_class="x"), ans)             # right bug, wrong place
+
+
+def _f(line, bug_class, title, file="a.py"):
+    from addyflow.models import Finding
+    return Finding(file=file, line=line, title=title, body=title, bug_class=bug_class)
+
+
+def test_dedupe_merges_one_bug_worded_differently_by_lenses():
+    """Pairs taken verbatim from a Sonnet-backed eval run, where exact
+    bug_class matching reported each bug 2-3 times."""
+    from addyflow.review.engine import _dedupe
+    same = [
+        [_f(12, "unit mismatch (seconds vs milliseconds)", "Seconds-valued TTL added to millisecond timestamp"),
+         _f(12, "unit mismatch", "TTL in seconds added to a millisecond timestamp")],
+        [_f(7, "off-by-one / incomplete index-base migration", "Offset not adjusted for 1-based pages: first page skipped"),
+         _f(7, "off-by-one", "Offset still computed 0-based after switching to 1-based pages")],
+        [_f(14, "non-idempotent retry", "Retrying non-idempotent charge on timeout can double-charge customers"),
+         _f(21, "unsafe retry of non-idempotent operation (duplicate payment)",
+            "Retrying a non-idempotent charge after a timeout can double-charge the customer")],
+        [_f(5, "SQL injection (unvalidated identifier in ORDER BY)", "SQL injection via unvalidated sort column interpolated into ORDER BY"),
+         _f(5, "SQL injection", "SQL injection through sort column interpolated into ORDER BY")],
+    ]
+    for pair in same:
+        assert len(_dedupe(pair)) == 1, pair[0].title
+
+
+def test_dedupe_keeps_distinct_bugs_apart():
+    from addyflow.review.engine import _dedupe
+    distinct = [
+        [_f(3, "nit-a", "nit one"), _f(3, "nit-b", "nit two")],
+        [_f(10, "SQL injection", "Sort column interpolated into SQL"),
+         _f(11, "sensitive data in logs", "Query with user email logged at info level")],
+        [_f(10, "unit mismatch", "TTL seconds vs ms"), _f(10, "unit mismatch", "TTL seconds vs ms", file="b.py")],
+        [_f(5, "non-idempotent retry", "Retry can double-charge"), _f(40, "non-idempotent retry", "Retry can double-charge")],
+    ]
+    for pair in distinct:
+        assert len(_dedupe(pair)) == 2, pair[0].title
+
+
+def test_one_failed_lens_does_not_sink_the_review_and_fails_closed():
+    """Measured: with ThreadPoolExecutor.map, one raising finder cancelled the
+    others and aborted the review. Now each call is isolated, the error is
+    recorded, and an otherwise clean result is 'incomplete', never a pass."""
+    def handler(role, prompt):
+        if role == "finder:edge_cases":
+            raise RuntimeError("model declined")
+        if role.startswith("finder"):
+            return {"findings": []}
+        return {"valid": True, "reason": "", "citations": []}
+    res = Reviewer(ScriptedBackend(handler), Config(level="standard")).review(inp(), Ledger())
+    assert res.status == "incomplete" and not res.passed
+    assert any("finder:edge_cases" in e for e in res.errors)
+    assert "Review incomplete" in res.summary()
+
+
+def test_failed_vote_is_an_abstention_and_relay_pending_still_propagates(tmp_path):
+    import pytest
+    from addyflow.llm import PendingAnswer, RelayBackend
+
+    def handler(role, prompt):
+        if role.startswith("finder"):
+            return {"findings": [FINDINGS[0]] if role == "finder:correctness" else []}
+        if role == "verifier:2":
+            raise TimeoutError("slow")
+        return {"valid": True, "reason": "ok", "citations": []}
+    res = Reviewer(ScriptedBackend(handler), Config(level="standard")).review(inp(), Ledger())
+    assert [f.votes_valid for f in res.findings] == [2]      # 2 of 3 still reach quorum
+    assert res.errors and not res.passed
+    with pytest.raises(PendingAnswer):                        # relay control flow is never swallowed
+        Reviewer(RelayBackend(tmp_path), Config(level="quick")).review(inp(), Ledger())
+    assert list((tmp_path / "requests").glob("finder_general-*.json"))
+
+
+def test_gate_blocks_an_incomplete_review():
+    from addyflow.gate import GateInput, evaluate
+    g = evaluate(GateInput(head_sha="a" * 40, verify={"passed": True, "evidence": []},
+                           review={"status": "incomplete", "errors": ["finder:x failed"]},
+                           security={"status": "clean"}, open_threads=[], ci_checks={},
+                           pr_body="", approvals=None))
+    assert any("incomplete" in b for b in g.blockers)
+
+
+CROSS_FILE_DIFF = """diff --git a/ledger/core.py b/ledger/core.py
+--- a/ledger/core.py
++++ b/ledger/core.py
+@@ -1,2 +1,2 @@
+-def transfer(amount, from_acct, to_acct):
++def transfer(from_acct, to_acct, amount):
+     pass
+"""
+
+
+def test_breakage_outside_the_diff_is_introduced_when_it_cites_a_changed_line():
+    """From the Sonnet eval: a caller left on the old signature (untouched
+    file) was labelled pre-existing. Citing the changed definition makes it
+    introduced; a finding citing only untouched code stays pre-existing."""
+    from addyflow.models import Finding
+
+    def F2(file, line, cites):
+        return Finding(file=file, line=line, title="t", body="b", bug_class="stale caller", citations=cites)
+    ri = ReviewInput(diff=parse(CROSS_FILE_DIFF))
+    assert Reviewer._introduced(ri, F2("ledger/payroll.py", 6, ["ledger/payroll.py:6", "ledger/core.py:1"]))
+    assert Reviewer._introduced(ri, F2("ledger/payroll.py", 6, ["`ledger/core.py:1-2`"]))
+    assert not Reviewer._introduced(ri, F2("ledger/payroll.py", 6, ["ledger/payroll.py:6", "ledger/core.py:2"]))
+    assert not Reviewer._introduced(ri, F2("ledger/payroll.py", 6, ["see core.py"]))
+
+
+def test_dedupe_same_line_partial_overlap():
+    from addyflow.review.engine import _dedupe
+    a = _f(9, "broken access control (role check without resource ownership)",
+           "Owner check is by global role, not ownership of this project")
+    b = _f(9, "broken object-level authorization", "Any user with global OWNER role can delete any project")
+    assert len(_dedupe([a, b])) == 1
+    c = _f(5, "money rounding / lost remainder", "Floor division drops the remainder cents")
+    d = _f(6, "unvalidated input / key collision", "Duplicate payer names collapse in the dict")
+    assert len(_dedupe([c, d])) == 2

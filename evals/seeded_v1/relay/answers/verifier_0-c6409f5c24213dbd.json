@@ -1,0 +1,1 @@
+{"valid": true, "reason": "valid.forEach(async ...) at lines 7-10 does not await the callbacks, so importRows returns at line 11 with saved still 0 before db.save finishes; save errors become unhandled rejections.", "citations": ["src/importer.js:7", "src/importer.js:8", "src/importer.js:11"]}

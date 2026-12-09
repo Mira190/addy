@@ -11,7 +11,9 @@ each must start without the author's conversation.
 from __future__ import annotations
 
 import json
+import hashlib
 import threading
+from pathlib import Path
 from typing import Any, Callable, Protocol
 
 
@@ -108,6 +110,54 @@ class ScriptedBackend:
         with self._lock:
             self.calls.append((role, system, full))
         return self.handler(role, full)
+
+
+class NeedsRerun(Exception):
+    """Not a model failure: the whole review must stop and be run again later.
+    The engine's per-call fault isolation never swallows this."""
+
+
+class PendingAnswer(NeedsRerun):
+    """A RelayBackend request has no answer yet; rerun once it is answered."""
+
+
+class RelayBackend:
+    """File relay: lets any outside answerer (a person, another agent runtime,
+    a different model with no SDK here) stand in for the model, while every
+    other stage of the pipeline runs its real code.
+
+    Each request is written once to `<dir>/requests/<key>.json` with its role,
+    system prompt, full prompt and JSON schema. An answerer writes the JSON
+    answer to `<dir>/answers/<key>.json`. The key hashes role + system + prompt,
+    so reruns are deterministic and each verifier vote (role "verifier:i") is
+    its own request. Unanswered requests raise PendingAnswer.
+    """
+
+    def __init__(self, root: str | Path):
+        self.root = Path(root)
+        (self.root / "requests").mkdir(parents=True, exist_ok=True)
+        (self.root / "answers").mkdir(parents=True, exist_ok=True)
+        self.calls: list[tuple[str, str]] = []
+        self._lock = threading.Lock()
+
+    @staticmethod
+    def key(role: str, system: str, prompt: str) -> str:
+        h = hashlib.sha256(f"{role}\0{system}\0{prompt}".encode()).hexdigest()[:16]
+        return f"{role.replace(':', '_')}-{h}"
+
+    def complete_json(self, *, role, system, prompt, schema, effort, shared=""):
+        full = f"{shared}\n\n{prompt}" if shared else prompt
+        k = self.key(role, system, full)
+        with self._lock:
+            self.calls.append((role, k))
+        ans = self.root / "answers" / f"{k}.json"
+        if ans.exists():
+            return json.loads(ans.read_text())
+        req = self.root / "requests" / f"{k}.json"
+        if not req.exists():
+            req.write_text(json.dumps({"key": k, "role": role, "effort": effort, "system": system,
+                                       "prompt": full, "schema": schema}, indent=1))
+        raise PendingAnswer(k)
 
 
 def make_backend(name: str, model: str) -> Backend:

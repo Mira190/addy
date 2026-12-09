@@ -57,6 +57,8 @@ def evaluate(inp: GateInput) -> GateResult:
             b.append(f"{name} has not run on {inp.head_sha[:12]}")
         elif res.get("status") == "re-evaluate":
             b.append(f"{name}: cycle limit reached; re-evaluate the approach")
+        elif res.get("errors"):
+            b.append(f"{name} incomplete ({len(res['errors'])} model call(s) failed): re-run it")
     if inp.open_threads:
         b.append(f"{len(inp.open_threads)} review thread(s) open: fix them or resolve each with a reason")
     # 4. CI

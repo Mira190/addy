@@ -1,0 +1,1 @@
+{"valid":true,"reason":"forEach ignores the promises returned by the async callback (lines 7-10), so importRows returns at line 11 before db.save finishes: saved is 0 or partial, rows persist after the function resolves, and db.save rejections go unhandled. The old for...of loop awaited each save.","citations":["src/importer.js:7","src/importer.js:11"]}

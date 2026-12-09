@@ -1,0 +1,1 @@
+{"valid": true, "reason": "sort is interpolated into ORDER BY by f-string at line 5 with no allow-list (only direction is normalized at line 2); identifiers cannot be parameterized, so SQL injection is possible.", "citations": ["admin/search.py:1", "admin/search.py:5"]}

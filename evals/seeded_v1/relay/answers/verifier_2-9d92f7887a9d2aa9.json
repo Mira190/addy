@@ -1,0 +1,1 @@
+{"valid":false,"reason":"money() uses the same integer // and % expression as the removed inline code, on integer cents. There is no rounding and behaviour is unchanged.","citations":["billing/format.py:3"]}

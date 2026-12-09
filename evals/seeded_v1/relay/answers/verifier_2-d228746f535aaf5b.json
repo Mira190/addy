@@ -1,0 +1,1 @@
+{"valid":false,"reason":"Line 6 passes default=False explicitly, so the widget is off unless the flag is set. The claim that flags.enabled ignores default rests on code that is not shown, so there is no evidence of a defect here.","citations":["web/home.py:6"]}

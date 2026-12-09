@@ -1,0 +1,1 @@
+{"valid":false,"reason":"The helper uses the same expression as the removed inline code: cents // 100 and cents % 100:02d. Integer cents involve no rounding. The refactor is behaviour-preserving, so the claim is false.","citations":["billing/format.py:3"]}

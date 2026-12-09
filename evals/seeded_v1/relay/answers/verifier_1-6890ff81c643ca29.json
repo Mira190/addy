@@ -1,0 +1,1 @@
+{"valid": true, "citations": ["billing/split.py:5", "billing/split.py:6"], "reason": "split_evenly returns {p: total_cents // len(payers)} for each payer, so for any total not divisible by the payer count the shares sum to less than total_cents (100/3 -> 99). Cents are silently lost in a billing function; nothing compensates."}

@@ -20,7 +20,8 @@ Dataset (JSONL), one case per line:
   {"id": "INC-1", "kind": "incident", "intent": "...", "diff": "<unified diff>",
    "files": {"path": "<content at head>"},
    "answer": {"file": "src/a.py", "line": 42, "key": "one-sentence answer key",
-              "keywords": ["tenant", "scope"]}}
+              "keywords": ["tenant"], "keywords_any": ["scope", "filter"],
+              "line_end": 44}}   # line_end optional: the bug spans a region
   {"id": "CLEAN-7", "kind": "clean", "diff": "...", "files": {...}}
 """
 from __future__ import annotations
@@ -39,12 +40,22 @@ Judge = Callable[[Finding, dict[str, Any]], bool]
 
 
 def keyword_judge(f: Finding, answer: dict[str, Any], line_window: int = 5) -> bool:
-    """Point only for a finding at the right place that describes the bug."""
-    if f.file != answer["file"] or abs(f.line - int(answer["line"])) > line_window:
+    """Point only for a finding at the right place that describes the bug.
+
+    Place: within `line_window` of `line`, or of the span `line`..`line_end`
+    when the bug is a region (a retry loop, a transaction) rather than a line;
+    a finding citing the loop's except-clause describes the same bug.
+    Description: every word in `keywords`, and at least one in `keywords_any`.
+    """
+    lo = int(answer["line"])
+    hi = int(answer.get("line_end", lo))
+    if f.file != answer["file"] or not (lo - line_window <= f.line <= hi + line_window):
         return False
     text = f"{f.title} {f.body} {f.bug_class}".lower()
-    kws = [k.lower() for k in answer.get("keywords", [])]
-    return all(k in text for k in kws) if kws else True
+    if not all(k.lower() in text for k in answer.get("keywords", [])):
+        return False
+    anyk = [k.lower() for k in answer.get("keywords_any", [])]
+    return any(k in text for k in anyk) if anyk else True
 
 
 def split(case_id: str, test_fraction: float = 0.5) -> str:
@@ -105,6 +116,10 @@ def load_cases(path: Path) -> list[dict[str, Any]]:
     return [json.loads(l) for l in path.read_text().splitlines() if l.strip()]
 
 
+def _line_counter(files: dict[str, str]) -> Callable[[str], int | None]:
+    return lambda p: len(files[p].splitlines()) if p in files else None
+
+
 def run(cases: Iterable[dict[str, Any]], reviewer: Reviewer, judge: Judge = keyword_judge,
         only_split: str | None = None) -> EvalReport:
     results = []
@@ -118,7 +133,7 @@ def run(cases: Iterable[dict[str, Any]], reviewer: Reviewer, judge: Judge = keyw
                           for p, t in files.items())
         inp = ReviewInput(
             diff=diff, intent=case.get("intent", ""), files_context=ctx,
-            head_line_count=lambda p, files=files: (len(files[p].splitlines()) if p in files else None),
+            head_line_count=_line_counter(files),
         )
         res = reviewer.review(inp, Ledger())
         cr = CaseResult(case["id"], case["kind"], which, findings_final=len(res.findings))
