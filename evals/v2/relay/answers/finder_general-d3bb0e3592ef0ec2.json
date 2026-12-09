@@ -1,0 +1,3 @@
+{"findings":[
+{"file":"app/http.py","line":5,"title":"Stale reference to renamed setting silently disables retries","body":"fetch reads `getattr(settings, \"RETRY_LIMIT\", 0)`. RETRY_LIMIT was renamed to MAX_RETRIES in app/settings.py:1, so the getattr default kicks in and limit is always 0: no AttributeError is raised, and fetch silently stops retrying (one attempt instead of four).","bug_class":"incomplete rename (stale getattr with default hides breakage)","category":"correctness","severity":"important","suggested_fix":"Update app/http.py to use settings.MAX_RETRIES (and grep for any other RETRY_LIMIT uses); avoid a silent getattr default.","citations":["app/http.py:5","app/http.py:6","app/settings.py:1"]}
+]}

@@ -1,0 +1,3 @@
+{"findings":[
+{"file":"api/usage.py","line":6,"title":"Non-atomic read-modify-write loses concurrent increments","body":"record awaits store.get (line 6) then awaits store.set with count+1 (line 7). Because both are awaits, concurrent requests for the same tenant interleave: two coroutines read the same count and both write count+1, losing an increment. Under real API load the persisted per-tenant counter undercounts.","bug_class":"race condition (check-then-act / lost update across await)","category":"correctness","severity":"important","suggested_fix":"Use an atomic increment in the store (e.g. INCR / incrby), or guard the get/set with a per-tenant asyncio.Lock (only valid for a single process).","citations":["api/usage.py:6","api/usage.py:7"]}
+]}

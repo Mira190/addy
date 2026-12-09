@@ -1,0 +1,3 @@
+{"findings":[
+{"file":"web/sessions.py","line":21,"title":"Falsy check on `now` treats 0 as unset","body":"`now = now or time.time()` replaces an explicitly passed now=0 (or 0.0) with the current time, so a caller or test passing now=0 gets different behaviour than requested. Elsewhere in the codebase the idiom is an `is None` check.","bug_class":"falsy-value default (or vs is None)","category":"correctness","severity":"nit","suggested_fix":"Use `now = time.time() if now is None else now`.","citations":["web/sessions.py:21"]}
+]}
