@@ -1,0 +1,1 @@
+{"valid": true, "reason": "count starts at 0 and is incremented on line 17 after each admitted request. Line 15 rejects only when count > limit, so requests at counts 0 through limit are all allowed. That is limit+1 requests per window; with limit=0 one request still passes. The check should be `count >= self.limit`.", "citations": ["api/ratelimit.py:15", "api/ratelimit.py:17"]}

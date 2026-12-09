@@ -1,0 +1,1 @@
+{"valid":true,"reason":"sweep() iterates _sessions.items() at line 22 without _lock while calling remove() at line 24, which pops from the same dict, raising RuntimeError on continued iteration. Concurrent add() at line 11 can also change the dict size mid-iteration. Nothing guards this.","citations":["web/sessions.py:22","web/sessions.py:24","web/sessions.py:11"]}

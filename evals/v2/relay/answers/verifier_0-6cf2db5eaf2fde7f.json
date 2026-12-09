@@ -1,0 +1,1 @@
+{"valid": true, "reason": "record() awaits store.get at line 6 and then awaits store.set with count + 1 at line 7. Two coroutines for the same tenant can both read the same count before either writes, so one increment is lost. Nothing in the file serializes the calls or uses an atomic increment.", "citations": ["api/usage.py:6", "api/usage.py:7"]}

@@ -1,0 +1,1 @@
+{"valid": false, "reason": "The typo exists at line 631 (:meth;`with_resource`), but it is a docstring-only cosmetic issue in a private method. It has no runtime effect, so it falls under the style/cleanup category and is not a functional defect.", "citations": ["src/click/core.py:631"]}
