@@ -26,14 +26,13 @@ from . import approvals as appr
 from . import checklist as ckl
 from . import classifiers, commitgate, config, gate, gitutil, metrics, risk, steward
 from .conditions import Answer, Env
-from .diff import Diff, parse
+from .diff import parse
 from .llm import make_backend
-from .review.engine import Ledger, ReviewInput, Reviewer
-from .review.rulefiles import load as load_rules
+from .context import MAX_CONTEXT_BYTES, review_input_for
+from .review.engine import Ledger, Reviewer
 from .threads import ThreadStore
 from .verify import Verifier, evidence_for
 
-MAX_CONTEXT_BYTES = 200_000
 
 
 def _root() -> Path:
@@ -47,23 +46,6 @@ def _cfg(root: Path, base: str | None) -> config.Config:
         if text is not None:
             return config.load(text=text)
     return config.load(root / "pipeline.yml")
-
-
-def _files_context(tree: str, diff: Diff, root: Path) -> str:
-    out, total = [], 0
-    for f in diff.files:
-        if f.status == "deleted" or f.binary:
-            continue
-        text = gitutil.show_file(tree, f.path, root)
-        if text is None:
-            continue
-        block = f"=== {f.path} ===\n" + "\n".join(f"{i + 1}: {l}" for i, l in enumerate(text.splitlines()))
-        if total + len(block) > MAX_CONTEXT_BYTES:
-            out.append(f"=== {f.path} === (omitted: context budget reached; read it before claiming anything about it)")
-            continue
-        total += len(block)
-        out.append(block)
-    return "\n\n".join(out)
 
 
 def _target(args, root: Path) -> tuple[str, str, str]:
@@ -98,12 +80,6 @@ def cmd_review(args) -> int:
     if not diff.files:
         print("No changes to review.")
         return 0
-    read_base = lambda p: gitutil.show_file(args.base, p, root)  # never from the change
-    rules = load_rules(read_base, diff.paths)
-    items = []
-    ck_text = read_base(cfg.checklist_path)
-    if ck_text:
-        items = ckl.matching(ckl.load(ck_text), diff)
     kind = "security-review" if args.security else "code-review"
     key = args.pr or gitutil.git("rev-parse", "--abbrev-ref", "HEAD", cwd=root).strip().replace("/", "_")
     state = config.state_path(root, cfg)
@@ -113,8 +89,12 @@ def cmd_review(args) -> int:
     if ledger.last_reviewed_head and ledger.last_reviewed_head != tree:
         inc_raw = gitutil.git("diff", "-U3", "--no-color", ledger.last_reviewed_head, treeish, cwd=root, check=False)
         incremental = parse(inc_raw) if inc_raw.strip() else None
-    ctx = _files_context(treeish, diff, root)
     intent = Path(args.intent_file).read_text() if args.intent_file else (args.intent or "")
+    # Same assembly the eval uses (addyflow/context.py): changed files plus
+    # unchanged call sites of changed symbols, rules read from the base ref.
+    rinp = review_input_for(root, args.base, treeish, diff, intent, cfg, incremental_diff=incremental,
+                            references=not getattr(args, "no_references", False))
+    ctx, rules = rinp.files_context, rinp.rules
     backend = make_backend(args.backend, cfg.model)
     lenses = ["security", "data_safety"] if args.security else None
     reviewer = Reviewer(backend, cfg, lenses=lenses)
@@ -124,14 +104,7 @@ def cmd_review(args) -> int:
         for t in store.auto_close(backend, incremental, ctx, cfg.effort):
             print(f"auto-closed {t.fingerprint}: {t.title}", file=sys.stderr)
 
-    res = reviewer.review(
-        ReviewInput(
-            diff=diff, intent=intent, rules=rules, checklist=ckl.render(items), files_context=ctx,
-            head_line_count=lambda p: gitutil.file_line_count(treeish, p, root),
-            incremental_diff=incremental,
-        ),
-        ledger,
-    )
+    res = reviewer.review(rinp, ledger)
     ledger.last_reviewed_head = tree
     ledger.save(ledger_p)
     store.open_from(res.findings, kind)
@@ -333,6 +306,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--intent-file")
     s.add_argument("--pr")
     s.add_argument("--backend", default="anthropic", choices=["anthropic", "none"])
+    s.add_argument("--no-references", action="store_true",
+                   help="show only the changed files, not unchanged call sites of changed symbols")
     s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_review)
 

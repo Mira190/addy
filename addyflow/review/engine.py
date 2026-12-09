@@ -196,7 +196,7 @@ def _dedupe(cands: list[Finding], window: int = 3, wide_window: int = 10) -> lis
 
 class Reviewer:
     def __init__(self, backend: Backend, cfg: Config, lenses: list[str] | None = None,
-                 max_workers: int = 8):
+                 max_workers: int = 8, early_stop: bool = True):
         self.backend = backend
         self.cfg = cfg
         spec = cfg.level_spec
@@ -204,6 +204,7 @@ class Reviewer:
         self.n_verifiers = spec["verifiers"]
         self.quorum = spec["quorum"]
         self.max_workers = max_workers
+        self.early_stop = early_stop
 
     # ---- stage 1: find ---------------------------------------------------
     def _find(self, inp: ReviewInput, diff: Diff, ledger: Ledger,
@@ -247,7 +248,6 @@ class Reviewer:
     # ---- stage 2: verify by vote ----------------------------------------
     def _verify(self, inp: ReviewInput, diff: Diff, cands: list[Finding],
                 errors: list[str] | None = None) -> list[Finding]:
-        jobs = [(c, i) for c in cands for i in range(self.n_verifiers)]
         shared = prompts.verifier_shared(
             rules=inp.rules.render(), files_context=inp.files_context, diff_text=diff.raw,
         )
@@ -272,15 +272,36 @@ class Reviewer:
             )
             return c, bool(out.get("valid")), out.get("reason", "")
 
+        # Votes are cast in rounds and stop once the majority is settled: with
+        # 3 voters and quorum 2, two agreeing votes decide, and the third is
+        # only asked for on a split. The outcome is identical to casting every
+        # vote (a settled majority cannot flip); on the Sonnet eval every vote
+        # was unanimous, so this saves a third of verifier calls.
+        n, q = self.n_verifiers, self.quorum
+        issued = {id(c): 0 for c in cands}
+
+        def settled(c: Finding) -> bool:
+            return c.votes_valid >= q or c.votes_invalid > n - q
+
+        pending = list(cands)
         with ThreadPoolExecutor(self.max_workers) as ex:
-            for c, valid, reason in ex.map(run, jobs):
-                if valid is None:
-                    continue
-                if valid:
-                    c.votes_valid += 1
-                else:
-                    c.votes_invalid += 1
-                c.verifier_notes.append(("valid: " if valid else "invalid: ") + reason)
+            while pending:
+                jobs = []
+                for c in pending:
+                    k = n - issued[id(c)]
+                    if self.early_stop:
+                        k = min(k, q - c.votes_valid, (n - q + 1) - c.votes_invalid)
+                    jobs += [(c, issued[id(c)] + j) for j in range(max(k, 0))]
+                    issued[id(c)] += max(k, 0)
+                for c, valid, reason in ex.map(run, jobs):
+                    if valid is None:
+                        continue
+                    if valid:
+                        c.votes_valid += 1
+                    else:
+                        c.votes_invalid += 1
+                    c.verifier_notes.append(("valid: " if valid else "invalid: ") + reason)
+                pending = [c for c in pending if not settled(c) and issued[id(c)] < n]
         return [c for c in cands if c.votes_valid >= self.quorum]
 
     # ---- stage 3: filter -------------------------------------------------

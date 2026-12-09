@@ -81,9 +81,13 @@ def test_full_pipeline_filters_ranks_and_records_stages():
 def test_vote_quorum_drops_findings_without_enough_votes():
     cfg = Config(level="standard")
     be = ScriptedBackend(handler_factory(invalid_titles={"Query not scoped to tenant (dup)", "Query not scoped to tenant"}))
-    res = Reviewer(be, cfg).review(inp(), Ledger())
+    res = Reviewer(be, cfg, early_stop=False).review(inp(), Ledger())
     assert all("Query not scoped" not in f.title for f in res.findings)
     assert len([c for c in be.calls if c[0].startswith("verifier")]) == 7 * 3  # 3 voters per candidate
+    be2 = ScriptedBackend(handler_factory(invalid_titles={"Query not scoped to tenant (dup)", "Query not scoped to tenant"}))
+    res2 = Reviewer(be2, cfg).review(inp(), Ledger())             # early stop: same result, 2 votes each
+    assert [f.title for f in res2.findings] == [f.title for f in res.findings]
+    assert len([c for c in be2.calls if c[0].startswith("verifier")]) == 7 * 2
 
 
 def test_verifiers_get_a_fresh_context_without_finder_reasoning():
@@ -134,8 +138,9 @@ def test_clean_result_says_no_issues_explicitly():
 
 def test_levels_change_breadth():
     for level, lenses, voters in (("quick", 1, 1), ("standard", 3, 3), ("deep", 6, 5)):
-        r, be = make(level)
-        r.review(inp(), Ledger())
+        cfg = Config(level=level)
+        be = ScriptedBackend(handler_factory())
+        Reviewer(be, cfg, early_stop=False).review(inp(), Ledger())
         assert len({c[0] for c in be.calls if c[0].startswith("finder")}) == lenses
         assert len({c[0] for c in be.calls if c[0].startswith("verifier")}) == voters
 
@@ -213,11 +218,11 @@ def test_failed_vote_is_an_abstention_and_relay_pending_still_propagates(tmp_pat
     def handler(role, prompt):
         if role.startswith("finder"):
             return {"findings": [FINDINGS[0]] if role == "finder:correctness" else []}
-        if role == "verifier:2":
+        if role == "verifier:1":
             raise TimeoutError("slow")
         return {"valid": True, "reason": "ok", "citations": []}
     res = Reviewer(ScriptedBackend(handler), Config(level="standard")).review(inp(), Ledger())
-    assert [f.votes_valid for f in res.findings] == [2]      # 2 of 3 still reach quorum
+    assert [f.votes_valid for f in res.findings] == [2]      # vote 1 abstained; vote 2 was asked and reached quorum
     assert res.errors and not res.passed
     with pytest.raises(PendingAnswer):                        # relay control flow is never swallowed
         Reviewer(RelayBackend(tmp_path), Config(level="quick")).review(inp(), Ledger())
@@ -267,3 +272,38 @@ def test_dedupe_same_line_partial_overlap():
     c = _f(5, "money rounding / lost remainder", "Floor division drops the remainder cents")
     d = _f(6, "unvalidated input / key collision", "Duplicate payer names collapse in the dict")
     assert len(_dedupe([c, d])) == 2
+
+
+def test_early_stop_voting_reaches_the_same_decision_as_full_voting():
+    """Property: for any sequence of votes, stopping once the majority is
+    settled gives the same keep/drop as casting every vote, never more calls."""
+    from hypothesis import given, settings
+    from hypothesis import strategies as st
+
+    @settings(max_examples=300, deadline=None)
+    @given(level=st.sampled_from(["quick", "standard", "deep"]),
+           votes=st.lists(st.booleans(), min_size=5, max_size=5))
+    def check(level, votes):
+        def handler(role, prompt):
+            if role.startswith("finder"):
+                return {"findings": [FINDINGS[0]] if role in ("finder:correctness", "finder:general") else []}
+            return {"valid": votes[int(role.split(":")[1])], "reason": "", "citations": []}
+        full, early = ScriptedBackend(handler), ScriptedBackend(handler)
+        a = Reviewer(full, Config(level=level), early_stop=False).review(inp(), Ledger())
+        b = Reviewer(early, Config(level=level)).review(inp(), Ledger())
+        assert [f.title for f in a.findings] == [f.title for f in b.findings]
+        assert len(early.calls) <= len(full.calls)
+    check()
+
+
+def test_early_stop_asks_the_third_vote_only_on_a_split():
+    seen = []
+
+    def handler(role, prompt):
+        if role.startswith("finder"):
+            return {"findings": [FINDINGS[0]] if role == "finder:correctness" else []}
+        seen.append(role)
+        return {"valid": role != "verifier:1", "reason": "", "citations": []}   # split 1-1, then decided
+    res = Reviewer(ScriptedBackend(handler), Config(level="standard")).review(inp(), Ledger())
+    assert sorted(seen) == ["verifier:0", "verifier:1", "verifier:2"]
+    assert res.findings[0].votes_valid == 2
