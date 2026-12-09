@@ -154,3 +154,133 @@ def test_cli_relay_backend_writes_requests_then_completes_from_answers(tmp_path,
                                           else {"valid": False, "reason": "-", "citations": []}))
     assert code == 0
     assert "waiting on model answers" in capsys.readouterr().err
+
+
+def _relay_review(main, argv, relay):
+    import json
+    for _ in range(6):
+        code = main(argv)
+        if code != 4:
+            return code
+        for req in (relay / "requests").glob("*.json"):
+            r = json.loads(req.read_text())
+            ans = relay / "answers" / req.name
+            if not ans.exists():
+                ans.parent.mkdir(exist_ok=True)
+                ans.write_text(json.dumps({"findings": []} if r["role"].startswith("finder")
+                                          else {"valid": False, "reason": "-", "citations": []}))
+    return code
+
+
+def test_rerunning_review_on_the_same_tree_does_not_spend_a_cycle(tmp_path, monkeypatch, capsys):
+    """Session-board dogfood: re-running `review` on an unchanged tree counted a
+    new cycle each time, so four commits hit the 3-cycle cap (exit 3)
+    with nothing reviewed."""
+    import json
+
+    from addyflow.cli import main
+    root, _ = make_repo(tmp_path, {"ledger/core.py": CORE_OLD}, {"ledger/core.py": CORE_NEW})
+    monkeypatch.chdir(root)
+    relay = root / "relay"
+    argv = ["review", "--base", "HEAD~1", "--level", "quick", "--backend", "relay", "--relay-dir", str(relay)]
+    assert _relay_review(main, argv, relay) == 0
+    for _ in range(4):
+        assert main(argv) == 0
+    ledgers = list((root / ".addyflow" / "reviews").glob("*.json"))
+    assert len(ledgers) == 1 and json.loads(ledgers[0].read_text())["cycles"] == 1
+    assert "already reviewed in cycle 1" in capsys.readouterr().err
+
+
+def test_detached_commits_get_separate_ledgers_and_never_diff_against_each_other(tmp_path, monkeypatch, capsys):
+    """Session-board dogfood: reviewing several commits from one clone shared
+    one ledger, and from cycle 2 the model was shown the diff between two
+    unrelated commits as if this change had reverted upstream work."""
+    import json
+
+    from addyflow.cli import main
+    root, _ = make_repo(tmp_path, {"ledger/core.py": CORE_OLD, "other.py": "x = 1\n"},
+                        {"ledger/core.py": CORE_NEW})
+    (root / "other.py").write_text("x = 2\n")
+    git(root, "commit", "-qam", "second")
+    relay = root / "relay"
+    monkeypatch.chdir(root)
+    revs = [git(root, "rev-parse", r).strip() for r in ("HEAD~1", "HEAD")]
+    for rev in revs:
+        git(root, "checkout", "-q", "--detach", rev)
+        argv = ["review", "--base", "HEAD~1", "--level", "quick", "--backend", "relay", "--relay-dir", str(relay)]
+        assert _relay_review(main, argv, relay) == 0
+    ledgers = sorted((root / ".addyflow" / "reviews").glob("*.json"))
+    assert len(ledgers) == 2 and all(p.name.startswith("detached-") for p in ledgers)
+    assert all(json.loads(p.read_text())["cycles"] == 1 for p in ledgers)
+
+
+def test_a_ledger_from_an_unrelated_change_is_not_used_for_an_incremental_diff(tmp_path, monkeypatch, capsys):
+    from addyflow.cli import main
+    root, _ = make_repo(tmp_path, {"ledger/core.py": CORE_OLD, "other.py": "x = 1\n"},
+                        {"ledger/core.py": CORE_NEW})
+    relay = root / "relay"
+    monkeypatch.chdir(root)
+    argv = ["review", "--base", "HEAD~1", "--level", "quick", "--backend", "relay", "--relay-dir", str(relay),
+            "--pr", "7"]
+    assert _relay_review(main, argv, relay) == 0
+    # Same PR key, but the next state changes a file outside this change.
+    git(root, "checkout", "-q", "-b", "elsewhere", "HEAD~1")
+    (root / "other.py").write_text("x = 2\n")
+    git(root, "commit", "-qam", "unrelated")
+    assert _relay_review(main, argv, relay) == 0
+    assert "from a different change" in capsys.readouterr().err
+
+
+def test_line_numbers_follow_git_not_splitlines():
+    """A form feed is one line to str.splitlines() but not to git."""
+    from addyflow.diff import split_lines
+    raw = ("diff --git a/f.py b/f.py\n--- a/f.py\n+++ b/f.py\n@@ -1,3 +1,3 @@\n"
+           " a = 1\x0c\n-b = 2\n+b = 3\n c = 4\n")
+    assert parse(raw).files[0].added == {2: "b = 3"}
+    assert split_lines("a\x0cb\nc\n") == ["a\x0cb", "c"]
+
+
+def test_deletion_window_is_placed_on_the_new_side(tmp_path):
+    """Audit repro: 150 lines inserted at the top and old line 300 deleted.
+    The window must cover the deletion site (new 450), not old line 300."""
+    from addyflow.context import files_context
+    old = "".join(f"line{i} = {i}\n" for i in range(1, 501))
+    new_lines = [f"new{i} = {i}\n" for i in range(150)] + [
+        l for i, l in enumerate(old.splitlines(keepends=True), 1) if i != 300]
+    filler = {f"pad{i}.py": "z = 0\n" * 4000 for i in range(3)}
+    root, raw = make_repo(tmp_path, {"a.py": old, **filler}, {"a.py": "".join(new_lines),
+                          **{k: v + "y = 1\n" for k, v in filler.items()}})
+    ctx = files_context("HEAD", parse(raw), root, budget=12_000)
+    a = ctx.split("=== a.py ===")[1].split("\n=== ")[0]
+    assert "excerpt" in a and "450: line301 = 301" in a
+
+
+def test_context_budget_is_a_cap(tmp_path):
+    from addyflow.context import files_context
+    big = {f"src/m{i}.py": "".join(f"v{j} = {j}\n" for j in range(3000)) for i in range(6)}
+    head = {p: t.replace("v10 = 10\n", "v10 = 11\n").replace("v2900 = 2900\n", "v2900 = 1\n")
+            for p, t in big.items()}
+    big["docs/x.md"] = "doc\n" * 3000
+    head["docs/x.md"] = "doc\n" * 2999 + "changed\n"
+    root, raw = make_repo(tmp_path, big, head)
+    for budget in (3_000, 10_000, 30_000, 100_000):
+        out = files_context("HEAD", parse(raw), root, budget=budget)
+        assert len(out) <= budget, (budget, len(out))
+    out = files_context("HEAD", parse(raw), root, budget=3_000)
+    assert "=== docs/x.md === (omitted" in out  # docs give way before source
+    assert out.count("11: v10 = 11") == 6 and out.count("2901: v2900 = 1") == 6  # every change still visible
+
+
+def test_binary_rename_does_not_crash_context(tmp_path):
+    root = tmp_path / "r"
+    root.mkdir()
+    git(root, "init", "-q")
+    git(root, "config", "user.email", "t@t")
+    git(root, "config", "user.name", "t")
+    (root / "logo.png").write_bytes(bytes(range(256)) * 4)
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "base")
+    git(root, "mv", "logo.png", "logo2.png")
+    git(root, "commit", "-qm", "rename")
+    raw = git(root, "diff", "-U3", "--no-color", "-M", "HEAD~1", "HEAD")
+    build_context("HEAD", parse(raw), root)  # must not raise UnicodeDecodeError

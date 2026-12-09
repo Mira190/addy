@@ -197,6 +197,11 @@ def test_cli_review_end_to_end(repo: Path, monkeypatch, capsys):
     rule_blocks = [m for p in seen_prompts for m in re.findall(r"<review_instructions.*?</review_instructions>", p, re.S)]
     assert rule_blocks and all("five nits" in b and "Do not report" not in b for b in rule_blocks)
     rc = cli.main(["review", "--base", "main", "--pr", "7", "--json"])
+    again = json.loads(capsys.readouterr().out)
+    assert again["cycle"] == 1 and again["findings"]  # same tree: replayed, no cycle spent
+    (repo / "q.py").write_text("def get(db, id):\n    # TODO\n    return db.all()\n")
+    commit_all(repo, "touch")
+    rc = cli.main(["review", "--base", "main", "--pr", "7", "--json"])
     out2 = json.loads(capsys.readouterr().out)
     assert out2["cycle"] == 2 and out2["findings"] == []  # not re-reported
     threads = json.loads((repo / ".addyflow" / "threads" / "7.json").read_text())

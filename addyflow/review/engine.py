@@ -219,10 +219,11 @@ def _jaccard(a: Finding, b: Finding) -> float:
 
 def _merge(g: list[Finding]) -> Finding:
     if len(g) == 1:
-        return replace(g[0], citations=list(g[0].citations))
+        return replace(g[0], citations=list(g[0].citations), verifier_notes=list(g[0].verifier_notes))
     med = max(g, key=lambda m: (sum(_jaccard(m, o) for o in g if o is not m), len(m.body)))
     cites = set().union(*(m.citations for m in g)) | {f"{m.file}:{m.line}" for m in g if m.line != med.line}
-    return replace(med, lens=",".join(sorted({m.lens for m in g})), citations=sorted(cites))
+    return replace(med, lens=",".join(sorted({m.lens for m in g})), citations=sorted(cites),
+                   verifier_notes=list(med.verifier_notes))
 
 
 class Reviewer:

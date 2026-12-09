@@ -334,3 +334,15 @@ def test_dedupe_never_merges_two_findings_of_one_lens_and_lets_the_medoid_speak(
     titles = " | ".join(x.title for x in out)
     assert "overline" in titles and "italic" in titles, titles
     assert [(x.line, x.lens, x.title) for x in raw] == before  # inputs untouched
+
+
+def test_dedupe_output_does_not_share_verifier_notes_with_raw_findings():
+    """Audit repro: dataclasses.replace shared the list, so verifier votes were
+    appended to stages['raw'] too."""
+    from addyflow.models import Finding
+    from addyflow.review.engine import _dedupe
+    raw = [Finding(file="a.py", line=3, title="x", body="x", bug_class="b", category="correctness",
+                   severity=Severity.IMPORTANT, lens="finder:correctness")]
+    out = _dedupe(raw)
+    out[0].verifier_notes.append("valid: r")
+    assert raw[0].verifier_notes == []

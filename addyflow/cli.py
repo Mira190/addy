@@ -82,13 +82,36 @@ def cmd_review(args) -> int:
         return 0
     kind = "security-review" if args.security else "code-review"
     key = args.pr or gitutil.git("rev-parse", "--abbrev-ref", "HEAD", cwd=root).strip().replace("/", "_")
+    if key == "HEAD":  # detached: a branch name would make unrelated commits share one ledger
+        key = f"detached-{label[:12]}" if label != "worktree" else f"detached-{tree[:12]}"
     state = config.state_path(root, cfg)
     ledger_p = state / "reviews" / f"{key}.{kind}.json"
+    ev = state / "evidence"
     ledger = Ledger.load(ledger_p)
+    cached = ev / f"{tree}.{kind}.json"
+    if ledger.last_reviewed_head == tree and cached.exists() and \
+            json.loads(cached.read_text()).get("status") != "incomplete":
+        # Same content as the last completed cycle: show that result again.
+        # A rerun is not a new cycle; counting it would hit the cycle cap
+        # without anything having changed.
+        print(f"note: {tree[:12]} was already reviewed in cycle {ledger.cycles}; showing that result",
+              file=sys.stderr)
+        d = json.loads(cached.read_text())
+        print(json.dumps({k: v for k, v in d.items() if k != "markdown"}, indent=2) if args.json
+              else d.get("markdown", d.get("summary", "")))
+        return 3 if d.get("status") == "re-evaluate" else (0 if d.get("passed") else 1)
     incremental = None
     if ledger.last_reviewed_head and ledger.last_reviewed_head != tree:
         inc_raw = gitutil.git("diff", "-U3", "--no-color", ledger.last_reviewed_head, treeish, cwd=root, check=False)
         incremental = parse(inc_raw) if inc_raw.strip() else None
+        if incremental is not None and not set(incremental.paths) <= set(diff.paths):
+            # The step since the last review touches files this change does not:
+            # the ledger belongs to some other change (a reused branch name, a
+            # rebase onto new upstream). Diffing against it would show the model
+            # unrelated code as if this change had reverted it.
+            print(f"note: ledger {ledger_p.name} is from a different change; starting a new review",
+                  file=sys.stderr)
+            ledger, incremental = Ledger(), None
     intent = Path(args.intent_file).read_text() if args.intent_file else (args.intent or "")
     # Same assembly the eval uses (addyflow/context.py): changed files plus
     # unchanged call sites of changed symbols, rules read from the base ref.
@@ -109,9 +132,8 @@ def cmd_review(args) -> int:
     ledger.save(ledger_p)
     store.open_from(res.findings, kind)
     store.save()
-    ev = state / "evidence"
     ev.mkdir(parents=True, exist_ok=True)
-    (ev / f"{tree}.{kind}.json").write_text(json.dumps(res.to_dict(), indent=2))
+    (ev / f"{tree}.{kind}.json").write_text(json.dumps({**res.to_dict(), "markdown": res.to_markdown()}, indent=2))
     if rules.skipped:
         print(f"note: rule includes skipped: {', '.join(rules.skipped)}", file=sys.stderr)
     out = json.dumps(res.to_dict(), indent=2) if args.json else res.to_markdown()

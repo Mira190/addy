@@ -26,7 +26,7 @@ from pathlib import Path
 from . import checklist as ckl
 from . import gitutil
 from .config import Config, any_match
-from .diff import Diff
+from .diff import Diff, split_lines
 from .review.engine import ReviewInput
 from .review.rulefiles import load as load_rules
 
@@ -85,7 +85,7 @@ def changed_symbols(diff: Diff) -> list[Symbol]:
             if n and _ok(n):
                 sig.setdefault(n, Symbol(n, f.path, True))
         for h in f.hunks:
-            lines = h.splitlines()
+            lines = split_lines(h)
             m = _HEADER.match(lines[0])
             current = _def_name(m.group(1)) if m and m.group(1) else None
             for line in lines[1:]:
@@ -106,7 +106,7 @@ def _grep(tree: str, name: str, root: Path) -> list[tuple[str, int]]:
     )
     hits = []
     prefix = f"{tree}:"
-    for line in proc.stdout.splitlines():
+    for line in split_lines(proc.stdout):
         if line.startswith(prefix):
             line = line[len(prefix):]
         parts = line.split(":", 2)
@@ -133,12 +133,14 @@ def references_context(tree: str, diff: Diff, root: Path, ignore: list[str] | No
                 break
     if not want:
         return ""
-    blocks, total = [], 0
+    head = ("Unchanged code that names symbols this change defines or edits. "
+            "Check that each of these uses still holds after the change.")
+    blocks, total, skipped = [], len(head) + 2, []
     for path in sorted(want):
         text = gitutil.show_file(tree, path, root)
         if text is None:
             continue
-        lines = text.splitlines()
+        lines = split_lines(text)
         keep: set[int] = set()
         for ln in want[path]:
             keep.update(range(max(1, ln - RADIUS), min(len(lines), ln + RADIUS) + 1))
@@ -150,13 +152,24 @@ def references_context(tree: str, diff: Diff, root: Path, ignore: list[str] | No
             out.append(f"{i}: {lines[i - 1]}")
             prev = i
         block = "\n".join(out)
-        if total + len(block) > budget:
-            blocks.append(f"=== {path} === (omitted: reference budget reached; it refers to {', '.join(names)})")
+        if total + len(block) + 2 > budget:
+            skipped.append(path)
             continue
-        total += len(block)
+        total += len(block) + 2
         blocks.append(block)
-    head = ("Unchanged code that names symbols this change defines or edits. "
-            "Check that each of these uses still holds after the change.")
+    if skipped:  # named, so nobody assumes they were checked; trimmed to fit the cap
+        note = "(omitted: reference budget reached) " + ", ".join(skipped)
+        room = budget - total
+        if room < 80:
+            if not blocks:
+                return ""
+            note = ""
+        elif len(note) > room:
+            note = note[:room - 20] + f" ... ({len(skipped)} files)"
+        if note:
+            blocks.append(note)
+    if not blocks:
+        return ""
     return head + "\n\n" + "\n\n".join(blocks)
 
 
@@ -190,7 +203,9 @@ def files_context(tree: str, diff: Diff, root: Path, budget: int = MAX_CONTEXT_B
     If every file fits the budget, each is shown in full, in diff order. If not,
     every file first gets windows around its changed lines (so no change is
     ever invisible), and the remaining budget upgrades files to full text in
-    priority order. Measured on real click PRs: filling the budget in diff
+    priority order. The budget is a cap, separators included: if even the
+    excerpts do not fit, tests/docs shrink and then become a named stub before
+    source excerpts shrink (down to the changed lines alone). Measured on real click PRs: filling the budget in diff
     order let a 3,000-line file with a 2-line change crowd out the file that
     held the whole change and the bug.
     """
@@ -199,40 +214,43 @@ def files_context(tree: str, diff: Diff, root: Path, budget: int = MAX_CONTEXT_B
     for f in files:
         t = gitutil.show_file(tree, f.path, root)
         if t is not None:
-            texts[f.path] = t.splitlines()
+            texts[f.path] = split_lines(t)
     full = {p: f"=== {p} ===\n" + _numbered(ls) for p, ls in texts.items()}
     if sum(len(b) for b in full.values()) <= budget:
         return "\n\n".join(full[f.path] for f in files if f.path in full)
 
-    windows: dict[str, str] = {}
-    for f in files:
-        ls = texts.get(f.path)
-        if ls is None:
-            continue
+    def window(f, radius: int) -> str:
+        ls = texts[f.path]
         keep: set[int] = set()
-        for n in f.added:
-            keep.update(range(max(1, n - HUNK_WINDOW), min(len(ls), n + HUNK_WINDOW) + 1))
-        for n in f.removed:  # old-side numbers: close enough to place a window on the new side
-            keep.update(range(max(1, n - HUNK_WINDOW), min(len(ls), n + HUNK_WINDOW) + 1))
-        windows[f.path] = (f"=== {f.path} === (excerpt: changed regions +/-{HUNK_WINDOW} lines; "
-                           f"{len(ls)} lines in full)\n" + _numbered(ls, keep))
-    chosen = dict(windows)
-    total = sum(len(b) for b in chosen.values())
-    for f in sorted((f for f in files if f.path in texts), key=_priority):
-        extra = len(full[f.path]) - len(chosen[f.path])
-        if total + extra <= budget:
-            chosen[f.path] = full[f.path]
-            total += extra
-    out = []
-    for f in files:
-        if f.path not in chosen:
+        anchors = list(f.added) + [f.removed_at.get(o, o) for o in f.removed]  # new-side lines
+        for n in anchors:
+            keep.update(range(max(1, n - radius), min(len(ls), n + radius) + 1))
+        return (f"=== {f.path} === (excerpt: changed regions +/-{radius} lines; "
+                f"{len(ls)} lines in full)\n" + _numbered(ls, keep))
+
+    def stub(f) -> str:
+        return f"=== {f.path} === (omitted: context budget reached; read it before claiming anything about it)"
+
+    shown = [f for f in files if f.path in texts]
+    size = lambda c: sum(len(b) for b in c.values()) + 2 * max(0, len(c) - 1)  # noqa: E731  (separators)
+    chosen = {f.path: window(f, HUNK_WINDOW) for f in shown}
+    # Over budget even as excerpts: give up excerpt width, low-priority files
+    # first, then everything; a file stubbed out is named so nobody assumes it.
+    ladder = [(True, 15), (True, 5), (True, None), (False, 15), (False, 5), (False, 0), (False, None)]
+    for low, radius in ladder:
+        if size(chosen) <= budget:
+            break
+        for f in sorted(shown, key=_priority, reverse=True):
+            if _priority(f)[0] != low or size(chosen) <= budget:
+                continue
+            chosen[f.path] = stub(f) if radius is None else window(f, radius)
+    for f in sorted(shown, key=_priority):  # spend what is left on full text
+        if chosen[f.path] == full[f.path]:
             continue
-        if total > budget and chosen[f.path] is windows[f.path] and _priority(f)[0]:
-            out.append(f"=== {f.path} === (omitted: context budget reached; read it before claiming anything about it)")
-            total -= len(windows[f.path])
-            continue
-        out.append(chosen[f.path])
-    return "\n\n".join(out)
+        trial = dict(chosen, **{f.path: full[f.path]})
+        if size(trial) <= budget:
+            chosen = trial
+    return "\n\n".join(chosen[f.path] for f in shown)
 
 
 def build_context(tree: str, diff: Diff, root: Path, cfg: Config | None = None,
@@ -241,7 +259,7 @@ def build_context(tree: str, diff: Diff, root: Path, cfg: Config | None = None,
     if not references:
         return files
     refs = references_context(tree, diff, root, ignore=list(cfg.ignore_paths) if cfg else None,
-                              budget=min(MAX_REFERENCE_BYTES, max(0, MAX_CONTEXT_BYTES - len(files))))
+                              budget=min(MAX_REFERENCE_BYTES, max(0, MAX_CONTEXT_BYTES - len(files) - 2)))
     return files + ("\n\n" + refs if refs else "")
 
 

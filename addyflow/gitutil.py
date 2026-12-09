@@ -11,7 +11,7 @@ class GitError(RuntimeError):
 
 def git(*args: str, cwd: str | Path = ".", check: bool = True, input: str | None = None) -> str:
     proc = subprocess.run(
-        ["git", *args], cwd=cwd, capture_output=True, text=True, input=input
+        ["git", *args], cwd=cwd, capture_output=True, text=True, errors="replace", input=input
     )
     if check and proc.returncode != 0:
         raise GitError(f"git {' '.join(args)} failed: {proc.stderr.strip()}")
@@ -30,7 +30,7 @@ def show_file(ref: str, path: str, cwd: str | Path = ".") -> str | None:
     "If a change can modify the check that judges it, the check is broken."
     """
     proc = subprocess.run(
-        ["git", "show", f"{ref}:{path}"], cwd=cwd, capture_output=True, text=True
+        ["git", "show", f"{ref}:{path}"], cwd=cwd, capture_output=True, text=True, errors="replace"
     )
     if proc.returncode != 0:
         return None

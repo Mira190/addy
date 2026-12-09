@@ -12,6 +12,16 @@ from dataclasses import dataclass, field
 _HUNK = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
+def split_lines(text: str) -> list[str]:
+    """Lines as git counts them: split on "\n" only, no trailing empty line."""
+    if not text:
+        return []
+    lines = text.split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    return lines
+
+
 @dataclass
 class FileDiff:
     path: str
@@ -19,6 +29,7 @@ class FileDiff:
     status: str = "modified"  # added | deleted | modified | renamed
     added: dict[int, str] = field(default_factory=dict)  # new line no -> text
     removed: dict[int, str] = field(default_factory=dict)  # old line no -> text
+    removed_at: dict[int, int] = field(default_factory=dict)  # old line no -> new-side line it sat before
     hunks: list[str] = field(default_factory=list)
     binary: bool = False
 
@@ -82,7 +93,10 @@ def parse(raw: str) -> Diff:
             cur.hunks.append("\n".join(hunk_lines))
         hunk_lines = []
 
-    for line in raw.splitlines():
+    # Split on "\n" only: git counts lines by newline, while str.splitlines()
+    # also breaks on form feed, \x1c-\x1e, \x85 and lone \r, which shifts every
+    # line number after such a character.
+    for line in split_lines(raw):
         if line.startswith("diff --git "):
             flush_hunk()
             m = re.match(r"diff --git (\S+) (\S+)$", line)
@@ -125,6 +139,7 @@ def parse(raw: str) -> Diff:
                 new_no += 1
             elif line.startswith("-"):
                 cur.removed[old_no] = line[1:]
+                cur.removed_at[old_no] = new_no
                 old_no += 1
             elif line.startswith("\\"):
                 pass  # "\ No newline at end of file"
