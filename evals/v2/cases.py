@@ -60,8 +60,13 @@ REAL = [
                     key="Inside the new `with` blocks, args are read from the parent context before switching "
                         "to the sub-context, so nested groups complete against the wrong args.",
                     keywords_any=["before", "parent", "old context", "previous context", "stale", "order",
-                                  "sub_ctx", "wrong context", "outer"],
-                    alts=[{"find": "args = sub_ctx.args", "nth": 0}])]),
+                                  "sub_ctx", "wrong context", "outer"]),
+                  # The fix (ac6a2acf) changes the chain branch too: a second bug of the same shape.
+                  A("src/click/shell_completion.py", "args = sub_ctx.args", nth=0, span=1,
+                    key="In the chained-group branch, args are read from the previous sub-context before "
+                        "switching to the new one, so chained commands complete against the wrong args.",
+                    keywords_any=["before", "parent", "old context", "previous context", "stale", "order",
+                                  "sub_sub_ctx", "sub_ctx", "wrong context", "chain"])]),
     dict(id="REALCLEAN-click-exit-stack", kind="clean", sha="555fa9bb37", tags=["real"]),
     dict(id="REALCLEAN-click-catch-exceptions", kind="clean", sha="88328fc874", tags=["real"]),
     dict(id="REALCLEAN-click-no-args-exit-code", kind="clean", sha="d8763b9302", tags=["real"]),
