@@ -226,12 +226,19 @@ def test_anthropic_backend_request_shape():
 
     b = AnthropicBackend.__new__(AnthropicBackend)
     b.model, b.max_tokens = "claude-opus-5-5", 16000
+    b.usage, b._usage_lock = {}, __import__("threading").Lock()
     b.client = anthropic.Anthropic(api_key="test", http_client=httpx.Client(transport=httpx.MockTransport(reply())))
     assert b.complete_json(role="finder:x", system="s", prompt="p", schema={"type": "object"}, effort="medium") == {"findings": []}
     body = seen["body"]
     assert body["thinking"] == {"type": "adaptive"} and body["fallbacks"] == "default"
     assert body["output_config"]["effort"] == "medium" and body["output_config"]["format"]["type"] == "json_schema"
     assert "server-side-fallback-2026-07-01" in seen["beta"]
+    assert body["messages"][0]["content"] == [{"type": "text", "text": "p"}]
+    b.complete_json(role="finder:y", system="s", prompt="p", schema={}, effort="medium", shared="DIFF")
+    blocks = seen["body"]["messages"][0]["content"]
+    assert blocks[0] == {"type": "text", "text": "DIFF", "cache_control": {"type": "ephemeral"}}
+    assert blocks[1]["text"] == "p"
+    assert b.usage["finder"]["calls"] == 2 and b.usage["finder"]["input_tokens"] == 2
     b.client = anthropic.Anthropic(api_key="test", http_client=httpx.Client(transport=httpx.MockTransport(reply("refusal"))))
     with pytest.raises(RefusalError):
         b.complete_json(role="v", system="s", prompt="p", schema={}, effort="low")

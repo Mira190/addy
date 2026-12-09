@@ -164,16 +164,16 @@ class Reviewer:
     # ---- stage 1: find ---------------------------------------------------
     def _find(self, inp: ReviewInput, diff: Diff, ledger: Ledger) -> list[Finding]:
         already = sorted(ledger.seen.values())
+        shared = prompts.finder_shared(
+            intent=inp.intent, rules=inp.rules.render(), checklist=inp.checklist,
+            diff_text=diff.raw, files_context=inp.files_context,
+        )
 
         def run(lens: str) -> list[Finding]:
-            prompt = prompts.finder_prompt(
-                lens=lens, intent=inp.intent, rules=inp.rules.render(),
-                checklist=inp.checklist, diff_text=diff.raw,
-                files_context=inp.files_context, already_reported=already,
-            )
             out = self.backend.complete_json(
-                role=f"finder:{lens}", system=prompts.FINDER_SYSTEM, prompt=prompt,
-                schema=prompts.FINDER_SCHEMA, effort=self.cfg.effort,
+                role=f"finder:{lens}", system=prompts.FINDER_SYSTEM,
+                prompt=prompts.finder_prompt(lens=lens, already_reported=already),
+                shared=shared, schema=prompts.FINDER_SCHEMA, effort=self.cfg.effort,
             )
             found = []
             for d in out.get("findings", []):
@@ -192,16 +192,16 @@ class Reviewer:
     # ---- stage 2: verify by vote ----------------------------------------
     def _verify(self, inp: ReviewInput, diff: Diff, cands: list[Finding]) -> list[Finding]:
         jobs = [(c, i) for c in cands for i in range(self.n_verifiers)]
+        shared = prompts.verifier_shared(
+            rules=inp.rules.render(), files_context=inp.files_context, diff_text=diff.raw,
+        )
 
         def run(job):
             c, i = job
             out = self.backend.complete_json(
                 role=f"verifier:{i}", system=prompts.VERIFIER_SYSTEM,
-                prompt=prompts.verifier_prompt(
-                    finding=c.to_dict(), rules=inp.rules.render(),
-                    files_context=inp.files_context, diff_text=diff.raw,
-                ),
-                schema=prompts.VERIFIER_SCHEMA, effort=self.cfg.effort,
+                prompt=prompts.verifier_prompt(finding=c.to_dict()),
+                shared=shared, schema=prompts.VERIFIER_SCHEMA, effort=self.cfg.effort,
             )
             return c, bool(out.get("valid")), out.get("reason", "")
 

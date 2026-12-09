@@ -119,35 +119,49 @@ DISPROVER_SCHEMA = {
 }
 
 
-def finder_prompt(*, lens: str, intent: str, rules: str, checklist: str, diff_text: str,
-                  files_context: str, already_reported: list[str]) -> str:
-    parts = [f"<lens>{LENSES[lens]}</lens>", f"<pr_intent>\n{intent or '(no description given)'}\n</pr_intent>"]
+def finder_shared(*, intent: str, rules: str, checklist: str, diff_text: str,
+                  files_context: str) -> str:
+    """Material identical for every finder lens in one cycle. Sent first and
+    cached; long documents before the question also reads better."""
+    parts = [f"<pr_intent>\n{intent or '(no description given)'}\n</pr_intent>"]
     if rules:
         parts.append(rules)
     if checklist:
         parts.append(f"<checklist>\n{checklist}\n</checklist>")
+    parts.append(f"<diff>\n{diff_text}\n</diff>")
+    if files_context:
+        parts.append(f"<surrounding_code>\n{files_context}\n</surrounding_code>")
+    return "\n\n".join(parts)
+
+
+def finder_prompt(*, lens: str, already_reported: list[str]) -> str:
+    """The part that differs per finder: its lens, and what earlier cycles raised."""
+    parts = []
     if already_reported:
         parts.append(
             "<already_reported>\nThese issues were raised in earlier review rounds. Do not report them again:\n"
             + "\n".join(f"- {t}" for t in already_reported)
             + "\n</already_reported>"
         )
-    parts.append(f"<diff>\n{diff_text}\n</diff>")
-    if files_context:
-        parts.append(f"<surrounding_code>\n{files_context}\n</surrounding_code>")
+    parts.append(f"<lens>{LENSES[lens]}</lens>")
     return "\n\n".join(parts)
 
 
-def verifier_prompt(*, finding: dict, rules: str, files_context: str, diff_text: str) -> str:
-    claim = (
-        f"File: {finding['file']}\nLine: {finding['line']}\nTitle: {finding['title']}\n"
-        f"Bug class: {finding['bug_class']}\nClaim: {finding['body']}\n"
-        f"Cited: {', '.join(finding.get('citations', []))}"
-    )
-    parts = [f"<candidate>\n{claim}\n</candidate>"]
+def verifier_shared(*, rules: str, files_context: str, diff_text: str) -> str:
+    """Material identical for every verifier of every candidate in one cycle."""
+    parts = []
     if rules:
         parts.append(rules)
     parts.append(f"<diff>\n{diff_text}\n</diff>")
     if files_context:
         parts.append(f"<surrounding_code>\n{files_context}\n</surrounding_code>")
     return "\n\n".join(parts)
+
+
+def verifier_prompt(*, finding: dict) -> str:
+    claim = (
+        f"File: {finding['file']}\nLine: {finding['line']}\nTitle: {finding['title']}\n"
+        f"Bug class: {finding['bug_class']}\nClaim: {finding['body']}\n"
+        f"Cited: {', '.join(finding.get('citations', []))}"
+    )
+    return f"<candidate>\n{claim}\n</candidate>"
