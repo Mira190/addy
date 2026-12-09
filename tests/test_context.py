@@ -108,3 +108,24 @@ def test_body_change_below_a_context_def_line_is_attributed_to_that_function(tmp
     diff = parse(raw)
     assert [(s.name, s.signature) for s in changed_symbols(diff)] == [("find_user", False)]
     assert "u/notify.py (unchanged; refers to: find_user)" in build_context("HEAD", diff, root)
+
+
+def test_budget_never_hides_a_changed_region_and_prefers_the_heavily_changed_source(tmp_path):
+    """From the click eval: a huge file with a tiny change came first in the
+    diff and used the whole budget, so the file holding the bug was omitted."""
+    big_old = "".join(f"def f{i}():\n    return {i}\n\n" for i in range(3000))
+    big_new = big_old.replace("    return 5\n", "    return 6\n")
+    small_old = "".join(f"x{i} = {i}\n" for i in range(200))
+    small_new = small_old.replace("x100 = 100\n", "x100 = 101\nx100b = 1\n").replace("x150 = 150\n", "x150 = 0\n")
+    root, raw = make_repo(tmp_path, {"a_big.py": big_old, "z_small.py": small_old},
+                          {"a_big.py": big_new, "z_small.py": small_new})
+    diff = parse(raw)
+    from addyflow.context import files_context
+    ctx = files_context("HEAD", diff, root, budget=20_000)
+    assert "=== z_small.py ===\n" in ctx                      # heavily changed file in full
+    assert "=== a_big.py === (excerpt" in ctx                  # huge file: its changed region only
+    assert "17:     return 6" in ctx                           # ...which includes the change
+    assert "omitted" not in ctx
+    assert len(ctx) <= 20_000 + 200
+    # everything fits: unchanged behaviour, full files in diff order
+    assert files_context("HEAD", diff, root, budget=10**7).startswith("=== a_big.py ===\n1: def f0():")

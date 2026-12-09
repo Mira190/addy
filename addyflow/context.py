@@ -160,20 +160,78 @@ def references_context(tree: str, diff: Diff, root: Path, ignore: list[str] | No
     return head + "\n\n" + "\n\n".join(blocks)
 
 
+HUNK_WINDOW = 40
+_LOW_PRIORITY = ("docs/", "doc/", "tests/", "test/", "examples/")
+_LOW_SUFFIX = (".md", ".rst", ".txt", ".lock", ".json", ".yml", ".yaml", ".toml", ".cfg", ".ini")
+
+
+def _priority(f) -> tuple:
+    """Upgrade order for full text: source before tests/docs/changelogs, then
+    the files with the most changed lines."""
+    low = f.path.startswith(_LOW_PRIORITY) or f.path.endswith(_LOW_SUFFIX) or "/tests/" in f.path
+    return (low, -f.changed_line_count, f.path)
+
+
+def _numbered(lines: list[str], keep: set[int] | None = None) -> str:
+    if keep is None:
+        return "\n".join(f"{i + 1}: {l}" for i, l in enumerate(lines))
+    out, prev = [], 0
+    for i in sorted(keep):
+        if prev and i > prev + 1:
+            out.append("...")
+        out.append(f"{i}: {lines[i - 1]}")
+        prev = i
+    return "\n".join(out)
+
+
 def files_context(tree: str, diff: Diff, root: Path, budget: int = MAX_CONTEXT_BYTES) -> str:
-    out, total = [], 0
-    for f in diff.files:
-        if f.status == "deleted" or f.binary:
+    """Changed files at the reviewed tree, with line numbers.
+
+    If every file fits the budget, each is shown in full, in diff order. If not,
+    every file first gets windows around its changed lines (so no change is
+    ever invisible), and the remaining budget upgrades files to full text in
+    priority order. Measured on real click PRs: filling the budget in diff
+    order let a 3,000-line file with a 2-line change crowd out the file that
+    held the whole change and the bug.
+    """
+    files = [f for f in diff.files if f.status != "deleted" and not f.binary]
+    texts = {}
+    for f in files:
+        t = gitutil.show_file(tree, f.path, root)
+        if t is not None:
+            texts[f.path] = t.splitlines()
+    full = {p: f"=== {p} ===\n" + _numbered(ls) for p, ls in texts.items()}
+    if sum(len(b) for b in full.values()) <= budget:
+        return "\n\n".join(full[f.path] for f in files if f.path in full)
+
+    windows: dict[str, str] = {}
+    for f in files:
+        ls = texts.get(f.path)
+        if ls is None:
             continue
-        text = gitutil.show_file(tree, f.path, root)
-        if text is None:
+        keep: set[int] = set()
+        for n in f.added:
+            keep.update(range(max(1, n - HUNK_WINDOW), min(len(ls), n + HUNK_WINDOW) + 1))
+        for n in f.removed:  # old-side numbers: close enough to place a window on the new side
+            keep.update(range(max(1, n - HUNK_WINDOW), min(len(ls), n + HUNK_WINDOW) + 1))
+        windows[f.path] = (f"=== {f.path} === (excerpt: changed regions +/-{HUNK_WINDOW} lines; "
+                           f"{len(ls)} lines in full)\n" + _numbered(ls, keep))
+    chosen = dict(windows)
+    total = sum(len(b) for b in chosen.values())
+    for f in sorted((f for f in files if f.path in texts), key=_priority):
+        extra = len(full[f.path]) - len(chosen[f.path])
+        if total + extra <= budget:
+            chosen[f.path] = full[f.path]
+            total += extra
+    out = []
+    for f in files:
+        if f.path not in chosen:
             continue
-        block = f"=== {f.path} ===\n" + "\n".join(f"{i + 1}: {l}" for i, l in enumerate(text.splitlines()))
-        if total + len(block) > budget:
+        if total > budget and chosen[f.path] is windows[f.path] and _priority(f)[0]:
             out.append(f"=== {f.path} === (omitted: context budget reached; read it before claiming anything about it)")
+            total -= len(windows[f.path])
             continue
-        total += len(block)
-        out.append(block)
+        out.append(chosen[f.path])
     return "\n\n".join(out)
 
 

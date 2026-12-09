@@ -93,7 +93,7 @@ def test_vote_quorum_drops_findings_without_enough_votes():
 def test_verifiers_get_a_fresh_context_without_finder_reasoning():
     r, be = make()
     r.review(inp(), Ledger())
-    for role, system, prompt in be.calls:
+    for role, _system, prompt in be.calls:
         if role.startswith("verifier"):
             assert "<lens>" not in prompt and "already_reported" not in prompt
 

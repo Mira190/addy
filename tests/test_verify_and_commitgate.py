@@ -9,7 +9,7 @@ from addyflow import commitgate, gitutil
 from addyflow.config import CheckSpec, Config
 from addyflow.verify import Verifier
 
-from .conftest import commit_all, sh
+from .conftest import sh
 
 
 def cfg(**kw) -> Config:
@@ -104,7 +104,6 @@ def test_evidence_counts_only_for_the_exact_content(repo: Path):
 
 
 def test_commit_msg_hook_end_to_end(repo: Path):
-    import os
     import sys
     (repo / "pipeline.yml").write_text(
         "version: 1\nverify:\n  checks:\n    - {name: smoke, run: 'true'}\ncommit_gate:\n  mode: enforce\n  required: [verify]\n"
