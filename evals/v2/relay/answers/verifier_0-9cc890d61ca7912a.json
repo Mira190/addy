@@ -1,0 +1,1 @@
+{"valid":true,"reason":"window_ms = window_s * 1000 (line 7) is compared at line 13 with now - start, where now defaults to time.time() in seconds (line 11). The expiry check needs 1000x the configured window, so blocked keys stay blocked far too long.","citations":["api/ratelimit.py:7","api/ratelimit.py:11","api/ratelimit.py:13"]}

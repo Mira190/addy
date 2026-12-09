@@ -1,0 +1,1 @@
+{"valid": false, "reason": "Line 21 does replace now=0 with the current time. But now is an epoch timestamp, and 0 (1970) is not a meaningful sweep time. No caller in the diff passes it, and the only effect is that sweep uses the real clock. This is a style nit with no realistic defect.", "citations": ["web/sessions.py:21"]}
