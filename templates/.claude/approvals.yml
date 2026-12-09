@@ -1,0 +1,29 @@
+# Risk-scaled human approval. Read from the default branch only.
+# Start in observe mode: the check reports what it would require and never blocks.
+# Switch to enforce after you've read a few weeks of observe-mode decisions.
+#
+# Pattern: put the STRICT verdict on the rule (it applies when a classifier gives
+# no answer), and relax it in an override. A new classifier goes under
+# `advisory` first (runs, decides nothing); move it into an `if` once you trust it.
+version: 1
+mode: observe
+trusted_authors: []          # e.g. a release bot; never the coding agent
+
+rules:
+  # Claude may take a seat on docs-only changes when its review passed.
+  - purpose: "Docs-only changes"
+    paths: ["**/*.md", "docs/**"]
+    verdict: { claude: approve, seats: 1 }
+
+  # Two people, one when the deterministic risk tier is low.
+  - purpose: "Two people. One is enough when the risk is low."
+    paths: ["**"]
+    verdict: { claude: comments, seats: 2 }
+    override:
+      - { if: "addyflow/risk.tier <= low", verdict: { claude: comments, seats: 1 } }
+    advisory: ["repo/change_risk"]
+
+  # Sensitive areas: always two humans, no relaxation.
+  - purpose: "Auth, billing, migrations, CI"
+    paths: [".github/workflows/**", "**/auth/**", "**/billing/**", "**/migrations/**"]
+    verdict: { claude: comments, seats: 2 }

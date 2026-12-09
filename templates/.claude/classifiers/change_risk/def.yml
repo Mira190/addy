@@ -1,0 +1,13 @@
+version: 1
+description: "How risky is this change to ship?"
+model: opus
+prompt: |
+  Rate how risky this change is to ship, from the diff and the PR description only.
+  high: changes data that can't be restored, auth/permissions, money, migrations,
+        public API contracts, or anything with no one-step revert.
+  medium: behavior change in a core path, covered by tests, revertible in one step.
+  low: internal refactor, tests, docs, or code behind a flag that is off.
+  When unsure between two levels, pick the higher one. Give a one-sentence reason
+  that names the file that drove the rating.
+outputs:
+  risk: { type: ordinal, values: [low, medium, high] }

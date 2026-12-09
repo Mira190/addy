@@ -1,0 +1,11 @@
+# addyflow runtime state (evidence, ledgers, threads)
+.addyflow/
+# full source corpus: download with scripts/fetch_corpus.py
+corpus/raw/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.hypothesis/
+.venv/
+build/
+dist/

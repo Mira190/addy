@@ -1,0 +1,32 @@
+# addyflow pipeline config. Read from the BASE branch during review/gate, so a
+# change can never relax the checks that judge it.
+version: 1
+model: claude-opus-5-5
+effort: medium            # "Opus 5.5 at medium is a great daily driver"; raise effort before switching model
+
+review:
+  level: standard         # quick | standard | deep  (Deep: "where the cost of missing a single bug is higher than the time spent")
+  max_cycles: 3           # then: re-evaluate the approach
+  nit_cap: 5
+  ignore_paths: ["**/*.lock", "src/gen/**"]
+
+verify:
+  # "the command that runs these validations is the single most useful line you can have in your CLAUDE.md"
+  # Cheap first (cost), fast and deterministic. Never add retries or sleeps to make these pass.
+  checks:
+    - { name: lint,  run: "npm run lint",       cost: 1, timeout: 120 }
+    - { name: types, run: "npm run typecheck",  cost: 2, timeout: 300 }
+    - { name: test,  run: "npm test",           cost: 5, timeout: 900 }
+    - { name: e2e,   run: "npm run test:e2e",   cost: 9, timeout: 1800 }
+  max_attempts: 3         # three failed rounds -> stop and bring in a human
+  slow_seconds: 300
+
+commit_gate:
+  mode: observe           # off | observe | enforce. Watch observe-mode logs before enforcing.
+  required: [verify, code-review]
+
+# Paths only humans may commit (added to the built-in list: CLAUDE.md, REVIEW.md, .claude/, .github/, CODEOWNERS, hooks)
+protected_paths: []
+# Paths that always need a second human (added to: CI workflows, auth, billing, payments, migrations, updaters, installers, release)
+sensitive_paths: []
+checklist: reliability-checklist.yml

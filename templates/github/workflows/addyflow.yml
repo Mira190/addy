@@ -1,0 +1,66 @@
+# Copy to .github/workflows/addyflow.yml. Layers 1-5 of the pipeline.
+# Rules, policy and classifiers are read from the base branch by addyflow itself,
+# so the PR can't change the rules that judge it.
+name: addyflow
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: addyflow-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, ref: "${{ github.event.pull_request.head.sha }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "addyflow[anthropic] @ git+https://github.com/mira190/addy@claude/modest-keller-vg964d"
+
+      - name: 1. verify (cheap checks first, stop on first failure)
+        run: addyflow verify
+
+      - name: 2. code review (parallel finders, voting verifiers)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s' "$PR_BODY" > /tmp/intent.md
+          addyflow review --base origin/${{ github.base_ref }} --intent-file /tmp/intent.md \
+            --pr pr-${{ github.event.pull_request.number }} > review.md || echo "REVIEW_EXIT=$?" >> "$GITHUB_ENV"
+
+      - name: 3. security review (blocking)
+        env: { ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}" }
+        run: addyflow review --security --base origin/${{ github.base_ref }} --pr pr-${{ github.event.pull_request.number }}
+
+      - name: 4-5. gate (checks, template, threads, risk-scaled approvals)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY' > pr.json
+          import json, os, subprocess
+          ev = json.load(open(os.environ["GITHUB_EVENT_PATH"]))["pull_request"]
+          rv = json.loads(subprocess.check_output(["gh", "api",
+              f"repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{ev['number']}/reviews"]))
+          print(json.dumps({
+            "key": f"pr-{ev['number']}", "author": ev["user"]["login"], "head_sha": ev["head"]["sha"],
+            "body": ev.get("body") or "",
+            "agent_authored": any(l["name"] == "agent" for l in ev.get("labels", [])),
+            "approvals": [{"user": r["user"]["login"], "sha": r["commit_id"], "is_bot": r["user"]["type"] == "Bot"}
+                          for r in rv if r["state"] == "APPROVED"],
+          }))
+          PY
+          addyflow gate --base origin/${{ github.base_ref }} --pr pr.json
+
+      - name: post review
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: test -s review.md && gh api repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments -F body=@review.md || true

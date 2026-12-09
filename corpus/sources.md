@@ -1,0 +1,88 @@
+# Resources Addy linked
+
+Pages linked from the posts above (first-hop only), with the posts that link them.
+
+- [http://claude.ai/code](http://claude.ai/code) — `2114604912520921136`, `2117512471930167377`
+- [https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-wiggum](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-wiggum) — `2114604912520921136`, `2117512471930167377`
+- [https://ssrn.com/abstract_id=6097646](https://ssrn.com/abstract_id=6097646) — `2117512471930167377`
+- [https://code.claude.com/docs/en/ultrareview](https://code.claude.com/docs/en/ultrareview) — `2125492213903978917`
+- [https://booking.com/](https://booking.com/) — `2128026328871952420`
+- [https://claude.ai/changelog](https://claude.ai/changelog) — `2129109534765703570`
+- [A field guide to Claude Fable 5: Finding your unknowns](https://claude.com/blog/a-field-guide-to-claude-fable-finding-your-unknowns) — `2115688494865465370`, `2117512471930167377`
+- [A harness for every task: dynamic workflows in Claude Code / claude.dev Blog](https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code) — `2115688494865465370`
+- [Agentic coding is straining CI. Here’s how we scaled test impact analysis at Anthropic](https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic) — `2099577600159158765`
+- [Agentic Verification](https://addyo.substack.com/p/agentic-verification) — `2117512471930167377`
+- [Auto mode is now the default in Claude Code for Pro, Max, Ultra, and Team plans](https://claude.com/resources/articles/auto-mode-default-in-claude-code) — `2115688494865465370`
+- [Automate actions with hooks - Claude Code Docs](https://code.claude.com/docs/en/hooks-guide) — `2114604912520921136`, `2117512471930167377`
+- [Avoiding Skill Atrophy in the Age of AI](https://addyo.substack.com/p/avoiding-skill-atrophy-in-the-age) — `2117512471930167377`
+- [Best practices for Claude Code - Claude Code Docs](https://code.claude.com/docs/en/best-practices) — `2114604912520921136`, `2119332146485891501`
+- [Building agents: When to fold subagents into your main agent loop](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop) — `2114967833708732607`, `2115688494865465370`
+- [Building verification loops in Claude Code with skills](https://claude.com/blog/building-verification-loops-in-claude-code-with-skills) — `2122590683055993308`
+- [Choose a permission mode - Claude Code Docs](https://code.claude.com/docs/en/permission-modes) — `2125492213903978917`
+- [Claude](http://clau.de/reset) — `2126034792424919200`
+- [Claude Approvals classifiers - Claude Code Docs](https://code.claude.com/docs/en/approvals-classifiers#add-a-custom-classifier) — `2125492213903978917`
+- [Claude Code in the cloud: a field guide to cloud sessions / claude.dev Blog](https://claude.dev/blog/claude-code-in-the-cloud/) — `2115688494865465370`
+- [Claude Code power user customization: How to configure hooks](https://claude.com/resources/articles/how-to-configure-hooks) — `2115326629488824753`
+- [Claude Duet | A proactive AI agent to assist you](https://claude.com/product/claude-duet) — `2113015448203862255`
+- [Claude Managed Agents: get to production 10x faster](https://claude.com/blog/claude-managed-agents) — `2122590683055993308`
+- [Claude Ship - Claude Code Docs](https://code.claude.com/docs/en/claude-ship#who-can-use-claude-ship) — `2125492213903978917`
+- [claude-code-playground/claude-code/mods at main · anthropics/claude-code-playground](https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods) — `2115326629488824753`
+- [claude-code-playground/claude-code/mods/blast-radius at main · anthropics/claude-code-playground](https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/blast-radius) — `2115326629488824753`
+- [claude-code-playground/claude-code/mods/replay-theater at main · anthropics/claude-code-playground](https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/replay-theater) — `2115326629488824753`
+- [claude-code-playground/claude-code/mods/token-weather at main · anthropics/claude-code-playground](https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/token-weather) — `2115326629488824753`
+- [claude.dev Blog / technical writing for people building with Claude](https://claude.dev) — `2105539239949877335`
+- [Code Review - Claude Code Docs](https://code.claude.com/docs/en/code-review) — `2114604912520921136`
+- [Code Review in the Age of AI](https://addyo.substack.com/p/code-review-in-the-age-of-ai) — `2117512471930167377`
+- [Cognitive Surrender | AddyOsmani.com](https://addyosmani.com/blog/cognitive-surrender/) — `2117512471930167377`, `2119332146485891501`
+- [Commands - Claude Code Docs](https://code.claude.com/docs/en/commands#:~:text=/doctor%20%5Bprompt%2Daudit%20%5Bpath%5D%5D) — `2115688494865465370`
+- [Comprehension Debt - the hidden cost of AI generated code. | AddyOsmani.com](https://addyosmani.com/blog/comprehension-debt/) — `2117512471930167377`
+- [Critical Thinking during the age of AI](https://addyo.substack.com/p/critical-thinking-during-the-age) — `2117512471930167377`
+- [Customize Code Review - Claude Code Docs](https://code.claude.com/docs/en/code-review-customize) — `2122590683055993308`
+- [DevTools Protocol Viewer](https://chromedevtools.github.io/devtools-protocol/) — `2122590683055993308`
+- [Directory - Claude](https://claude.ai/directory/manage) — `2115326629488824753`
+- [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) — `2115688494865465370`
+- [fast-check official documentation | fast-check](https://fast-check.dev/) — `2122590683055993308`
+- [g-harness-evals/docs/benchmarks/2026-11-12-fable-5-2-coding-cc322/report.md at cc8619d977f126ddb6d8f03a4b6cd02c5634c1bc · garrytan/g-harness-evals](https://github.com/garrytan/g-harness-evals/blob/cc8619d977f126ddb6d8f03a4b6cd02c5634c1bc/docs/benchmarks/2026-11-12-fable-5-2-coding-cc322/report.md) — `2121732470118965298`
+- [Get a pull request ready with /ship and /steward - Claude Code Docs](https://code.claude.com/docs/en/ship-command#what-claude-does-during-a-watch) — `2125492213903978917`
+- [Getting started with Claude Code mods / claude.dev Blog](https://claude.dev/blog/getting-started-with-claude-code-mods/) — `2105908136154673323`, `2115326629488824753`
+- [Getting the most out of Opus 5.5 in Claude and Claude Code / claude.dev Blog](https://claude.dev/blog/getting-the-most-out-of-opus-5-5/) — `2115688494865465370`
+- [GitHub - anthropics/claude-code: Claude Code is an agentic coding tool that lives in your terminal, understands your codebase, and helps you code faster by executing routine tasks, explaining complex code, and handling git workflows - all through natural language commands.](https://github.com/anthropics/claude-code) — `2115326629488824753`
+- [GitHub - halluton/Mindful-Claude](https://github.com/halluton/Mindful-Claude) — `2115326629488824753`
+- [GitHub - pro-vi/cc-stretch: Stretchtext replies for Claude Code: short by default, each phrase grows in place when you click it](https://github.com/pro-vi/cc-stretch) — `2115326629488824753`
+- [GitHub - viticci/remctl: An Apple Reminders CLI for power users and AI agents. RemCTL supports all the latest Reminders features such as sections, subtasks, tags, rich links, groceries lists, templates, smart lists, and image attachments. (Not affiliated with Apple.)](https://github.com/viticci/remctl) — `2115326629488824753`
+- [Hooks reference - Claude Code Docs](https://code.claude.com/docs/en/hooks) — `2122590683055993308`
+- [How AI is transforming work at Anthropic](https://www.anthropic.com/research/how-ai-is-transforming-work-at-anthropic) — `2117512471930167377`
+- [How Anthropic runs large-scale code migrations with Claude Code](https://claude.com/resources/articles/ai-code-migration) — `2122590683055993308`
+- [How Claude remembers your project - Claude Code Docs](http://claude.md/) — `2115688494865465370`, `2119332146485891501`
+- [How Generative and Agentic AI Shift Concern from Technical Debt to Cognitive Debt](https://margaretstorey.com/blog/2026/02/09/cognitive-debt/) — `2117512471930167377`
+- [How the Claude Code team does code review / claude.dev Blog](https://claude.dev/blog/solving-code-review-at-anthropic/) — `2111604705340326393`, `2114604912520921136`, `2115688494865465370`, `2117512471930167377`, `2122590683055993308`, `2125492213903978917`
+- [How the Claude Code team thinks about verification / claude.dev Blog](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/) — `2125492213903978917`
+- [How to be more ambitious: A tutorial for humans with models](https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/) — `2128026328871952420`
+- [Hunger beats tenure: Advice for junior engineers](https://felixrieseberg.com/hunger-beats-tenure-advice-for-junior-engineers/) — `2115480412151762979`
+- [Hypothesis 6.170.33 documentation](https://hypothesis.readthedocs.io/en/latest/) — `2122590683055993308`
+- [I tried 3 Claude Code mods, and now waiting for it to finish is actually fun](https://www.xda-developers.com/tried-claude-code-mods-now-waiting-for-it-to-finish-is-actually-fun/) — `2115326629488824753`
+- [if your team is too busy doing their 'normal job' to experiment with AI, you're preparing them to be replaced](https://ghuntley.com/replaced/) — `2108969481271939340`
+- [Introducing Claude Fable 5.2 and Claude Mythos 5.2](https://www.anthropic.com/claude-fable-and-mythos-5-2) — `2119869672573251887`
+- [Introducing Claude Ship](https://claude.com/resources/articles/introducing-claude-ship) — `2125492213903978917`
+- [Introduction - Proptest](https://proptest-rs.github.io/proptest/) — `2122590683055993308`
+- [Keep Claude working toward a goal - Claude Code Docs](https://code.claude.com/docs/en/goal) — `2122590683055993308`
+- [Know your unknowns — examples](https://thariqs.github.io/html-effectiveness/unknowns/) — `2115688494865465370`
+- [Let Claude coordinate ongoing work with Projects - Claude Code Docs](https://code.claude.com/docs/en/claude-projects) — `2115688494865465370`
+- [Mods overview - Claude Code Docs](https://code.claude.com/docs/en/plugins/mods/overview) — `2115326629488824753`
+- [Monthly API credits for Max, Ultra, and Team plans | Claude Help Center](https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans) — `2107896466522222699`, `2108860029982163013`
+- [pubmed.ncbi.nlm.nih.gov](https://pubmed.ncbi.nlm.nih.gov/40389440/) — `2117512471930167377`
+- [Read and request reviews on a pull request - Claude Code Docs](https://code.claude.com/docs/en/code-review-pull-requests) — `2122590683055993308`
+- [Redesigning source control at Anthropic](https://www.anthropic.com/engineering/redesigning-source-control) — `2114604912520921136`
+- [Run tool calls from code with Code Mode - Claude Code Docs](http://code.claude.com/docs/en/code-mode) — `2124229492248019362`
+- [Secure agents: architecture and sandboxing](https://www.katelynlesse.com/blog/secure-agents-architecture-and-sandboxing) — `2126102059183485294`
+- [Sign in ・ Cloudflare Access](https://preview.claude.ai/code/claim-credit/10) — `2103137385038942481`
+- [The 80% Problem in Agentic Coding](https://addyo.substack.com/p/the-80-problem-in-agentic-coding) — `2117512471930167377`
+- [The Intent Debt](https://oreillyradar.substack.com/p/the-intent-debt) — `2117512471930167377`
+- [The Intent Debt | AddyOsmani.com](https://addyosmani.com/blog/intent-debt/) — `2117512471930167377`
+- [The Orchestration Tax | AddyOsmani.com](https://addyosmani.com/blog/orchestration-tax/) — `2117512471930167377`
+- [the senior engineer death spiral](https://sunilpai.dev/posts/the-senior-engineer-death-spiral/) — `2101591113366945938`
+- [Unhobbling agent harnesses / claude.dev Blog](https://claude.dev/blog/unhobbling-agent-harnesses/) — `2130565205382009002`
+- [Use Claude Code with Chrome - Claude Code Docs](https://code.claude.com/docs/en/chrome) — `2114604912520921136`, `2117512471930167377`
+- [What a task costs on Opus 5.5 / claude.dev Blog](https://claude.dev/blog/what-a-task-costs-on-opus-5-5/) — `2104275234178351297`
+- [Which Claude model should you build with? Fable, Opus, Sonnet, or Haiku / claude.dev Blog](https://claude.dev/blog/which-claude-model-should-you-build-with/) — `2121732470118965298`
+- [Your AI coding agents need a manager | AddyOsmani.com](https://addyosmani.com/blog/coding-agents-manager/) — `2119332146485891501`

@@ -1,0 +1,19 @@
+# Each item: a trigger readable from a diff, the check, and the incident/PR behind it.
+# The reviewer only checks items whose trigger matches (usually 3-10).
+items:
+  - id: resume-old-transcripts
+    trigger:
+      paths: ["src/session/**", "src/messages/**"]
+      added_regex: "^\\s*\\w+\\??:\\s"
+    check: "A new field on a persisted type: does data written by older versions (without it) still load?"
+    sources: ["INC-0001"]
+  - id: pii-in-logs
+    trigger:
+      added_regex: "(log|logger|console)\\.(info|debug|warn|error)\\(.*(email|user_?id|body|token)"
+    check: "No email addresses, user IDs, tokens or request bodies in log lines or error messages."
+    sources: ["INC-0002"]
+  - id: backward-compatible-migration
+    trigger:
+      paths: ["**/migrations/**"]
+    check: "Can the previous release run against the migrated schema (rollback safety)?"
+    sources: ["INC-0003"]

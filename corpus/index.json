@@ -1,0 +1,1382 @@
+[
+ {
+  "id": "2097027173941141799",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-07",
+  "url": "https://x.com/addyosmani/status/2097027173941141799",
+  "article_title": null,
+  "topics": [
+   "review"
+  ],
+  "metrics": {
+   "views": 153899,
+   "likes": 1022,
+   "reposts": 81,
+   "replies": 81,
+   "bookmarks": 1025
+  },
+  "links": [],
+  "excerpt": "How I do code reviews these days: more code = more selective human review i.e. don't read all the code. 1. Every PR gets a multi-agent first pass. It should find bugs, verify them, rank by severity, suggest fixes. Approval stays a human call on anything that matters. 2. Low …"
+ },
+ {
+  "id": "2097210828659564642",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-08",
+  "url": "https://x.com/addyosmani/status/2097210828659564642",
+  "article_title": null,
+  "topics": [
+   "career"
+  ],
+  "metrics": {
+   "views": 1490071,
+   "likes": 10252,
+   "reposts": 295,
+   "replies": 740,
+   "bookmarks": 1271
+  },
+  "links": [],
+  "excerpt": "I've joined @AnthropicAI! I'll be working on Claude Code and making it better for developers who use it. Here's a little Fable & Three.js"
+ },
+ {
+  "id": "2098297991019057363",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-11",
+  "url": "https://x.com/addyosmani/status/2098297991019057363",
+  "article_title": null,
+  "topics": [
+   "tips"
+  ],
+  "metrics": {
+   "views": 48390,
+   "likes": 749,
+   "reposts": 66,
+   "replies": 60,
+   "bookmarks": 694
+  },
+  "links": [],
+  "excerpt": "Tip: Claude Code has several skill-cleanup commands. Each answers a different question. /skill-doctor → which skills you use /skills, then t → what each costs /doctor → fixes setup + CLAUDE.md debt /context → what's in the window now /usage → what burns your limits"
+ },
+ {
+  "id": "2098662421644853433",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-12",
+  "url": "https://x.com/addyosmani/status/2098662421644853433",
+  "article_title": null,
+  "topics": [
+   "review",
+   "verification",
+   "agents"
+  ],
+  "metrics": {
+   "views": 63106,
+   "likes": 323,
+   "reposts": 21,
+   "replies": 60,
+   "bookmarks": 371
+  },
+  "links": [],
+  "excerpt": "How do you hold the bar on production agent code?: 1. Agree on the outcome and the constraints first. What does \"done\" look like? what must it not touch? is the simpler design is to refactor or reuse what you already have? Then let Claude cook. You do not need a long planning …"
+ },
+ {
+  "id": "2099210491059122471",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-13",
+  "url": "https://x.com/addyosmani/status/2099210491059122471",
+  "article_title": null,
+  "topics": [
+   "tips",
+   "agents"
+  ],
+  "metrics": {
+   "views": 114616,
+   "likes": 766,
+   "reposts": 33,
+   "replies": 67,
+   "bookmarks": 745
+  },
+  "links": [
+   "https://twitter.com/lydiahallie/status/2099195114115707210"
+  ],
+  "excerpt": "Get more out of your Fable usage by using Opus for subagents. Great tip!"
+ },
+ {
+  "id": "2099577600159158765",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-14",
+  "url": "https://x.com/addyosmani/status/2099577600159158765",
+  "article_title": null,
+  "topics": [
+   "review",
+   "verification"
+  ],
+  "metrics": {
+   "views": 794299,
+   "likes": 5015,
+   "reposts": 362,
+   "replies": 323,
+   "bookmarks": 4701
+  },
+  "links": [
+   "https://claude.com/resources/articles/agentic-coding-is-straining-ci-heres-how-we-scaled-test-impact-analysis-at-anthropic"
+  ],
+  "excerpt": "At Anthropic, Claude now writes 80% of our code. Engineers ship 8x more code per quarter. Side effect: Tests grew 10x. CI jobs up 25x in 6 months. Here's what helped us scale: …"
+ },
+ {
+  "id": "2100634616147464492",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-17",
+  "url": "https://x.com/addyosmani/status/2100634616147464492",
+  "article_title": null,
+  "topics": [
+   "product",
+   "agents"
+  ],
+  "metrics": {
+   "views": 58057,
+   "likes": 321,
+   "reposts": 18,
+   "replies": 41,
+   "bookmarks": 130
+  },
+  "links": [],
+  "excerpt": "Projects are rolling out in Claude Code today. A Project is an ongoing conversation that coordinates a stream of related work for you. You describe a goal, Claude splits it into threads, runs them in parallel in the cloud and keeps going after you close your laptop. Starting …"
+ },
+ {
+  "id": "2101010420282855566",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-18",
+  "url": "https://x.com/addyosmani/status/2101010420282855566",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 104703,
+   "likes": 931,
+   "reposts": 41,
+   "replies": 87,
+   "bookmarks": 88
+  },
+  "links": [
+   "https://twitter.com/trq212/status/2101009392611278961"
+  ],
+  "excerpt": "Claude Code now supports AGENTS.md. We'll fallback to it if CLAUDE.md isn't specified. Hope this helps :)"
+ },
+ {
+  "id": "2101591113366945938",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-20",
+  "url": "https://x.com/addyosmani/status/2101591113366945938",
+  "article_title": null,
+  "topics": [
+   "career",
+   "thinking"
+  ],
+  "metrics": {
+   "views": 73665,
+   "likes": 789,
+   "reposts": 45,
+   "replies": 22,
+   "bookmarks": 368
+  },
+  "links": [
+   "https://twitter.com/threepointone/status/2101361724766953754",
+   "https://sunilpai.dev/posts/the-senior-engineer-death-spiral/"
+  ],
+  "excerpt": "\"you are in the reputation-building business, and software is actually downstream of that.\" Great read if you've started something new and feel pressure to prove yourself. The advice: don't spiral. Be a reliable teammate first & the bigger work will follow."
+ },
+ {
+  "id": "2101921871092658655",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-21",
+  "url": "https://x.com/addyosmani/status/2101921871092658655",
+  "article_title": null,
+  "topics": [
+   "tips",
+   "verification"
+  ],
+  "metrics": {
+   "views": 183611,
+   "likes": 1763,
+   "reposts": 119,
+   "replies": 99,
+   "bookmarks": 2049
+  },
+  "links": [],
+  "excerpt": "Reminder: Claude Code can test if a skill or plugin actually improves Claude's answers. > claude plugin eval init Tell Claude what a good result looks like in your plugin's folder and it writes the test cases for you. > run claude plugin eval ."
+ },
+ {
+  "id": "2102436416437580159",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-22",
+  "url": "https://x.com/addyosmani/status/2102436416437580159",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 421562,
+   "likes": 1974,
+   "reposts": 86,
+   "replies": 105,
+   "bookmarks": 225
+  },
+  "links": [],
+  "excerpt": "Introducing Claude Opus 5.5! 40% lower cost than Opus 5 with cache reads 60% cheaper. It performs at the level of Claude Fable 5.1 for most tasks. I celebrated with a pelican riding a bike in Three.js."
+ },
+ {
+  "id": "2102646645594652818",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-23",
+  "url": "https://x.com/addyosmani/status/2102646645594652818",
+  "article_title": null,
+  "topics": [
+   "product",
+   "tips"
+  ],
+  "metrics": {
+   "views": 38697,
+   "likes": 592,
+   "reposts": 10,
+   "replies": 45,
+   "bookmarks": 111
+  },
+  "links": [],
+  "excerpt": "Opus 5.5 is my new daily driver. Fable-level on most work, cheaper and faster than Opus 5 and Pro/Max/Team users just got a banked reset! Demo:"
+ },
+ {
+  "id": "2102805369429066036",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-23",
+  "url": "https://x.com/addyosmani/status/2102805369429066036",
+  "article_title": null,
+  "topics": [
+   "ambition",
+   "thinking"
+  ],
+  "metrics": {
+   "views": 26439,
+   "likes": 207,
+   "reposts": 11,
+   "replies": 29,
+   "bookmarks": 47
+  },
+  "links": [
+   "https://twitter.com/trq212/status/2102548686303854790"
+  ],
+  "excerpt": "AI lets you try more ideas than you'll ever ship. Each one can teach you something. Combine what you learn and that's what ships. Ideally something of value to users."
+ },
+ {
+  "id": "2103009037164110327",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-24",
+  "url": "https://x.com/addyosmani/status/2103009037164110327",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 221159,
+   "likes": 2400,
+   "reposts": 161,
+   "replies": 136,
+   "bookmarks": 1759
+  },
+  "links": [],
+  "excerpt": "Claude Opus 5.5 drew each frame of this animation in JavaScript. Here's \"how browsers work\" in 40 seconds."
+ },
+ {
+  "id": "2103137385038942481",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-24",
+  "url": "https://x.com/addyosmani/status/2103137385038942481",
+  "article_title": null,
+  "topics": [
+   "product",
+   "agents"
+  ],
+  "metrics": {
+   "views": 38587,
+   "likes": 175,
+   "reposts": 9,
+   "replies": 34,
+   "bookmarks": 77
+  },
+  "links": [
+   "https://preview.claude.ai/code/claim-credit/10"
+  ],
+  "excerpt": "Cloud sessions for Claude Code are now GA! Start a task, close your laptop and it keeps going. Get a one-time $100 credit on Pro or $250 on Max to celebrate. Your sessions spend it before falling back to normal plan use. Claim it: https://preview.claude.ai/code/claim-credit/10 …"
+ },
+ {
+  "id": "2103371422995562911",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-25",
+  "url": "https://x.com/addyosmani/status/2103371422995562911",
+  "article_title": null,
+  "topics": [
+   "thinking",
+   "ambition"
+  ],
+  "metrics": {
+   "views": 36854,
+   "likes": 799,
+   "reposts": 83,
+   "replies": 37,
+   "bookmarks": 614
+  },
+  "links": [],
+  "excerpt": "Bias towards action. Act quickly to learn faster without being careless. When I'm building products, I try to default to the smallest responsible step that gives me feedback with some guardrails so that mistakes are cheap to fix and have limited blast radius. That's helped me …"
+ },
+ {
+  "id": "2104275234178351297",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-27",
+  "url": "https://x.com/addyosmani/status/2104275234178351297",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 100876,
+   "likes": 1155,
+   "reposts": 24,
+   "replies": 83,
+   "bookmarks": 104
+  },
+  "links": [
+   "https://claude.dev/blog/what-a-task-costs-on-opus-5-5/",
+   "https://twitter.com/petergyang/status/2104066667361992892"
+  ],
+  "excerpt": "Glad Claude limits feel different! The lower Opus 5.5 price goes straight into your limits. They go about 25% further than Opus 5. Cache reads cost 60% less and output is generated 30% faster: https://claude.dev/blog/what-a-task-costs-on-opus-5-5/"
+ },
+ {
+  "id": "2104633511584084309",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-09-28",
+  "url": "https://x.com/addyosmani/status/2104633511584084309",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 103421,
+   "likes": 1359,
+   "reposts": 47,
+   "replies": 83,
+   "bookmarks": 128
+  },
+  "links": [],
+  "excerpt": "Today we launched Claude Sonnet 5.5! 30% faster and costs up to 30% less than Sonnet 5 for most work. Strong for well-scoped everyday tasks (fixing bugs, creating docs, slides). @RLanceMartin had models paint the same photo in code. You can see the jump:"
+ },
+ {
+  "id": "2105539239949877335",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-01",
+  "url": "https://x.com/addyosmani/status/2105539239949877335",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 179007,
+   "likes": 1315,
+   "reposts": 72,
+   "replies": 84,
+   "bookmarks": 568
+  },
+  "links": [
+   "https://claude.dev",
+   "https://twitter.com/ClaudeDevs/status/2105391694741119047"
+  ],
+  "excerpt": "We shipped https://claude.dev! a new home for developers building with Claude. Already live: how we made the Claude web app 3x faster, how to be effective with Opus 5.5, automating eval hillclimbing with Claude and much more. Lots more tips and articles soon 🙏"
+ },
+ {
+  "id": "2105908136154673323",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-02",
+  "url": "https://x.com/addyosmani/status/2105908136154673323",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 42760,
+   "likes": 302,
+   "reposts": 8,
+   "replies": 57,
+   "bookmarks": 158
+  },
+  "links": [
+   "https://claude.dev/blog/getting-started-with-claude-code-mods/",
+   "https://twitter.com/ClaudeDevs/status/2105721434807083061"
+  ],
+  "excerpt": "Introducing Claude Code mods! Customize how it looks and works just by prompting it. https://claude.dev/blog/getting-started-with-claude-code-mods/ A mod is a small JS/TS file that runs in your session. Watch events, rewrite behavior or draw UI. Share it as a plugin with …"
+ },
+ {
+  "id": "2106288676796055820",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-03",
+  "url": "https://x.com/addyosmani/status/2106288676796055820",
+  "article_title": null,
+  "topics": [
+   "tips"
+  ],
+  "metrics": {
+   "views": 69864,
+   "likes": 666,
+   "reposts": 28,
+   "replies": 50,
+   "bookmarks": 602
+  },
+  "links": [
+   "https://twitter.com/ClaudeDevs/status/2106118517447876618"
+  ],
+  "excerpt": "\"You should know\" is a useful plugin for Claude Code that lets you know important info you might have missed. Enable with: /plugin enable cc-plugin-you-should-know@builtin Another great use of mods!"
+ },
+ {
+  "id": "2106995301802541481",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-05",
+  "url": "https://x.com/addyosmani/status/2106995301802541481",
+  "article_title": null,
+  "topics": [
+   "verification"
+  ],
+  "metrics": {
+   "views": 64695,
+   "likes": 1174,
+   "reposts": 92,
+   "replies": 105,
+   "bookmarks": 1384
+  },
+  "links": [],
+  "excerpt": "To make your agent produce high-quality output, equip it with a way to check its work. Tests are part of that. Here are some of the ones I think are worth investing in. - Write end-to-end tests that simulate real user flows and act as the ground truth - Use property-based …"
+ },
+ {
+  "id": "2107720077109813274",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-07",
+  "url": "https://x.com/addyosmani/status/2107720077109813274",
+  "article_title": null,
+  "topics": [
+   "thinking"
+  ],
+  "metrics": {
+   "views": 33161,
+   "likes": 648,
+   "reposts": 90,
+   "replies": 73,
+   "bookmarks": 547
+  },
+  "links": [],
+  "excerpt": "You need both taste and judgement. You need taste to know what is good, and you need judgement to understand the price of quality. If you ask a model for a component or migration plan, it will create a lot of options, very quickly. Most of those drafts seem OK. So once you have …"
+ },
+ {
+  "id": "2107896466522222699",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-07",
+  "url": "https://x.com/addyosmani/status/2107896466522222699",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 39992,
+   "likes": 649,
+   "reposts": 34,
+   "replies": 53,
+   "bookmarks": 78
+  },
+  "links": [
+   "https://twitter.com/ClaudeDevs/status/2107895955144208813",
+   "https://twitter.com/claudeai/status/2107894039626277339",
+   "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans"
+  ],
+  "excerpt": "Claude Haiku 5.5 is out 🎉 It's a cheap, fast and very capable small model. ~75% cheaper to run than Haiku 4.5 with an adjustable effort setting. My team loves it as a subagent alongside Opus 5.5."
+ },
+ {
+  "id": "2108444852820066711",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-09",
+  "url": "https://x.com/addyosmani/status/2108444852820066711",
+  "article_title": null,
+  "topics": [
+   "thinking",
+   "career"
+  ],
+  "metrics": {
+   "views": 41323,
+   "likes": 463,
+   "reposts": 47,
+   "replies": 89,
+   "bookmarks": 343
+  },
+  "links": [],
+  "excerpt": "Whether agents feel like liberation or loss depends on which joy of engineering you lean on most: making, knowing, or mattering. I've seen engineers say many conflicting things about agents: some are bubbling with excitement and for the first time ever, they feel like they're …"
+ },
+ {
+  "id": "2108624231210844181",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-09",
+  "url": "https://x.com/addyosmani/status/2108624231210844181",
+  "article_title": null,
+  "topics": [
+   "product",
+   "agents"
+  ],
+  "metrics": {
+   "views": 66757,
+   "likes": 579,
+   "reposts": 26,
+   "replies": 82,
+   "bookmarks": 311
+  },
+  "links": [],
+  "excerpt": "Pro and Max users will soon have Claude Code Projects! I've been enjoying using them. You use a project when you have a stream of related work that outlasts one session. Claude coordinates it, runs each task as a parallel cloud thread and you set the instructions, repos and …"
+ },
+ {
+  "id": "2108860029982163013",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-10",
+  "url": "https://x.com/addyosmani/status/2108860029982163013",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 88903,
+   "likes": 906,
+   "reposts": 20,
+   "replies": 73,
+   "bookmarks": 206
+  },
+  "links": [
+   "https://twitter.com/ClaudeDevs/status/2107895957933408429",
+   "https://support.claude.com/en/articles/17154008-monthly-api-credits-for-max-ultra-and-team-plans"
+  ],
+  "excerpt": "Don't forget: Claude Max & Team now include monthly API credits. Max 5x: $100, Max 20x: $200 Great for building apps & agents via the API, Managed Agents or Agent SDK. We hope you'll enjoy Opus 5.5 there too."
+ },
+ {
+  "id": "2108969481271939340",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-10",
+  "url": "https://x.com/addyosmani/status/2108969481271939340",
+  "article_title": null,
+  "topics": [
+   "career",
+   "thinking"
+  ],
+  "metrics": {
+   "views": 46039,
+   "likes": 639,
+   "reposts": 53,
+   "replies": 74,
+   "bookmarks": 413
+  },
+  "links": [
+   "https://ghuntley.com/replaced/"
+  ],
+  "excerpt": "\"your edge right now is understanding the possibilities and being curious\" Using AI for software engineering is now the default. The engineers I've seen who have the edge are ambitious and have been grinding with agents for years on the job at this point. It's a compounding …"
+ },
+ {
+  "id": "2109358790298787931",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-11",
+  "url": "https://x.com/addyosmani/status/2109358790298787931",
+  "article_title": null,
+  "topics": [
+   "verification",
+   "review"
+  ],
+  "metrics": {
+   "views": 62091,
+   "likes": 626,
+   "reposts": 50,
+   "replies": 92,
+   "bookmarks": 415
+  },
+  "links": [],
+  "excerpt": "Verification is one of the most important things for getting great results out of your agent. Clearly define \"done\" before code review starts. A reviewer, human or agent, asked to find bugs without this may still find something that could be improved. Give Claude checks it can …"
+ },
+ {
+  "id": "2109384286763958742",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-11",
+  "url": "https://x.com/addyosmani/status/2109384286763958742",
+  "article_title": null,
+  "topics": [
+   "verification",
+   "thinking"
+  ],
+  "metrics": {
+   "views": 63038,
+   "likes": 667,
+   "reposts": 55,
+   "replies": 88,
+   "bookmarks": 355
+  },
+  "links": [],
+  "excerpt": "Agents write code \"much better on average at scale\" is right. The \"at scale\" part comes from verification. Agents make checking cheap. The stuff that made \"Good Code\" expensive (tests, benchmarks, specs, real e2e runs) is now a cheap thing you can ask an agent for. You can …"
+ },
+ {
+  "id": "2111604705340326393",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-17",
+  "url": "https://x.com/addyosmani/status/2111604705340326393",
+  "article_title": null,
+  "topics": [
+   "verification"
+  ],
+  "metrics": {
+   "views": 204035,
+   "likes": 2549,
+   "reposts": 177,
+   "replies": 221,
+   "bookmarks": 2782
+  },
+  "links": [
+   "https://claude.dev/blog/solving-code-review-at-anthropic/"
+  ],
+  "excerpt": "Give your agent a way to verify its work. This can dramatically improve the quality of output. With this process in place, Claude Code was able to write 90%+ of its code itself. When generating software at a faster rate than you can review it, the bottleneck shifts to proving …"
+ },
+ {
+  "id": "2113015448203862255",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-21",
+  "url": "https://x.com/addyosmani/status/2113015448203862255",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 68345,
+   "likes": 465,
+   "reposts": 13,
+   "replies": 63,
+   "bookmarks": 110
+  },
+  "links": [
+   "https://claude.com/product/claude-duet",
+   "https://twitter.com/claudeai/status/2112984664256241837"
+  ],
+  "excerpt": "Claude Duet is our new app where Claude is your proactive agent! Runs on Opus 5.5 across 6,000 connectors/plugins. Duet lets you know what needs your attention and keeps going when you step away. Join the waitlist for the research preview! https://claude.com/product/claude-duet"
+ },
+ {
+  "id": "2113386434086207875",
+  "kind": "mention",
+  "author": "varoonkodithala",
+  "date": "2026-10-22",
+  "url": "https://x.com/varoonkodithala/status/2113386434086207875",
+  "article_title": null,
+  "topics": [
+   "mention"
+  ],
+  "metrics": {
+   "views": 92322,
+   "likes": 223,
+   "reposts": 11,
+   "replies": 24,
+   "bookmarks": 254
+  },
+  "links": [],
+  "excerpt": "verification is the biggest bottleneck for coding agents right now according to @addyosmani. we @warpdotdev have put a lot of thought into building a good computer-use tool for Warp Factories. every agents gets a computer to navigate the apps they built, take screenshots and …"
+ },
+ {
+  "id": "2113677798774898773",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-23",
+  "url": "https://x.com/addyosmani/status/2113677798774898773",
+  "article_title": null,
+  "topics": [
+   "verification"
+  ],
+  "metrics": {
+   "views": 75493,
+   "likes": 677,
+   "reposts": 53,
+   "replies": 98,
+   "bookmarks": 634
+  },
+  "links": [],
+  "excerpt": "Want better quality output from your agent? Give it a way to verify its own work. Love what Warp is doing here: every agent gets a computer and brings back a video of what it did. I do something similar in my workflow - on top of E2E tests, Claude gives me recorded videos + …"
+ },
+ {
+  "id": "2114604912520921136",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-26",
+  "url": "https://x.com/addyosmani/status/2114604912520921136",
+  "article_title": "How the Claude Code team does code review",
+  "topics": [
+   "review",
+   "verification"
+  ],
+  "metrics": {
+   "views": 5509097,
+   "likes": 20177,
+   "reposts": 2671,
+   "replies": 540,
+   "bookmarks": 55734
+  },
+  "links": [
+   "https://x.com/bcherny/status/2007179861115511237",
+   "https://code.claude.com/docs/en/code-review",
+   "https://claude.dev/blog/solving-code-review-at-anthropic/",
+   "https://www.anthropic.com/engineering/redesigning-source-control",
+   "https://code.claude.com/docs/en/best-practices",
+   "http://claude.ai/code",
+   "https://code.claude.com/docs/en/chrome",
+   "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-wiggum",
+   "https://code.claude.com/docs/en/hooks-guide"
+  ],
+  "excerpt": "https://t.co/4Hfk0dYIBI"
+ },
+ {
+  "id": "2114967833708732607",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-27",
+  "url": "https://x.com/addyosmani/status/2114967833708732607",
+  "article_title": null,
+  "topics": [
+   "agents",
+   "harness"
+  ],
+  "metrics": {
+   "views": 89188,
+   "likes": 1165,
+   "reposts": 92,
+   "replies": 189,
+   "bookmarks": 1079
+  },
+  "links": [
+   "https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop"
+  ],
+  "excerpt": "Before adding another subagent ask what problem it's solving. A bloated system prompt is often the issue. Skills and tool search can fix that without splitting context across agents. My rule of thumb is to keep a subagent when the work is parallel, needs fresh context or one …"
+ },
+ {
+  "id": "2115326629488824753",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-28",
+  "url": "https://x.com/addyosmani/status/2115326629488824753",
+  "article_title": "Getting started with Claude Code Mods",
+  "topics": [
+   "product",
+   "tips"
+  ],
+  "metrics": {
+   "views": 128828,
+   "likes": 1065,
+   "reposts": 98,
+   "replies": 79,
+   "bookmarks": 1715
+  },
+  "links": [
+   "https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/token-weather",
+   "https://github.com/anthropics/claude-code",
+   "https://github.com/halluton/Mindful-Claude",
+   "https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods",
+   "https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/replay-theater",
+   "https://github.com/viticci/remctl",
+   "https://claude.ai/directory/manage",
+   "https://www.xda-developers.com/tried-claude-code-mods-now-waiting-for-it-to-finish-is-actually-fun/",
+   "https://github.com/pro-vi/cc-stretch",
+   "https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods/blast-radius",
+   "https://code.claude.com/docs/en/plugins/mods/overview",
+   "https://claude.dev/blog/getting-started-with-claude-code-mods/",
+   "https://claude.com/resources/articles/how-to-configure-hooks"
+  ],
+  "excerpt": "https://t.co/HUnW9a2buA"
+ },
+ {
+  "id": "2115480412151762979",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-28",
+  "url": "https://x.com/addyosmani/status/2115480412151762979",
+  "article_title": null,
+  "topics": [
+   "career"
+  ],
+  "metrics": {
+   "views": 63518,
+   "likes": 700,
+   "reposts": 35,
+   "replies": 79,
+   "bookmarks": 366
+  },
+  "links": [
+   "https://felixrieseberg.com/hunger-beats-tenure-advice-for-junior-engineers/"
+  ],
+  "excerpt": "\"Hunger beats tenure.\" Great write-up by Felix on why his team at Anthropic dropped coding interviews: newer engineers are flying past stronger, more tenured coders. Execution isn't expensive anymore. Inside a company, the signal is picking an idea that moves the business and …"
+ },
+ {
+  "id": "2115688494865465370",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-10-29",
+  "url": "https://x.com/addyosmani/status/2115688494865465370",
+  "article_title": "You're probably overprompting Claude",
+  "topics": [
+   "harness",
+   "writing",
+   "agents"
+  ],
+  "metrics": {
+   "views": 386292,
+   "likes": 2900,
+   "reposts": 255,
+   "replies": 201,
+   "bookmarks": 4733
+  },
+  "links": [
+   "https://code.claude.com/docs/en/claude-projects",
+   "https://code.claude.com/docs/en/commands#:~:text=/doctor%20%5Bprompt%2Daudit%20%5Bpath%5D%5D",
+   "https://claude.dev/blog/solving-code-review-at-anthropic/",
+   "https://x.com/ClaudeDevs/status/2100633571543367691",
+   "https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop",
+   "https://claude.dev/blog/getting-the-most-out-of-opus-5-5/",
+   "https://claude.com/resources/articles/auto-mode-default-in-claude-code",
+   "https://claude.dev/blog/claude-code-in-the-cloud/",
+   "https://x.com/trq212/status/2080710971228918066",
+   "https://claude.com/blog/a-field-guide-to-claude-fable-finding-your-unknowns",
+   "https://claude.com/blog/a-harness-for-every-task-dynamic-workflows-in-claude-code",
+   "http://claude.md/",
+   "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+   "https://x.com/trq212/status/2073100352921215386",
+   "https://x.com/trq212/status/2064826394589442448/video/1",
+   "http://implementation-notes.md",
+   "https://www.linkedin.com/in/jarred-sumner-a8772425",
+   "https://x.com/ClaudeDevs/status/2064399512664526853",
+   "https://x.com/trq212/status/2052809885763747935",
+   "https://thariqs.github.io/html-effectiveness/unknowns/",
+   "https://www.linkedin.com/in/bcherny"
+  ],
+  "excerpt": "https://t.co/1txsLAxxM5"
+ },
+ {
+  "id": "2116986087390486816",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-01",
+  "url": "https://x.com/addyosmani/status/2116986087390486816",
+  "article_title": null,
+  "topics": [
+   "tips"
+  ],
+  "metrics": {
+   "views": 114769,
+   "likes": 1134,
+   "reposts": 33,
+   "replies": 121,
+   "bookmarks": 404
+  },
+  "links": [
+   "https://twitter.com/dmwlff/status/2115614417689944066"
+  ],
+  "excerpt": "Claude Code tip: if a task turns out harder than you expected, type ultrathink while Claude is working. It raises the effort for the rest of that turn. In the terminal on the latest release."
+ },
+ {
+  "id": "2117512471930167377",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-03",
+  "url": "https://x.com/addyosmani/status/2117512471930167377",
+  "article_title": "Critical thinking when agents do the work",
+  "topics": [
+   "thinking",
+   "review"
+  ],
+  "metrics": {
+   "views": 12196657,
+   "likes": 36789,
+   "reposts": 6375,
+   "replies": 988,
+   "bookmarks": 92044
+  },
+  "links": [
+   "https://claude.com/blog/a-field-guide-to-claude-fable-finding-your-unknowns",
+   "https://addyo.substack.com/p/agentic-verification",
+   "https://addyosmani.com/blog/cognitive-surrender/",
+   "https://claude.dev/blog/solving-code-review-at-anthropic/",
+   "https://pubmed.ncbi.nlm.nih.gov/40389440/",
+   "https://addyo.substack.com/p/the-80-problem-in-agentic-coding",
+   "https://x.com/bcherny/status/2007179861115511237",
+   "https://addyosmani.com/blog/orchestration-tax/",
+   "https://addyosmani.com/blog/intent-debt/",
+   "https://addyo.substack.com/p/critical-thinking-during-the-age",
+   "https://ssrn.com/abstract_id=6097646",
+   "https://addyo.substack.com/p/code-review-in-the-age-of-ai",
+   "https://oreillyradar.substack.com/p/the-intent-debt",
+   "https://addyo.substack.com/p/avoiding-skill-atrophy-in-the-age",
+   "https://margaretstorey.com/blog/2026/02/09/cognitive-debt/",
+   "https://www.anthropic.com/research/how-ai-is-transforming-work-at-anthropic",
+   "https://addyosmani.com/blog/comprehension-debt/",
+   "http://claude.ai/code",
+   "https://code.claude.com/docs/en/chrome",
+   "https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-wiggum",
+   "https://code.claude.com/docs/en/hooks-guide"
+  ],
+  "excerpt": "https://t.co/2gyp2Erpxx"
+ },
+ {
+  "id": "2117848568535106001",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-04",
+  "url": "https://x.com/addyosmani/status/2117848568535106001",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 657760,
+   "likes": 1930,
+   "reposts": 87,
+   "replies": 588,
+   "bookmarks": 593
+  },
+  "links": [],
+  "excerpt": "An update on building games with Claude Code: Last week some of you ran into Claude Code pushing back on game projects it should have just built. We'd added a short rule to the Opus 5.5 prompt to steer Claude away from recreating specific existing games, but it was also kicking …"
+ },
+ {
+  "id": "2118132652280783064",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-05",
+  "url": "https://x.com/addyosmani/status/2118132652280783064",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 109298,
+   "likes": 1711,
+   "reposts": 79,
+   "replies": 60,
+   "bookmarks": 589
+  },
+  "links": [
+   "https://twitter.com/yagiznizipli/status/2118048136270672058",
+   "https://blog.x.com/en/engineering/rebuilding-the-global-town-square-from-scratch"
+  ],
+  "excerpt": "X now loads posts and profiles 8-13x faster on slow connections, thanks to streaming server-rendered HTML and zero JS before the first post. The fastest JS is the JS nobody waits for. Congrats @yagiznizipli and team!"
+ },
+ {
+  "id": "2118958843501920268",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-07",
+  "url": "https://x.com/addyosmani/status/2118958843501920268",
+  "article_title": null,
+  "topics": [
+   "tips"
+  ],
+  "metrics": {
+   "views": 100503,
+   "likes": 1293,
+   "reposts": 82,
+   "replies": 149,
+   "bookmarks": 759
+  },
+  "links": [],
+  "excerpt": "Tip: Switch Claude Code's output style to Concise to get short, straight-to-the-point results. Enable it via /config → Output style, or add \"outputStyle\": \"Concise\" directly to your settings.json. You can still get the full details when you ask."
+ },
+ {
+  "id": "2119332146485891501",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-08",
+  "url": "https://x.com/addyosmani/status/2119332146485891501",
+  "article_title": "Your coding agents made you a manager",
+  "topics": [
+   "agents",
+   "harness",
+   "review"
+  ],
+  "metrics": {
+   "views": 697137,
+   "likes": 4461,
+   "reposts": 540,
+   "replies": 361,
+   "bookmarks": 9194
+  },
+  "links": [
+   "http://claude.md/",
+   "https://addyosmani.com/blog/cognitive-surrender/",
+   "https://addyosmani.com/blog/coding-agents-manager/",
+   "https://code.claude.com/docs/en/best-practices"
+  ],
+  "excerpt": "https://t.co/KD5BxbuZ5Q"
+ },
+ {
+  "id": "2119869672573251887",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-09",
+  "url": "https://x.com/addyosmani/status/2119869672573251887",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 81948,
+   "likes": 1199,
+   "reposts": 29,
+   "replies": 96,
+   "bookmarks": 96
+  },
+  "links": [
+   "https://www.anthropic.com/claude-fable-and-mythos-5-2"
+  ],
+  "excerpt": "Claude Fable 5.2 is available today! It generates output up to 30% faster than Fable 5.1. Fable is best for the most ambitious, open-ended technical work. I'd still start most work on Opus 5.5. It's our strongest daily driver and what we recommend for most coding and knowledge …"
+ },
+ {
+  "id": "2121489809453776909",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-14",
+  "url": "https://x.com/addyosmani/status/2121489809453776909",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 47817,
+   "likes": 423,
+   "reposts": 17,
+   "replies": 138,
+   "bookmarks": 104
+  },
+  "links": [],
+  "excerpt": "You can now customize Claude Code with themes! 🎨 This builds nicely on the mods system. Themes are just mods with a clean UI surface so you get reactive animated backdrops, custom colors and the ability to just ask Claude and have it generate the whole thing. Excited to see …"
+ },
+ {
+  "id": "2121732470118965298",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-14",
+  "url": "https://x.com/addyosmani/status/2121732470118965298",
+  "article_title": null,
+  "topics": [
+   "tips",
+   "harness"
+  ],
+  "metrics": {
+   "views": 109002,
+   "likes": 1230,
+   "reposts": 68,
+   "replies": 177,
+   "bookmarks": 543
+  },
+  "links": [
+   "https://claude.dev/blog/which-claude-model-should-you-build-with/",
+   "https://twitter.com/garrytan/status/2121464508225053153",
+   "https://github.com/garrytan/g-harness-evals/blob/cc8619d977f126ddb6d8f03a4b6cd02c5634c1bc/docs/benchmarks/2026-11-12-fable-5-2-coding-cc322/report.md"
+  ],
+  "excerpt": "Opus 5.5 at medium is a great daily driver. If it struggles, raise the effort before you switch models. Otherwise Fable 5.2 is good for the genuinely hard stuff (big migrations, long unattended runs). I wrote more about how to pick a model: …"
+ },
+ {
+  "id": "2122590683055993308",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-17",
+  "url": "https://x.com/addyosmani/status/2122590683055993308",
+  "article_title": "How the Claude Code team thinks about verification",
+  "topics": [
+   "verification"
+  ],
+  "metrics": {
+   "views": 1342431,
+   "likes": 5228,
+   "reposts": 590,
+   "replies": 205,
+   "bookmarks": 12701
+  },
+  "links": [
+   "https://code.claude.com/docs/en/hooks",
+   "https://claude.com/resources/articles/ai-code-migration",
+   "https://chromedevtools.github.io/devtools-protocol/",
+   "https://code.claude.com/docs/en/code-review-pull-requests",
+   "https://code.claude.com/docs/en/code-review-customize",
+   "https://claude.dev/blog/solving-code-review-at-anthropic/",
+   "https://code.claude.com/docs/en/goal",
+   "https://fast-check.dev/",
+   "https://hypothesis.readthedocs.io/en/latest/",
+   "https://claude.com/blog/building-verification-loops-in-claude-code-with-skills",
+   "https://claude.com/blog/claude-managed-agents",
+   "https://proptest-rs.github.io/proptest/"
+  ],
+  "excerpt": "https://t.co/kDq6v96sCy"
+ },
+ {
+  "id": "2124229492248019362",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-21",
+  "url": "https://x.com/addyosmani/status/2124229492248019362",
+  "article_title": null,
+  "topics": [
+   "product",
+   "agents"
+  ],
+  "metrics": {
+   "views": 223439,
+   "likes": 2500,
+   "reposts": 122,
+   "replies": 291,
+   "bookmarks": 1774
+  },
+  "links": [
+   "http://code.claude.com/docs/en/code-mode"
+  ],
+  "excerpt": "Code Mode is an experimental new feature in Claude Code that can improve both speed and context efficiency when Claude needs to orchestrate multiple steps. Try it out and let us know what you think! It enables Claude to perform multi-step tool calls by writing and running …"
+ },
+ {
+  "id": "2124960211287101656",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-23",
+  "url": "https://x.com/addyosmani/status/2124960211287101656",
+  "article_title": null,
+  "topics": [
+   "review",
+   "product"
+  ],
+  "metrics": {
+   "views": 179483,
+   "likes": 1457,
+   "reposts": 83,
+   "replies": 158,
+   "bookmarks": 915
+  },
+  "links": [],
+  "excerpt": "Introducing Claude Ship! 🚀 Claude can take a PR through review, fixes and an approval decision based on your team's policy. If you've ever opened a PR, you know the flow: You open a PR and move on to your next task, then you get the review and you go back and fix something and …"
+ },
+ {
+  "id": "2125492213903978917",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-25",
+  "url": "https://x.com/addyosmani/status/2125492213903978917",
+  "article_title": "A practical guide to shipping with Claude Code",
+  "topics": [
+   "review",
+   "verification",
+   "agents"
+  ],
+  "metrics": {
+   "views": 939130,
+   "likes": 2961,
+   "reposts": 386,
+   "replies": 132,
+   "bookmarks": 8289
+  },
+  "links": [
+   "https://code.claude.com/docs/en/ultrareview",
+   "https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/",
+   "https://code.claude.com/docs/en/claude-ship#who-can-use-claude-ship",
+   "https://code.claude.com/docs/en/permission-modes",
+   "https://claude.dev/blog/solving-code-review-at-anthropic/",
+   "https://code.claude.com/docs/en/ship-command#what-claude-does-during-a-watch",
+   "https://claude.com/resources/articles/introducing-claude-ship",
+   "https://code.claude.com/docs/en/approvals-classifiers#add-a-custom-classifier"
+  ],
+  "excerpt": "https://t.co/zfJfVs0MQG"
+ },
+ {
+  "id": "2126034792424919200",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-26",
+  "url": "https://x.com/addyosmani/status/2126034792424919200",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 283067,
+   "likes": 2454,
+   "reposts": 69,
+   "replies": 296,
+   "bookmarks": 356
+  },
+  "links": [
+   "http://clau.de/reset"
+  ],
+  "excerpt": "Happy Thanksgiving! Claude resets & credits reminders 🙏 If you're on Pro, Max, Ultra or Team your full reset from Nov 10 is waiting in Settings > Usage until Dec 10. Max and Ultra can claim monthly API credits ($100/$200). Unused Fable limit resets from the 5.2 launch last …"
+ },
+ {
+  "id": "2126102059183485294",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-26",
+  "url": "https://x.com/addyosmani/status/2126102059183485294",
+  "article_title": null,
+  "topics": [
+   "career"
+  ],
+  "metrics": {
+   "views": 281810,
+   "likes": 2345,
+   "reposts": 199,
+   "replies": 168,
+   "bookmarks": 2686
+  },
+  "links": [
+   "https://x.com/i/article/2114537761030230016",
+   "https://www.katelynlesse.com/blog/secure-agents-architecture-and-sandboxing"
+  ],
+  "excerpt": "It's an exciting time to be a software engineer. Yes, the role is changing. But there remain so many interesting & ambitious problems yet to be solved. \"This is for the engineers feeling an identity crisis because they think their knowledge and skills won't be important - you …"
+ },
+ {
+  "id": "2126789804600029549",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-11-28",
+  "url": "https://x.com/addyosmani/status/2126789804600029549",
+  "article_title": null,
+  "topics": [
+   "ambition"
+  ],
+  "metrics": {
+   "views": 153717,
+   "likes": 1929,
+   "reposts": 84,
+   "replies": 162,
+   "bookmarks": 793
+  },
+  "links": [
+   "https://twitter.com/poteto/status/2126754224843473374"
+  ],
+  "excerpt": "aim higher with agents than feels reasonable. the 10-100x more ambitious version of your goals may be more achievable with today's models than you think."
+ },
+ {
+  "id": "2128026328871952420",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-12-02",
+  "url": "https://x.com/addyosmani/status/2128026328871952420",
+  "article_title": "Your Ambition is your Agent's Bottleneck.",
+  "topics": [
+   "ambition",
+   "agents"
+  ],
+  "metrics": {
+   "views": 8063600,
+   "likes": 17921,
+   "reposts": 2763,
+   "replies": 677,
+   "bookmarks": 50581
+  },
+  "links": [
+   "https://booking.com/",
+   "https://felixrieseberg.com/how-to-be-more-ambitious-a-tutorial-for-humans-with-models/"
+  ],
+  "excerpt": "https://t.co/SJFsXypMvJ"
+ },
+ {
+  "id": "2129109534765703570",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-12-05",
+  "url": "https://x.com/addyosmani/status/2129109534765703570",
+  "article_title": null,
+  "topics": [
+   "product"
+  ],
+  "metrics": {
+   "views": 79330,
+   "likes": 687,
+   "reposts": 34,
+   "replies": 63,
+   "bookmarks": 357
+  },
+  "links": [
+   "https://claude.ai/changelog",
+   "https://twitter.com/dfeinition/status/2128573256319844440"
+  ],
+  "excerpt": "https://claude.com/changelog is our new home for updates across Claude, Claude Code & the Claude Platform! Bookmark it."
+ },
+ {
+  "id": "2130198795678015606",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-12-08",
+  "url": "https://x.com/addyosmani/status/2130198795678015606",
+  "article_title": "Good writing, with or without an agent",
+  "topics": [
+   "writing"
+  ],
+  "metrics": {
+   "views": 274759,
+   "likes": 2215,
+   "reposts": 231,
+   "replies": 122,
+   "bookmarks": 4268
+  },
+  "links": [
+   "https://x.com/i/article/2130096228415455232"
+  ],
+  "excerpt": "https://t.co/JJq9Ig9xSY"
+ },
+ {
+  "id": "2130565205382009002",
+  "kind": "own",
+  "author": "addyosmani",
+  "date": "2026-12-09",
+  "url": "https://x.com/addyosmani/status/2130565205382009002",
+  "article_title": null,
+  "topics": [
+   "harness",
+   "agents",
+   "verification"
+  ],
+  "metrics": {
+   "views": 84235,
+   "likes": 718,
+   "reposts": 35,
+   "replies": 131,
+   "bookmarks": 384
+  },
+  "links": [
+   "https://twitter.com/ClaudeDevs/status/2130377920824877172",
+   "https://claude.dev/blog/unhobbling-agent-harnesses/"
+  ],
+  "excerpt": "As models improve, structure added to harnesses for older versions can add cost without benefit. Watch for these anti-patterns to avoid holding Claude back."
+ }
+]

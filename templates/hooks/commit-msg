@@ -1,0 +1,7 @@
+#!/bin/sh
+# Install: cp templates/hooks/commit-msg .git/hooks/ && chmod +x .git/hooks/commit-msg
+# Agents: export ADDYFLOW_AGENT=1 so rule files and secret-looking files are refused.
+if [ -n "$ADDYFLOW_AGENT" ]; then
+  exec addyflow commit-msg --agent "$1"
+fi
+exec addyflow commit-msg "$1"
