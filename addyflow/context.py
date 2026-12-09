@@ -68,7 +68,7 @@ def _def_name(line: str) -> str | None:
 
 
 def _ok(n: str | None) -> bool:
-    return bool(n) and n not in _SKIP and len(n) > 2 and not n.startswith("test_")  # type: ignore[arg-type]
+    return n is not None and n not in _SKIP and len(n) > 2 and not n.startswith("test_")
 
 
 def changed_symbols(diff: Diff) -> list[Symbol]:
