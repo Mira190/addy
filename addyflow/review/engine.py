@@ -22,7 +22,7 @@ from __future__ import annotations
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Callable
 
@@ -181,17 +181,48 @@ def _norm_class(c: str) -> frozenset[str]:
 
 
 def _dedupe(cands: list[Finding], window: int = 3, wide_window: int = 10) -> list[Finding]:
-    kept: list[Finding] = []
+    """Group candidates that describe one bug; return one finding per group.
+
+    Two rules beyond `_same_bug`, both from the click eval, where two
+    copy-pasted bugs (overline at 574, italic at 576) shared a bug class and
+    one lens cited italic at 574, so the overline bug was merged away:
+
+    - cannot-link: a finder lists each distinct defect once, so two findings
+      from the same lens are never the same bug;
+    - the group speaks with its medoid (the member whose wording agrees most
+      with the others), not with whichever member sorted first, so one
+      mis-cited member cannot relabel the group.
+
+    Inputs are not mutated: stages["raw"] keeps what each lens said.
+    """
+    groups: list[list[Finding]] = []
     for c in sorted(cands, key=lambda f: (f.file, f.line)):
-        dup = next((k for k in kept if _same_bug(k, c, window, wide_window)), None)
-        if dup is None:
-            kept.append(c)
+        best, best_jac = None, -1.0
+        for g in groups:
+            if c.lens and any(m.lens == c.lens for m in g):
+                continue
+            if any(_same_bug(m, c, window, wide_window) for m in g):
+                jac = max(_jaccard(m, c) for m in g)
+                if jac > best_jac:
+                    best, best_jac = g, jac
+        if best is None:
+            groups.append([c])
         else:
-            if len(c.body) > len(dup.body):
-                dup.body, dup.title = c.body, c.title
-            dup.lens = ",".join(sorted(set(dup.lens.split(",")) | {c.lens}))
-            dup.citations = sorted(set(dup.citations) | set(c.citations))
-    return kept
+            best.append(c)
+    return [_merge(g) for g in groups]
+
+
+def _jaccard(a: Finding, b: Finding) -> float:
+    wa, wb = _words(a), _words(b)
+    return len(wa & wb) / len(wa | wb) if wa | wb else 0.0
+
+
+def _merge(g: list[Finding]) -> Finding:
+    if len(g) == 1:
+        return replace(g[0], citations=list(g[0].citations))
+    med = max(g, key=lambda m: (sum(_jaccard(m, o) for o in g if o is not m), len(m.body)))
+    cites = set().union(*(m.citations for m in g)) | {f"{m.file}:{m.line}" for m in g if m.line != med.line}
+    return replace(med, lens=",".join(sorted({m.lens for m in g})), citations=sorted(cites))
 
 
 class Reviewer:

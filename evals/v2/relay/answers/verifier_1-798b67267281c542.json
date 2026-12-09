@@ -1,0 +1,1 @@
+{"valid": false, "reason": "The code does store one entry per key (line 17) and never evicts, but the claim depends on keys being attacker-controlled, and no caller or key source appears in the prompt. It is a speculative hardening concern rather than a demonstrable defect in this code.", "citations": ["api/ratelimit.py:17", "api/ratelimit.py:8"]}

@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Pages are now 1-based (docstring line 2, check at line 5), but line 7 still computes start = page * size. page=1 therefore starts at index size and skips the first size items, and the first page can no longer be reached. The offset should be (page - 1) * size.", "citations": ["search/paging.py:5", "search/paging.py:7", "search/paging.py:11"]}

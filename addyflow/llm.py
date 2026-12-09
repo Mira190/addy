@@ -160,9 +160,11 @@ class RelayBackend:
         raise PendingAnswer(k)
 
 
-def make_backend(name: str, model: str) -> Backend:
+def make_backend(name: str, model: str, relay_dir: str | None = None) -> Backend:
     if name == "anthropic":
         return AnthropicBackend(model=model)
+    if name == "relay":
+        return RelayBackend(Path(relay_dir or ".addyflow/relay"))
     if name == "none":
         return ScriptedBackend(lambda role, prompt: _empty_answer(role))
     raise ValueError(f"unknown backend {name!r}")

@@ -27,7 +27,7 @@ from . import checklist as ckl
 from . import classifiers, commitgate, config, gate, gitutil, metrics, risk, steward
 from .conditions import Answer, Env
 from .diff import parse
-from .llm import make_backend
+from .llm import PendingAnswer, make_backend
 from .context import MAX_CONTEXT_BYTES, review_input_for
 from .review.engine import Ledger, Reviewer
 from .threads import ThreadStore
@@ -95,7 +95,7 @@ def cmd_review(args) -> int:
     rinp = review_input_for(root, args.base, treeish, diff, intent, cfg, incremental_diff=incremental,
                             references=not getattr(args, "no_references", False))
     ctx, rules = rinp.files_context, rinp.rules
-    backend = make_backend(args.backend, cfg.model)
+    backend = make_backend(args.backend, cfg.model, getattr(args, "relay_dir", None))
     lenses = ["security", "data_safety"] if args.security else None
     reviewer = Reviewer(backend, cfg, lenses=lenses)
 
@@ -164,7 +164,7 @@ def _decision(args, root: Path, cfg: config.Config, prj: dict) -> appr.Decision 
     wanted = [n.split("/", 1)[1] for n in policy.referenced_classifiers if n.startswith("repo/")]
     defs = classifiers.load_repo_classifiers(lambda p: gitutil.show_file(args.base, p, root), wanted)
     if defs:
-        backend = make_backend(args.backend, cfg.model)
+        backend = make_backend(args.backend, cfg.model, getattr(args, "relay_dir", None))
         pr_text = f"Title/body:\n{prj.get('body', '')}\n\nDiff:\n{diff.raw[:MAX_CONTEXT_BYTES]}"
         for name, d in defs.items():
             classifiers.register_orders(env, f"repo/{name}", d)
@@ -273,7 +273,7 @@ def cmd_eval(args) -> int:
     cfg = config.load(args.config) if args.config else config.Config()
     if args.level:
         cfg.level = args.level
-    reviewer = Reviewer(make_backend(args.backend, cfg.model), cfg)
+    reviewer = Reviewer(make_backend(args.backend, cfg.model, getattr(args, "relay_dir", None)), cfg)
     rep = evals.run(evals.load_cases(Path(args.cases)), reviewer, only_split=args.split)
     print(json.dumps(rep.to_dict(), indent=2))
     return 0
@@ -305,7 +305,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--intent")
     s.add_argument("--intent-file")
     s.add_argument("--pr")
-    s.add_argument("--backend", default="anthropic", choices=["anthropic", "none"])
+    s.add_argument("--backend", default="anthropic", choices=["anthropic", "none", "relay"])
+    s.add_argument("--relay-dir", help="relay backend: directory for requests/ and answers/ (default .addyflow/relay)")
     s.add_argument("--no-references", action="store_true",
                    help="show only the changed files, not unchanged call sites of changed symbols")
     s.add_argument("--json", action="store_true")
@@ -324,7 +325,8 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--base", required=True)
         s.add_argument("--pr", required=True, help="PR facts JSON")
         s.add_argument("--pr-key")
-        s.add_argument("--backend", default="anthropic", choices=["anthropic", "none"])
+        s.add_argument("--backend", default="anthropic", choices=["anthropic", "none", "relay"])
+        s.add_argument("--relay-dir", help="relay backend: directory for requests/ and answers/ (default .addyflow/relay)")
         s.set_defaults(fn=fn)
 
     s = sub.add_parser("commit-msg", help="commit-msg hook: gate + Verified-By stamp")
@@ -349,7 +351,8 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--split", choices=["tune", "test"])
     s.add_argument("--level", choices=list(config.LEVELS))
     s.add_argument("--config")
-    s.add_argument("--backend", default="anthropic", choices=["anthropic", "none"])
+    s.add_argument("--backend", default="anthropic", choices=["anthropic", "none", "relay"])
+    s.add_argument("--relay-dir", help="relay backend: directory for requests/ and answers/ (default .addyflow/relay)")
     s.set_defaults(fn=cmd_eval)
 
     s = sub.add_parser("metrics")
@@ -360,6 +363,11 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     try:
         return args.fn(args)
+    except PendingAnswer as e:  # relay backend: an outside answerer has work to do
+        d = Path(getattr(args, "relay_dir", None) or ".addyflow/relay")
+        print(f"addyflow: waiting on model answers ({e}). Write each answers/<key>.json for the "
+              f"requests in {d / 'requests'} and re-run until no request is pending.", file=sys.stderr)
+        return 4
     except (ValueError, yaml.YAMLError) as e:  # bad pipeline.yml / policy / checklist
         print(f"addyflow: configuration error: {e}", file=sys.stderr)
         return 2

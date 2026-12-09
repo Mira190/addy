@@ -1,0 +1,1 @@
+{"valid":true,"reason":"record() awaits store.get and then store.set as separate steps with no lock or atomic increment. Each await yields to the event loop, so concurrent calls for one tenant can read the same count and both write count+1, losing an increment. Nothing in the file guards against this.","citations":["api/usage.py:6","api/usage.py:7"]}

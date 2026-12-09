@@ -27,9 +27,10 @@ def F(file, line, title, bug_class, category="correctness", severity="important"
             "suggested_fix": "scope by tenant", "citations": [f"{file}:{line}"]}
 
 
+DUP = F("src/q.py", 3, "Query not scoped to tenant (dup)", "unscoped tenant query")  # another lens, same bug
 FINDINGS = [
     F("src/q.py", 2, "Query not scoped to tenant", "unscoped tenant query"),
-    F("src/q.py", 3, "Query not scoped to tenant (dup)", "unscoped tenant query"),  # dedupe
+    DUP,
     F("src/q.py", 3, "rename row to record", "naming", category="naming"),  # style -> drop
     F("src/ghost.py", 1, "made-up file", "hallucination"),  # nonexistent file -> drop
     F("src/q.py", 99, "line out of range", "bad cite"),  # out of range -> drop
@@ -42,7 +43,10 @@ FINDINGS = [
 def handler_factory(findings=FINDINGS, invalid_titles=()):
     def handler(role, prompt):
         if role.startswith("finder"):
-            return {"findings": findings if role in ("finder:correctness", "finder:general") else []}
+            # one lens lists each bug once; the duplicate comes from a second lens
+            if role in ("finder:correctness", "finder:general"):
+                return {"findings": [f for f in findings if f is not DUP]}
+            return {"findings": [DUP] if role == "finder:edge_cases" and DUP in findings else []}
         if role.startswith("verifier"):
             title = re.search(r"Title: (.*)", prompt).group(1)
             return {"valid": title not in invalid_titles, "reason": "checked", "citations": []}
@@ -307,3 +311,26 @@ def test_early_stop_asks_the_third_vote_only_on_a_split():
     res = Reviewer(ScriptedBackend(handler), Config(level="standard")).review(inp(), Ledger())
     assert sorted(seen) == ["verifier:0", "verifier:1", "verifier:2"]
     assert res.findings[0].votes_valid == 2
+
+
+def test_dedupe_never_merges_two_findings_of_one_lens_and_lets_the_medoid_speak():
+    """click style(): overline (574) and italic (576) are two copy-pasted bugs
+    with one bug class. One lens cited italic at 574; the old dedupe merged
+    overline into it and lost the overline bug."""
+    from addyflow.models import Finding
+    from addyflow.review.engine import _dedupe
+
+    def f(line, title, lens):
+        return Finding(file="termui.py", line=line, title=title, body=title, lens=lens,
+                       bug_class="wrong variable in conditional (copy-paste)")
+    raw = [f(574, "italic branch uses the underline flag and the blink code", "correctness"),
+           f(576, "italic branch uses wrong condition and wrong SGR code", "correctness"),
+           f(574, "overline branch tests `underline` instead of `overline`", "edge_cases"),
+           f(576, "italic branch uses wrong condition and wrong SGR code", "edge_cases"),
+           f(574, "overline branch tests `underline` instead of `overline`", "intent"),
+           f(576, "italic branch uses the underline flag and the blink code", "intent")]
+    before = [(x.line, x.lens, x.title) for x in raw]
+    out = _dedupe(raw)
+    titles = " | ".join(x.title for x in out)
+    assert "overline" in titles and "italic" in titles, titles
+    assert [(x.line, x.lens, x.title) for x in raw] == before  # inputs untouched

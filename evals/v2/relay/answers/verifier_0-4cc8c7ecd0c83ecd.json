@@ -1,0 +1,1 @@
+{"valid":true,"reason":"RETRY_LIMIT is removed from settings.py by the rename, but app/http.py:5 still reads it through getattr with default 0. The lookup falls back to 0 and range(limit + 1) runs once, so fetch no longer retries.","citations":["app/http.py:5","app/http.py:6","app/settings.py:1"]}

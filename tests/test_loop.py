@@ -188,7 +188,7 @@ def test_cli_review_end_to_end(repo: Path, monkeypatch, capsys):
                                   "suggested_fix": "filter by id", "citations": ["q.py:2"]}]}
         return {"valid": True, "reason": "q.py:2 drops id", "citations": ["q.py:2"]}
 
-    monkeypatch.setattr(cli, "make_backend", lambda name, model: ScriptedBackend(handler))
+    monkeypatch.setattr(cli, "make_backend", lambda name, model, relay_dir=None: ScriptedBackend(handler))
     monkeypatch.chdir(repo)
     rc = cli.main(["review", "--base", "main", "--pr", "7", "--json"])
     out = json.loads(capsys.readouterr().out)

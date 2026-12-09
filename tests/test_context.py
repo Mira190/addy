@@ -129,3 +129,28 @@ def test_budget_never_hides_a_changed_region_and_prefers_the_heavily_changed_sou
     assert len(ctx) <= 20_000 + 200
     # everything fits: unchanged behaviour, full files in diff order
     assert files_context("HEAD", diff, root, budget=10**7).startswith("=== a_big.py ===\n1: def f0():")
+
+
+def test_cli_relay_backend_writes_requests_then_completes_from_answers(tmp_path, monkeypatch, capsys):
+    """`addyflow review --backend relay` runs the real pipeline with an outside
+    answerer: exit 4 while requests are open, a normal result once answered."""
+    import json
+
+    from addyflow.cli import main
+    root, _ = make_repo(tmp_path, {"ledger/core.py": CORE_OLD}, {"ledger/core.py": CORE_NEW})
+    monkeypatch.chdir(root)
+    relay = root / "relay"
+    argv = ["review", "--base", "HEAD~1", "--level", "quick", "--backend", "relay", "--relay-dir", str(relay)]
+    for _ in range(5):
+        code = main(argv)
+        if code != 4:
+            break
+        for req in (relay / "requests").glob("*.json"):
+            r = json.loads(req.read_text())
+            ans = relay / "answers" / req.name
+            if not ans.exists():
+                ans.parent.mkdir(exist_ok=True)
+                ans.write_text(json.dumps({"findings": []} if r["role"].startswith("finder")
+                                          else {"valid": False, "reason": "-", "citations": []}))
+    assert code == 0
+    assert "waiting on model answers" in capsys.readouterr().err

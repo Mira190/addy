@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Line 6 awaits get and line 7 awaits set as separate steps with no lock or atomic increment. Each await yields to the event loop, so concurrent record() calls for one tenant can read the same count and both write count+1, losing increments.", "citations": ["api/usage.py:6", "api/usage.py:7"]}

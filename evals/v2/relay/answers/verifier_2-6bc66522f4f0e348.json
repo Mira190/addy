@@ -1,0 +1,1 @@
+{"valid": true, "reason": "app/settings.py now defines MAX_RETRIES and no longer defines RETRY_LIMIT. app/http.py:5 still reads getattr(settings, \"RETRY_LIMIT\", 0), so it silently falls back to 0. The loop on line 6 then runs once, and HTTP retries that used to run 3 times are disabled with no error.", "citations": ["app/http.py:5", "app/http.py:6", "app/settings.py:1"]}

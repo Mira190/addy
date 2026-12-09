@@ -1,0 +1,1 @@
+{"valid": true, "reason": "window_ms is window_s*1000 (line 7), but now defaults to time.time(), which is in seconds (line 11). Line 13 compares seconds elapsed against a millisecond window, so the counter resets only after 1000x the intended window. A 60s window lasts about 16.7 hours.", "citations": ["api/ratelimit.py:7", "api/ratelimit.py:11", "api/ratelimit.py:13"]}

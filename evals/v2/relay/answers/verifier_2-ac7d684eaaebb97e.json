@@ -1,0 +1,1 @@
+{"valid": true, "reason": "record awaits store.get on line 6 and then store.set on line 7, with no lock or atomic increment. Each await yields to the event loop, so concurrent record() calls for one tenant can read the same count and each write count+1. That loses increments and undercounts usage.", "citations": ["api/usage.py:6", "api/usage.py:7"]}

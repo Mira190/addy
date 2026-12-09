@@ -1,0 +1,1 @@
+{"valid": true, "reason": "count starts at 0 and is incremented on each allowed call (line 17). The rejection test is count > limit (line 15), so calls at count 0..limit are all allowed, which is limit+1 requests per window. It should be count >= limit.", "citations": ["api/ratelimit.py:15", "api/ratelimit.py:17"]}

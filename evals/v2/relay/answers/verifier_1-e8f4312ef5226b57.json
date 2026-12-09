@@ -1,0 +1,1 @@
+{"valid": true, "reason": "RETRY_LIMIT no longer exists in settings.py (line 1 defines MAX_RETRIES). http.py:5 getattr falls back to 0, so range(1) at line 6 makes a single attempt instead of 4. The rename silently disables retries.", "citations": ["app/http.py:5", "app/http.py:6", "app/settings.py:1"]}

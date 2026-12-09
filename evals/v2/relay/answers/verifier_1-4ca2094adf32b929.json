@@ -1,0 +1,1 @@
+{"valid": true, "reason": "Line 15 uses count > self.limit with count starting at 0 and incremented at line 17, so limit+1 calls pass per window. Should be >=.", "citations": ["api/ratelimit.py:15", "api/ratelimit.py:17"]}

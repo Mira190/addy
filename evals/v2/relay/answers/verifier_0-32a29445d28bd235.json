@@ -1,0 +1,1 @@
+{"valid":true,"reason":"With count starting at 0 and the guard being count > self.limit, requests are allowed at count 0 through limit inclusive, which is limit+1 requests per window. The guard should be count >= self.limit.","citations":["api/ratelimit.py:15","api/ratelimit.py:17"]}
