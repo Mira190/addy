@@ -1,0 +1,199 @@
+{
+  "7e2545f": {
+    "status": "clean",
+    "passed": true,
+    "cycle": 1,
+    "reviewed_scope": "full",
+    "summary": "No issues found. (0 findings)",
+    "findings": [],
+    "stage_counts": {
+      "raw": 0,
+      "deduped": 0,
+      "verified": 0,
+      "final": 0
+    },
+    "dropped": [],
+    "errors": []
+  },
+  "7996a89": {
+    "status": "clean",
+    "passed": true,
+    "cycle": 1,
+    "reviewed_scope": "full",
+    "summary": "No issues found. (0 findings)",
+    "findings": [],
+    "stage_counts": {
+      "raw": 0,
+      "deduped": 0,
+      "verified": 0,
+      "final": 0
+    },
+    "dropped": [],
+    "errors": []
+  },
+  "90a2973": {
+    "status": "clean",
+    "passed": true,
+    "cycle": 1,
+    "reviewed_scope": "full",
+    "summary": "No issues found. (0 findings)",
+    "findings": [],
+    "stage_counts": {
+      "raw": 0,
+      "deduped": 0,
+      "verified": 0,
+      "final": 0
+    },
+    "dropped": [],
+    "errors": []
+  },
+  "f8c5a8e": {
+    "status": "findings",
+    "passed": false,
+    "cycle": 1,
+    "reviewed_scope": "full",
+    "summary": "2 findings: 2 important, 0 pre-existing, 0 nit. Bug classes to fix everywhere they occur: empty-read sentinel conflated with EOF (filtering a stream layer's output to empty); unconditional byte filtering of a binary stream (encoding-unaware, data corruption).",
+    "findings": [
+      {
+        "file": "src/click/testing.py",
+        "line": 65,
+        "title": "Control bytes are removed from the raw byte stream without regard to charset or binary payloads, corrupting data",
+        "body": "_echo() does rv.replace(b\"\\x04\", b\"\") and rv.replace(b\"\\x1a\", b\"\") on every chunk read from `<stdin>` (testing.py:63-65), whatever the data is. Two inputs are damaged. (1) Runners with a non-UTF-8 charset: `CliRunner(charset=\"utf-16\", echo_stdin=True)` encodes input with the runner charset (make_input_stream, testing.py:249-250), and in UTF-16 or UTF-32 the byte 0x04 or 0x1a appears inside ordinary characters (U+0004, U+001A, U+0104 and so on, plus the low byte of many CJK characters). Stripping it drops half a code unit and garbles or misaligns every later character; the command also gets a spurious echo of `^D` or `^Z` in the output. (2) Binary payloads: a command that reads binary data from stdin (click.get_binary_stream('stdin'), click.File('rb'), a checksum or upload command) tested with `input=b\"...\\x1a...\"` and echo_stdin=True now gets different bytes than were supplied and silently loses data, because the filter is applied to the binary layer, not to a text-level end-of-input marker. The stripping and echo also apply when the reader is not a terminal-style text reader at all. Output is also written byte-for-byte as `^D\\n` regardless of the stream charset. No test covers a non-UTF-8 charset or binary input containing these bytes.",
+        "bug_class": "unconditional byte filtering of a binary stream (encoding-unaware, data corruption)",
+        "category": "data_loss",
+        "severity": "important",
+        "suggested_fix": "Apply the control-byte translation only when the charset is ASCII-compatible (or decode first and translate characters on the text layer), and do not strip bytes for readers of the binary stdin stream. Alternatively make the behaviour opt-in with a separate flag and document that binary input with these bytes is altered. Add tests for charset=\"utf-16\" and for binary input containing b\"\\x1a\".",
+        "lens": "edge_cases",
+        "citations": [
+          "src/click/testing.py:63-65",
+          "src/click/testing.py:249-250",
+          "tests/test_testing.py:95-99"
+        ],
+        "votes_valid": 2,
+        "votes_invalid": 0,
+        "verifier_notes": [
+          "valid: _echo() applies bytes.replace for b\"\\x04\" and b\"\\x1a\" to every chunk read from the raw binary `<stdin>` (testing.py:61-65), with no regard to charset or to whether the reader is text or binary. The runner encodes `str` input with its own charset (make_input_stream, testing.py:249-250). With a charset such as utf-16 or utf-32, the bytes 0x04 and 0x1a occur inside ordinary code units, for example U+0104, U+0004 and the low byte of many CJK characters. Stripping them drops half a code unit and corrupts every following character, and it also writes spurious ^D or ^Z to the output. Binary input such as input=b\"...\\x1a...\" read via get_binary_stream or click.File('rb') with echo_stdin=True is silently altered. A \\x1a or \\x04 in a binary payload is not a terminal end-of-input marker. Before this change the bytes passed through unchanged, so this is a regression in the data the command receives. Nothing in EchoingStdin or the shown callers guards on charset or stream type, and the new tests only use ASCII text. The impact is limited to echo_stdin=True, but the corruption is real and follows directly from the unconditional filter.",
+          "valid: EchoingStdin._echo applies bytes.replace for b'\\x04' and b'\\x1a' to every raw chunk read from the binary stdin layer (testing.py:63-65), with no check of charset or of whether the data is text. make_input_stream encodes str input with the runner charset (testing.py:249-250), so with echo_stdin=True and a multi-byte charset such as utf-16 or utf-32, any code unit containing 0x04 or 0x1a (e.g. U+0104, U+001A, or many CJK low bytes) has that byte stripped and replaced in the echo by '^D\\n' or '^Z\\n'. This misaligns the code units and corrupts all later characters. Binary input (bytes containing 0x04 or 0x1a) read by a command through the binary stdin stream also loses those bytes silently. The only tests (tests/test_testing.py:92-134) use ASCII/UTF-8 text, so none cover this. The behaviour is opt-in via echo_stdin, but the stripping is unconditional on the byte layer, so it is a real data-corruption defect for those inputs."
+        ],
+        "fingerprint": "acedf3937dd76af2"
+      },
+      {
+        "file": "src/click/testing.py",
+        "line": 70,
+        "title": "Stripped control byte returns b\"\" from read1/read/readline, which TextIOWrapper treats as EOF mid-stream",
+        "body": "_echo() removes \\x04/\\x1a from the returned bytes (testing.py:63-65) and returns the result (testing.py:70). In isolation() the EchoingStdin is wrapped by a TextIOWrapper with _CHUNK_SIZE = 1 (testing.py:487), so TextIOWrapper pulls one byte at a time through read1(1) (testing.py:75-76). When that single byte is a control byte, _echo returns b\"\", and TextIOWrapper reads an empty chunk as end-of-file, even though more data follows. For input such as \"bar\\x04baz\\n\", binary .read() gives b\"barbaz\\n\" (what the test at tests/test_testing.py:98 asserts). Through sys.stdin, input() or a prompt, the text layer sees EOF at the \\x04: readline returns \"bar\" without a newline, and \"baz\\n\" arrives as a second line. A \\x04 at the very start of a line makes the reader see an empty read (EOF) in front of the remaining lines. The new tests only cover the binary stream (.read()) and a trailing control byte, so they miss this. Binary and text readers now disagree on the same input, and text consumers get a spurious EOF or a split line. The docs promise the bytes are only echoed and not passed on.",
+        "bug_class": "empty-read sentinel conflated with EOF (filtering a stream layer's output to empty)",
+        "category": "correctness",
+        "severity": "important",
+        "suggested_fix": "Do not return an empty bytes object for a read that had input. Keep reading from the underlying stream until a non-empty result remains or the real stream is exhausted, in read, read1, readline and the iterators, so b\"\" is only returned at true EOF. If a control byte is meant to end input as in a terminal, make that explicit and stop all later reads at the control byte for every access path, text and binary alike.",
+        "lens": "correctness,edge_cases",
+        "citations": [
+          "src/click/testing.py:487",
+          "src/click/testing.py:526",
+          "src/click/testing.py:63-70",
+          "src/click/testing.py:72-79",
+          "src/click/testing.py:73",
+          "src/click/testing.py:75-76",
+          "src/click/testing.py:84",
+          "src/click/testing.py:88",
+          "tests/test_testing.py:98"
+        ],
+        "votes_valid": 2,
+        "votes_invalid": 1,
+        "verifier_notes": [
+          "valid: The mechanism holds in the code shown. With echo_stdin the text stdin is a _NamedTextIOWrapper over EchoingStdin with _CHUNK_SIZE = 1 (testing.py:480-487). Each text-layer chunk read becomes EchoingStdin.read1(1) (testing.py:75-76), which returns self._echo(self._input.read1(1)). When the single byte is \\x04 or \\x1a, _echo strips it (testing.py:63-65) and returns b\"\" (testing.py:70). TextIOWrapper takes an empty read1 result to mean EOF (eof = nbytes == 0), so its readline() returns the partial line or \"\" even though more data follows. Input \"bar\\x04baz\\n\" read through sys.stdin therefore yields \"bar\" and then \"baz\\n\". Input \"a\\n\\x04b\\n\" makes iteration, next(text_input) in visible_input/hidden_input, and prompts stop or raise EOFError at the control byte, and \"b\\n\" never reaches them. The binary stream gives b\"barbaz\\n\" for the same input (tests/test_testing.py:98 asserts this for the binary read), so the text and binary readers disagree. sys.stdin.read(1) in _getchar (testing.py:526) also sees a spurious empty string. The new tests only exercise binary .read() or a trailing control byte, so they do not catch this. This mid-stream case is a small edge case, and the split loosely resembles a terminal's Ctrl+D. Even so, the changelog, docs and comments say the bytes are only echoed and not passed on, and the text path does something different from the binary path.",
+          "invalid: The mechanics are right: with echo_stdin, TextIOWrapper._CHUNK_SIZE is 1 (testing.py:487), so a control byte makes read1 return b'' (testing.py:63-76), and the text layer treats that as an end-of-read. But that is the designed behaviour, not a defect. The feature is documented as echoing the bytes 'that end <stdin>' and removing them. A text reader seeing end-of-input at the control byte matches a terminal, where Ctrl+D mid-line flushes the partial line and Ctrl+D at a line start signals EOF. The trailing case that the tests cover (\"bar\\nbaz\\n\\x04\" gives 2 lines) relies on exactly this empty-read-means-end behaviour. TextIOWrapper does not latch EOF, so later reads still return the remaining data, and nothing is lost or corrupted. The only difference is that the raw binary read() joins the chunks, which is a minor inconsistency between layers and no code path produces wrong data relative to the documented intent. The candidate does not point to a concrete failing scenario beyond that.",
+          "valid: The code does what the report says. _echo() strips \\x04/\\x1a from the bytes it returns (testing.py:63-70). With echo_stdin=True, sys.stdin is a TextIOWrapper over EchoingStdin with _CHUNK_SIZE = 1 (testing.py:480-487), so it pulls one byte at a time through read1(1) (testing.py:75-76). When that byte is a control byte, read1 returns b''. TextIOWrapper reads an empty chunk as EOF, even though more data follows in the underlying BytesIO. For input 'bar\\x04baz\\n' the binary .read() gives b'barbaz\\n' (the test at tests/test_testing.py:98 asserts this), but sys.stdin.readline(), input() or a prompt returns 'bar' with no newline, and 'baz\\n' arrives as a separate line. A \\x04 at the start of a line gives an empty read in front of the remaining lines, so iteration through next(text_input) in visible_input/hidden_input (testing.py:508, 520) stops early. _getchar (testing.py:526) returns '' for the same reason. The new tests only cover binary .read() and a trailing control byte, so they never reach this case. The binary and text layers now disagree on the same input, and the docs say the bytes are not passed to the command. This is an edge case, but it is a real behavioral defect in the changed code and not a style issue."
+        ],
+        "fingerprint": "0282451328ae5c13"
+      }
+    ],
+    "stage_counts": {
+      "raw": 5,
+      "deduped": 4,
+      "verified": 2,
+      "final": 2
+    },
+    "dropped": [],
+    "errors": []
+  },
+  "fc518e4": {
+    "status": "clean",
+    "passed": true,
+    "cycle": 1,
+    "reviewed_scope": "full",
+    "summary": "No issues found. (0 findings)",
+    "findings": [],
+    "stage_counts": {
+      "raw": 0,
+      "deduped": 0,
+      "verified": 0,
+      "final": 0
+    },
+    "dropped": [],
+    "errors": []
+  },
+  "a6256bf": {
+    "status": "findings",
+    "passed": true,
+    "cycle": 1,
+    "reviewed_scope": "full",
+    "summary": "2 findings: 0 important, 0 pre-existing, 2 nit.",
+    "findings": [
+      {
+        "file": "src/click/_termui_impl.py",
+        "line": 539,
+        "title": "Abbreviated --raw-control-chars no longer detected as raw mode (ANSI stripped)",
+        "body": "_less_uses_raw_mode only accepts the exact long option `--raw-control-chars` (src/click/_termui_impl.py:538-540). less accepts unambiguous abbreviations of long options, so `PAGER='less --raw'` or `LESS=--raw-control` really does put less in raw mode. The old check (`'r' in less_flags or 'R' in less_flags`) treated these as raw and set color=True. Now they return False, and because cmd_params or LESS is non-empty the `LESS=-R` injection is skipped too (line 582), so color stays None. get_pager_file then settles it to off and strips ANSI that less would have rendered. This is a regression for those users, though a narrow one.",
+        "bug_class": "incomplete option parsing / regression from exact-match detection",
+        "category": "correctness",
+        "severity": "nit",
+        "suggested_fix": "For tokens starting with `--`, split off any `=value` and treat the token as raw mode when it is a prefix (at least `--raw`) of `--raw-control-chars`. Alternatively document that only the full spelling is recognized.",
+        "lens": "correctness",
+        "citations": [
+          "src/click/_termui_impl.py:538",
+          "src/click/_termui_impl.py:539",
+          "src/click/_termui_impl.py:582"
+        ],
+        "votes_valid": 2,
+        "votes_invalid": 0,
+        "verifier_notes": [
+          "valid: In _less_uses_raw_mode, any token starting with '--' is compared for exact equality with '--raw-control-chars' (after casefold). less accepts unambiguous abbreviations of long options, so 'PAGER=\"less --raw\"' or 'LESS=--raw-control' puts less in raw mode. The old check ('r' in less_flags or 'R' in less_flags) treated those as raw and set color=True. With the new code the function returns False for them. The injection branch (elif not less_env and not cmd_params) is also skipped because LESS or cmd_params is non-empty, so color stays None. The pager file then settles it to off and strips ANSI that less would have rendered. The docstring and the CHANGES entry only promise handling of the exact long option, so this is a deliberate narrowing, but it still regresses users of abbreviated options. The impact is narrow, and no guard or caller handles the abbreviation case.",
+          "valid: In _less_uses_raw_mode the long-option branch only returns True for the exact string `--raw-control-chars` (casefolded). less accepts unambiguous abbreviations of long options, so `PAGER='less --raw'` or `LESS=--raw-control` does put less in raw mode. The old check (`'r' in less_flags or 'R' in less_flags`) caught these as raw and set color=True. The new code returns False for them. In _pipepager the LESS=-R injection is guarded by `not less_env and not cmd_params`, which is False because the abbreviated option is present. So color stays None and get_pager_file settles it to off, stripping ANSI that less would have rendered. Nothing in the diff or tests covers abbreviations; the test only covers the exact long option, its uppercase form, and the `=x` value form. The regression is narrow, since abbreviated long options in PAGER or LESS are uncommon, but it is a real behavior change from the code before this diff."
+        ],
+        "fingerprint": "611c4c8672b671b9"
+      },
+      {
+        "file": "src/click/_termui_impl.py",
+        "line": 542,
+        "title": "Short-option clusters are scanned for 'r' even when the letters are option values or a '-+' reset",
+        "body": "Line 542 treats any single-dash token that contains `r` or `R` after the dash as a raw-mode request. less short options such as `-P` (prompt), `-p` (initial search pattern), `-t` (tag) and `-D` take their value from the rest of the same token. So `PAGER='less -Pmrunning'` or `LESS=-perror` is flagged as raw mode, because the value's `r` is read as an option. The `-+` and `--` forms are misread too: `-+R` resets raw mode to its default and `-+R` would also count as raw. The function's own docstring says it exists so that option values carrying an `r` do not request raw mode (issue 3416), so the short-option case is only partly fixed. The effect is that `color` is forced to True, and ANSI is passed through to a less that is not in raw mode, which prints escape garbage.",
+        "bug_class": "incomplete tokenization of option clusters (value-taking and reset options)",
+        "category": "correctness",
+        "severity": "nit",
+        "suggested_fix": "Walk each short cluster character by character. Stop at the first value-taking option (P, p, t, T, D, j, x, y, z, b, h, k, o, O, l and so on), because the remainder is its value. Skip tokens starting with `-+` or `--`-style resets. Stop scanning tokens after a bare `--`.",
+        "lens": "edge_cases",
+        "citations": [
+          "src/click/_termui_impl.py:541",
+          "src/click/_termui_impl.py:542",
+          "src/click/_termui_impl.py:523"
+        ],
+        "votes_valid": 2,
+        "votes_invalid": 0,
+        "verifier_notes": [
+          "valid: The short-option branch of _less_uses_raw_mode returns True for any single-dash token with an 'r' or 'R' anywhere after the dash. It does not model that less options such as -P, -p, -t and -D take the rest of the token as their value, or that '-+' resets an option. So 'PAGER=\"less -Pmrunning\"' or 'LESS=-perror' is flagged as raw mode and color is forced to True. The pager then receives ANSI escapes while less is not in raw mode. The function's docstring says it exists so that stray 'r' letters in values do not request raw mode, and the new code only handles that for long options and bare filenames. The scenario is narrow, and the old substring check was cruder. But the tokenization is still wrong for these inputs, and nothing in the diff guards against them.",
+          "valid: The short-option branch (`elif token.startswith(\"-\") and len(token) > 1: if \"r\" in token[1:].casefold(): return True`) scans every character of a single-dash token. It does not model less options that take their value from the rest of the same token (-P prompt, -p pattern, -t tag, -D, and similar), nor the `-+` reset prefix. As a result `LESS=-Pmrunning`, `PAGER='less -perror'` and `-+R` all return True, so _pipepager sets color=True although less is not in raw mode, and ANSI escapes reach a less that will print them as garbage. The PR's stated goal (issue 3416) is to stop 'r' in option values and filenames from being read as a raw-mode request, and this case is only partly fixed. The tests cover only long-option values and filenames, so nothing contradicts the claim. This is not a regression, because the old substring check also matched these inputs, so it is an incomplete fix. The false positive is concrete and reachable, though uncommon."
+        ],
+        "fingerprint": "aff09f50d3f55856"
+      }
+    ],
+    "stage_counts": {
+      "raw": 3,
+      "deduped": 3,
+      "verified": 2,
+      "final": 2
+    },
+    "dropped": [],
+    "errors": []
+  }
+}
