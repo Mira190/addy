@@ -82,3 +82,6 @@
 1. 换真实数据：从真实仓库里挑 20–50 个引发过回滚或事故的 PR（多文件、需要读上下文的那种），加上同样数量的已合并稳定 PR 作对照，用同一套 `run_eval.py`。
 2. 在真实数据上再比较 quick、standard、deep 的召回和成本。如果真实数据上仍然没有差距，就把默认级别降到 quick，只对高风险路径用 standard（呼应 Unhobbling 文中"子代理配置不当"那条）。
 3. 有 API 凭证后用 `AnthropicBackend` 重跑，拿到 `usage` 里的 token 和缓存命中数据，再按测量结果调整 effort 和 max_tokens。
+
+
+后续：eval v2 与消融实验见 [2026-12-09-ablation-v2.md](2026-12-09-ablation-v2.md)。

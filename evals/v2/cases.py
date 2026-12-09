@@ -143,7 +143,9 @@ SYN = [
                                    "        self._windows[key] = (start, count + 1)\n        return True\n"},
          answers=[A("api/ratelimit.py", "if now - start >= self.window_ms:",
                     key="now and start are in seconds but compared to window_ms: the window effectively lasts 1000x too long.",
-                    keywords_any=["second", "millisecond", "1000", "unit", "window_ms"]),
+                    keywords_any=["second", "millisecond", "1000", "unit", "window_ms"],
+                    # the unit error is equally well located where window_ms is computed
+                    alts=[{"find": "self.window_ms = window_s * 1000", "nth": 0}]),
                   A("api/ratelimit.py", "if count > self.limit:",
                     key="count > limit admits limit+1 requests per window; should be >=.",
                     keywords_any=[">=", "limit + 1", "limit+1", "off-by-one", "off by one", "one extra"])]),
