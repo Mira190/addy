@@ -1,1 +1,1 @@
-{"same_defect": false, "why": "Finding is about max() on an empty list; reference is stray cls param and misspelled variable causing NameError/TypeError."}
+{"same_defect": false, "why": "Finding is about empty-list ValueError, not the stray cls param or misspelled variable."}

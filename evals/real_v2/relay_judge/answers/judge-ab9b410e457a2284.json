@@ -1,1 +1,1 @@
-{"same_defect": false, "why": "Finding is about mutating stored options on re-registration; reference is nested blueprint always getting a url_prefix option that overrides the child's own prefix."}
+{"same_defect": false, "why": "Finding is about mutation of stored options breaking re-registration, not the default url_prefix overriding the child constructor prefix."}
