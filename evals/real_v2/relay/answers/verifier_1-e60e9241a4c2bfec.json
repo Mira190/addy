@@ -1,0 +1,1 @@
+{"valid":true,"reason":"The list is bound as 'measurements' at measure.py:68 but lines 72 and 73 use 'measurments', which is never defined in the module or function, so every call raises NameError.","citations":["rich/measure.py:68","rich/measure.py:72","rich/measure.py:73"]}

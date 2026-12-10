@@ -1,0 +1,1 @@
+{"valid":false,"reason":"Two fragments with identical text for two issue numbers (523 and 556) is the normal towncrier convention for a change that fixes both issues; towncrier merges identical entries into one line listing both issue links. This is a changelog/style matter, not a code defect.","citations":["changelog.d/523.change.rst:1","changelog.d/556.change.rst:1"]}
