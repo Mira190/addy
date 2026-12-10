@@ -1,0 +1,30 @@
+{
+ "key": "verifier_0-e0422efe7bdba0b1",
+ "role": "verifier:0",
+ "effort": "medium",
+ "system": "You are verifying one candidate bug report against the code. Try to disprove it.\nCheck the callers, guards and tests that reach the code. If they rule the bug\nout, it is invalid. If the report only concerns style, naming or cleanup, it is\ninvalid. If the cited file or line does not contain what the report claims, it\nis invalid. Mark it valid only if you can point to the specific code that makes\nit a real defect.\n",
+ "prompt": "<diff>\ndiff --git a/rich/_export_format.py b/rich/_export_format.py\nindex b79c1306..ea402090 100644\n--- a/rich/_export_format.py\n+++ b/rich/_export_format.py\n@@ -12,9 +12,9 @@ body {{\n </head>\n <html>\n <body>\n-    <code>\n-        <pre style=\"font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace\">{code}</pre>\n-    </code>\n+    <pre style=\"font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace\">\n+        <code>{code}</code>\n+    </pre>\n </body>\n </html>\n \"\"\"\n\n</diff>\n\n<surrounding_code>\n=== rich/_export_format.py ===\n1: CONSOLE_HTML_FORMAT = \"\"\"\\\n2: <!DOCTYPE html>\n3: <head>\n4: <meta charset=\"UTF-8\">\n5: <style>\n6: {stylesheet}\n7: body {{\n8:     color: {foreground};\n9:     background-color: {background};\n10: }}\n11: </style>\n12: </head>\n13: <html>\n14: <body>\n15:     <pre style=\"font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace\">\n16:         <code>{code}</code>\n17:     </pre>\n18: </body>\n19: </html>\n20: \"\"\"\n21: \n22: CONSOLE_SVG_FORMAT = \"\"\"\\\n23: <svg class=\"rich-terminal\" viewBox=\"0 0 {width} {height}\" xmlns=\"http://www.w3.org/2000/svg\">\n24:     <!-- Generated with Rich https://www.textualize.io -->\n25:     <style>\n26: \n27:     @font-face {{\n28:         font-family: \"Fira Code\";\n29:         src: local(\"FiraCode-Regular\"),\n30:                 url(\"https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Regular.woff2\") format(\"woff2\"),\n31:                 url(\"https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Regular.woff\") format(\"woff\");\n32:         font-style: normal;\n33:         font-weight: 400;\n34:     }}\n35:     @font-face {{\n36:         font-family: \"Fira Code\";\n37:         src: local(\"FiraCode-Bold\"),\n38:                 url(\"https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff2/FiraCode-Bold.woff2\") format(\"woff2\"),\n39:                 url(\"https://cdnjs.cloudflare.com/ajax/libs/firacode/6.2.0/woff/FiraCode-Bold.woff\") format(\"woff\");\n40:         font-style: bold;\n41:         font-weight: 700;\n42:     }}\n43: \n44:     .{unique_id}-matrix {{\n45:         font-family: Fira Code, monospace;\n46:         font-size: {char_height}px;\n47:         line-height: {line_height}px;\n48:         font-variant-east-asian: full-width;\n49:     }}\n50: \n51:     .{unique_id}-title {{\n52:         font-size: 18px;\n53:         font-weight: bold;\n54:         font-family: arial;\n55:     }}\n56: \n57:     {styles}\n58:     </style>\n59: \n60:     <defs>\n61:     <clipPath id=\"{unique_id}-clip-terminal\">\n62:       <rect x=\"0\" y=\"0\" width=\"{terminal_width}\" height=\"{terminal_height}\" />\n63:     </clipPath>\n64:     {lines}\n65:     </defs>\n66: \n67:     {chrome}\n68:     <g transform=\"translate({terminal_x}, {terminal_y})\" clip-path=\"url(#{unique_id}-clip-terminal)\">\n69:     {backgrounds}\n70:     <g class=\"{unique_id}-matrix\">\n71:     {matrix}\n72:     </g>\n73:     </g>\n74: </svg>\n75: \"\"\"\n76: \n77: _SVG_FONT_FAMILY = \"Rich Fira Code\"\n78: _SVG_CLASSES_PREFIX = \"rich-svg\"\n</surrounding_code>\n\n<candidate>\nFile: rich/_export_format.py\nLine: 15\nTitle: Whitespace inside <pre> is now rendered, indenting/shifting exported output\nBug class: significant whitespace in preformatted template\nClaim: After swapping the tags, the template puts a newline and 8 spaces between `<pre ...>` and `<code>` (lines 15-16) and another newline plus 4 spaces before `</pre>` (lines 16-17). Inside a <pre> element whitespace is significant, so the exported HTML now starts with extra indentation (the first output line is displaced by 8 spaces after a leading line break) and ends with a trailing blank/indented line. Previously the whitespace was outside <pre> (inside <code>, which is collapsed), so output was exact.\nCited: rich/_export_format.py:15, rich/_export_format.py:15-17, rich/_export_format.py:16, rich/_export_format.py:17\n</candidate>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "valid": {
+    "type": "boolean"
+   },
+   "reason": {
+    "type": "string"
+   },
+   "citations": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   }
+  },
+  "required": [
+   "valid",
+   "reason",
+   "citations"
+  ],
+  "additionalProperties": false
+ }
+}
