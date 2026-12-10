@@ -1,0 +1,1 @@
+{"valid":true,"reason":"measure_renderables is a module-level function declared with a stray leading 'cls' parameter (measure.py:64) taking four positional args, while console.py:173 calls it with three (console, renderables, max_width). The call raises TypeError for missing max_width, so fit=True measurement crashes.","citations":["rich/measure.py:64","rich/console.py:173"]}
