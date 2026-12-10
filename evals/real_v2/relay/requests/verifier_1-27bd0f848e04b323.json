@@ -1,0 +1,30 @@
+{
+ "key": "verifier_1-27bd0f848e04b323",
+ "role": "verifier:1",
+ "effort": "medium",
+ "system": "You are verifying one candidate bug report against the code. Try to disprove it.\nCheck the callers, guards and tests that reach the code. If they rule the bug\nout, it is invalid. If the report only concerns style, naming or cleanup, it is\ninvalid. If the cited file or line does not contain what the report claims, it\nis invalid. Mark it valid only if you can point to the specific code that makes\nit a real defect.\n",
+ "prompt": "<diff>\ndiff --git a/rich/_windows.py b/rich/_windows.py\nindex 78cfc15b..0451a47d 100644\n--- a/rich/_windows.py\n+++ b/rich/_windows.py\n@@ -19,10 +19,7 @@ try:\n     from ctypes import wintypes\n     from ctypes import LibraryLoader\n \n-    if sys.platform == \"win32\":\n-        windll = LibraryLoader(ctypes.WinDLL)\n-    else:\n-        windll: Any = None\n+    windll = LibraryLoader(ctypes.WinDLL)  # type: ignore # expected to only work on windows\n except (AttributeError, ImportError, ValueError):\n \n     # Fallback if we can't load the Windows DLL\n@@ -56,11 +53,10 @@ else:\n         result = _GetConsoleMode(handle, console_mode)\n         vt = bool(result and console_mode.value & ENABLE_VIRTUAL_TERMINAL_PROCESSING)\n         truecolor = False\n-        if sys.platform == \"win32\" and vt:\n-            win_version = sys.getwindowsversion()\n-            truecolor = win_version.major > 10 or (\n-                win_version.major == 10 and win_version.build >= 15063\n-            )\n+        win_version = sys.getwindowsversion()  # type: ignore # expected to only work on windows\n+        truecolor = win_version.major > 10 or (\n+            win_version.major == 10 and win_version.build >= 15063\n+        )\n         features = WindowsConsoleFeatures(vt=vt, truecolor=truecolor)\n         return features\n \n\n</diff>\n\n<surrounding_code>\n=== rich/_windows.py ===\n1: import sys\n2: \n3: from dataclasses import dataclass\n4: from typing import Any\n5: \n6: \n7: @dataclass\n8: class WindowsConsoleFeatures:\n9:     \"\"\"Windows features available.\"\"\"\n10: \n11:     vt: bool = False\n12:     \"\"\"The console supports VT codes.\"\"\"\n13:     truecolor: bool = False\n14:     \"\"\"The console supports truecolor.\"\"\"\n15: \n16: \n17: try:\n18:     import ctypes\n19:     from ctypes import wintypes\n20:     from ctypes import LibraryLoader\n21: \n22:     windll = LibraryLoader(ctypes.WinDLL)  # type: ignore # expected to only work on windows\n23: except (AttributeError, ImportError, ValueError):\n24: \n25:     # Fallback if we can't load the Windows DLL\n26:     def get_windows_console_features() -> WindowsConsoleFeatures:\n27:         features = WindowsConsoleFeatures()\n28:         return features\n29: \n30: \n31: else:\n32: \n33:     STDOUT = -11\n34:     ENABLE_VIRTUAL_TERMINAL_PROCESSING = 4\n35:     _GetConsoleMode = windll.kernel32.GetConsoleMode\n36:     _GetConsoleMode.argtypes = [wintypes.HANDLE, wintypes.LPDWORD]\n37:     _GetConsoleMode.restype = wintypes.BOOL\n38: \n39:     _GetStdHandle = windll.kernel32.GetStdHandle\n40:     _GetStdHandle.argtypes = [\n41:         wintypes.DWORD,\n42:     ]\n43:     _GetStdHandle.restype = wintypes.HANDLE\n44: \n45:     def get_windows_console_features() -> WindowsConsoleFeatures:\n46:         \"\"\"Get windows console features.\n47: \n48:         Returns:\n49:             WindowsConsoleFeatures: An instance of WindowsConsoleFeatures.\n50:         \"\"\"\n51:         handle = _GetStdHandle(STDOUT)\n52:         console_mode = wintypes.DWORD()\n53:         result = _GetConsoleMode(handle, console_mode)\n54:         vt = bool(result and console_mode.value & ENABLE_VIRTUAL_TERMINAL_PROCESSING)\n55:         truecolor = False\n56:         win_version = sys.getwindowsversion()  # type: ignore # expected to only work on windows\n57:         truecolor = win_version.major > 10 or (\n58:             win_version.major == 10 and win_version.build >= 15063\n59:         )\n60:         features = WindowsConsoleFeatures(vt=vt, truecolor=truecolor)\n61:         return features\n62: \n63: \n64: if __name__ == \"__main__\":\n65:     import platform\n66: \n67:     features = get_windows_console_features()\n68:     from rich import print\n69: \n70:     print(f'platform=\"{platform.system()}\"')\n71:     print(repr(features))\n</surrounding_code>\n\n<candidate>\nFile: rich/_windows.py\nLine: 56\nTitle: truecolor no longer gated on VT support\nBug class: behaviour change in a typing-only refactor (dropped guard condition)\nClaim: The old code computed `truecolor` only `if sys.platform == \"win32\" and vt`. The rewrite drops the condition entirely, so lines 56-59 compute truecolor from the Windows version alone. On Windows 10 build >= 15063 where the console has virtual terminal processing disabled (vt False), WindowsConsoleFeatures now reports truecolor=True with vt=False, an inconsistent state that earlier code never produced. Consumers that trust `truecolor` would emit 24-bit escape codes to a console that cannot interpret them. The intent was only to add `# type: ignore` for type checking, not to change behaviour.\nCited: rich/_windows.py:54, rich/_windows.py:55, rich/_windows.py:56, rich/_windows.py:57, rich/_windows.py:60\n</candidate>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "valid": {
+    "type": "boolean"
+   },
+   "reason": {
+    "type": "string"
+   },
+   "citations": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   }
+  },
+  "required": [
+   "valid",
+   "reason",
+   "citations"
+  ],
+  "additionalProperties": false
+ }
+}

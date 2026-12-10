@@ -1,0 +1,382 @@
+[
+ {
+  "n": 0,
+  "case": "attrs-0d3cf3f6",
+  "file": "src/attr/_funcs.py",
+  "line": 204,
+  "title": "evolve passes init=False attributes to __init__, so valid classes raise a bogus AttrsAttributeNotFoundError",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "init=False attrs existed; evolve passes them to cls(**changes), TypeError becomes bogus AttrsAttributeNotFoundError. Later evolve skips fields with not a.init."
+ },
+ {
+  "n": 1,
+  "case": "attrs-0d3cf3f6",
+  "file": "src/attr/_funcs.py",
+  "line": 206,
+  "title": "evolve overwrites a caller's change when it is passed under the init (stripped) name of a private attribute",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "evolve(inst, x=5) for private _x: _x not in changes so changes[x] is overwritten by old value. HEAD checks the alias (init name) instead."
+ },
+ {
+  "n": 2,
+  "case": "attrs-0d3cf3f6",
+  "file": "src/attr/_funcs.py",
+  "line": 208,
+  "title": "evolve silently discards a change given under the __init__ name of a private attribute",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "evolve(inst, x=5) for private _x: _x not in changes so x is overwritten with old value; change silently dropped. Later evolve uses init alias."
+ },
+ {
+  "n": 3,
+  "case": "attrs-0d3cf3f6",
+  "file": "src/attr/_funcs.py",
+  "line": 216,
+  "title": "evolve maps every TypeError from cls(**changes) to AttrsAttributeNotFoundError and parses the message by string splitting",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Any TypeError from a validator/init gets mangled; with no quote in the message, IndexError hides it (reproduced). Reworked in b79a49e to let TypeError propagate."
+ },
+ {
+  "n": 4,
+  "case": "attrs-0d3cf3f6",
+  "file": "src/attr/_funcs.py",
+  "line": 219,
+  "title": "evolve misreports any TypeError from cls(**changes) as an unknown-attribute error",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Any TypeError is relabeled via exc.args[0].split(\"'\")[1]; init=False case confirmed from code. Later code raises/propagates TypeError properly."
+ },
+ {
+  "n": 5,
+  "case": "attrs-7b201eb1",
+  "file": "src/attr/_make.py",
+  "line": 203,
+  "title": "slots=True with these= conflicts with existing class attributes of the same name (ValueError) and is not handled",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Reproduced: slots=True with these={'x':attr()} and class var x=1 raises ValueError 'x in __slots__ conflicts with class variable'. Later versions strip such names."
+ },
+ {
+  "n": 6,
+  "case": "attrs-7b201eb1",
+  "file": "src/attr/_make.py",
+  "line": 206,
+  "title": "slots=True raises KeyError when the class has no __dict__ entry of its own (e.g. subclass of a regular class)",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "del cl_dict['__dict__'] raises KeyError when no base-less __dict__ descriptor in cl.__dict__ (subclass of regular class). Later code filters keys instead."
+ },
+ {
+  "n": 7,
+  "case": "attrs-7b201eb1",
+  "file": "src/attr/_make.py",
+  "line": 206,
+  "title": "del cl_dict['__dict__'] raises KeyError for classes that don't introduce __dict__",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Reproduced KeyError('__dict__') for @attr.s(slots=True) subclass of a plain attrs class; fixed in 26b7bff with pop(..., None)."
+ },
+ {
+  "n": 8,
+  "case": "attrs-7b201eb1",
+  "file": "src/attr/_make.py",
+  "line": 207,
+  "title": "Rebuilding the class with type() breaks zero-argument super() and drops a custom metaclass",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Ran it: zero-arg super() in slots=True class raises TypeError (stale __class__ cell). Later code rewrites the closure cell. Bare type() also drops metaclass."
+ },
+ {
+  "n": 9,
+  "case": "attrs-89a890a3",
+  "file": "src/attr/_make.py",
+  "line": 935,
+  "title": "slots __setstate__ no longer accepts tuple state from pickles created by earlier versions",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "New __setstate__ treats tuple state as dict; old pickles break. Maintainers added isinstance(state, tuple) back-compat in c9150d2 (#1085)."
+ },
+ {
+  "n": 10,
+  "case": "attrs-c2824ac3",
+  "file": "src/attr/_make.py",
+  "line": 2378,
+  "title": "pre_init call reuses __init__ parameter declarations (with defaults) as call arguments, so defaulted/factory params are never forwarded",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "pre_init_args copies declarations (x=attr_dict['x'].default / x=NOTHING) into the call, so passed values are not forwarded. Later uses separate arg_name list."
+ },
+ {
+  "n": 11,
+  "case": "attrs-c2824ac3",
+  "file": "src/attr/_make.py",
+  "line": 2385,
+  "title": "Keyword-only args with defaults or factories generate invalid pre_init call (SyntaxError)",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Reproduced SyntaxError: pre_init call becomes y=attr_dict['y'].default=y=attr_dict['y'].default for kw_only with default."
+ },
+ {
+  "n": 12,
+  "case": "attrs-c6143d51",
+  "file": "src/attr/validators.pyi",
+  "line": 30,
+  "title": "Stub parameter name for set_disabled does not match the implementation",
+  "verdict": "real",
+  "fixed_later": false,
+  "why": "Impl param is 'disabled', stub says 'run: bool'; set_disabled(run=True) typechecks but TypeError at runtime. HEAD stub still says run."
+ },
+ {
+  "n": 13,
+  "case": "attrs-d2be76c9",
+  "file": "src/attr/_make.py",
+  "line": 538,
+  "title": "Inherited __setstate__ triggers NotImplementedError for cache_hash subclasses of cache_hash classes",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "getattr(cls,'__setstate__') finds inherited generated setstate, so cache_hash subclass raises NotImplementedError. cache-hash handling later reworked (d6a65fb, wrapper class)."
+ },
+ {
+  "n": 14,
+  "case": "attrs-d2be76c9",
+  "file": "src/attr/_make.py",
+  "line": 546,
+  "title": "Dict-class __setstate__ discards the pickled state, so deserialized instances lose all their attributes",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "cache_hash_set_state ignores state so non-slots instance dict is not restored on unpickle; later replaced by wrapper-class approach."
+ },
+ {
+  "n": 15,
+  "case": "attrs-d2be76c9",
+  "file": "src/attr/_make.py",
+  "line": 546,
+  "title": "Injected __setstate__ for dict classes discards the pickled state",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Injected __setstate__ ignores state, so __dict__ is never restored on unpickle; replaced later by wrapper-class approach (d6a65fb)."
+ },
+ {
+  "n": 16,
+  "case": "click-d874b0a2",
+  "file": "src/click/core.py",
+  "line": 1254,
+  "title": "MultiCommand.to_info_dict dereferences get_command() result without a None check",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "get_command may return None per docs and resolve_command; to_info_dict dereferences it unguarded. HEAD adds 'if command is None: continue'."
+ },
+ {
+  "n": 17,
+  "case": "flask-ef95998d",
+  "file": "src/flask/cli.py",
+  "line": 957,
+  "title": "flask shell banner still reads deprecated current_app.env",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "cli.py:957 banner uses current_app.env, which now warns DeprecationWarning from Flask's own code; removed later in e3df2337 'remove env from shell banner'."
+ },
+ {
+  "n": 18,
+  "case": "flask-f92e820b",
+  "file": "src/flask/blueprints.py",
+  "line": 320,
+  "title": "Computed url_prefix ignores the parent's and child's constructor url_prefix, contradicting the documented behaviour",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Always sets bp_options['url_prefix'] (maybe ''), so constructor url_prefix of child/parent is ignored; later commits fix nested url_prefix."
+ },
+ {
+  "n": 19,
+  "case": "flask-f92e820b",
+  "file": "src/flask/blueprints.py",
+  "line": 326,
+  "title": "Nested registration mutates stored child options, so re-registering the parent compounds prefixes",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "register() mutates stored bp_options in place, so re-registering the parent compounds prefixes; later code copies bp_options."
+ },
+ {
+  "n": 20,
+  "case": "httpx-248aa580",
+  "file": "httpx/decoders.py",
+  "line": 228,
+  "title": "Trailing '\\r' in buffer is only resolved when the next chunk starts with '\\n'",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Reproduced: decode('a\\r') then decode('b\\n') gives ['a\\rb\\n']; '\\r' then '\\r\\n' gives 'a\\r\\n'. LineDecoder later rewritten with trailing_cr handling."
+ },
+ {
+  "n": 21,
+  "case": "httpx-248aa580",
+  "file": "httpx/decoders.py",
+  "line": 241,
+  "title": "Buffered trailing '\\r' is not treated as a line ending when next chunk does not start with '\\n'",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Reproduced: decode('a\\r'), decode('b\\n') gives 'a\\rb\\n'; decode('a\\r'),decode('b') loses buffer (flush gives 'b'). LineDecoder later rewritten."
+ },
+ {
+  "n": 22,
+  "case": "httpx-248aa580",
+  "file": "httpx/decoders.py",
+  "line": 256,
+  "title": "LineDecoder.decode overwrites the pending buffer instead of appending, dropping data across chunks",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Confirmed by running: decode('a'),decode('b'),flush() gives ['b']; buffer overwritten on chunk with no newline. Example decode('ab'),decode('cd\\n') is actually fine. Fixed in ad5e6eb."
+ },
+ {
+  "n": 23,
+  "case": "jinja-8da77f97",
+  "file": "src/jinja2/parser.py",
+  "line": 277,
+  "title": "Required-block body check assumes every body node has .nodes; non-Output statements raise AttributeError instead of a syntax error",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "body.nodes on non-Output nodes (e.g. If) raises AttributeError; later rewritten to check isinstance Output first."
+ },
+ {
+  "n": 24,
+  "case": "jinja-aafe94d9",
+  "file": "src/jinja2/utils.py",
+  "line": 843,
+  "title": "jinja2.Markup is now a distinct subclass, breaking isinstance checks and spreading warnings",
+  "verdict": "not_real",
+  "fixed_later": true,
+  "why": "Deliberate deprecation shim subclass emitting DeprecationWarning; isinstance/extra-warning impact is minor and intended. Shim was removed in 3.1."
+ },
+ {
+  "n": 25,
+  "case": "jinja-aafe94d9",
+  "file": "src/jinja2/utils.py",
+  "line": 844,
+  "title": "Deprecated jinja2.Markup shim raises TypeError on any construction with arguments",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Reproduced: subclass of markupsafe.Markup with __init__ calling super().__init__(*args) raises TypeError from object.__init__. Alias later removed (824b4d3e)."
+ },
+ {
+  "n": 26,
+  "case": "jinja-aafe94d9",
+  "file": "src/jinja2/utils.py",
+  "line": 851,
+  "title": "Deprecated jinja2.Markup shim raises TypeError when given a value",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Confirmed by running: str subclass overriding __init__ and passing args raises TypeError from object.__init__; jinja2.Markup('<b>') broken. Fixed in e802be75 via __new__."
+ },
+ {
+  "n": 27,
+  "case": "rich-04fbb05e",
+  "file": "rich/measure.py",
+  "line": 64,
+  "title": "measure_renderables has a stray `cls` parameter, so the caller in console.py raises TypeError",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Stray cls param makes the console.py 3-arg call raise TypeError; the body also uses undefined name 'measurments' (NameError). Fixed in later commits."
+ },
+ {
+  "n": 28,
+  "case": "rich-062488ff",
+  "file": "rich/traceback.py",
+  "line": 183,
+  "title": "Runtime-evaluated `Tuple[...] | None` annotation fails at import on Python < 3.10",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "No __future__ annotations, python>=3.7; Tuple[...] | None evaluated in dataclass body raises TypeError on <3.10. Later commits 'typing fix' changed it."
+ },
+ {
+  "n": 29,
+  "case": "rich-13f87a40",
+  "file": "rich/cells.py",
+  "line": 153,
+  "title": "_cell_len no longer treats a ZWJ sequence as a single glyph, so it over-counts emoji ZWJ sequences",
+  "verdict": "real",
+  "fixed_later": null,
+  "why": "Reproduced: cell_len of woman+ZWJ+wrench is 4 (was 2); 3 test_split_graphemes cases in tests/test_cells.py fail at the commit. Later cells.py changes not checked for a fix."
+ },
+ {
+  "n": 30,
+  "case": "rich-637d3d0a",
+  "file": "rich/pretty.py",
+  "line": 146,
+  "title": "Pretty.__rich_measure__ ignores max_string (and max_length), so measured width does not match rendered output",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "__rich_measure__ omits max_string/max_length, so measured width uses untruncated repr; later measure passes them. Minor but genuine mismatch."
+ },
+ {
+  "n": 31,
+  "case": "rich-7af96dca",
+  "file": "rich/console.py",
+  "line": 845,
+  "title": "log(justify=...) no longer applies full justification after justify was dropped from Text creation",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Reproduced: log(justify='full') justified before the commit and is not justified after; later code sets justify again in render_str/Text."
+ },
+ {
+  "n": 32,
+  "case": "rich-865fe7ca",
+  "file": "rich/console.py",
+  "line": 866,
+  "title": "Console.render dereferences the possibly-None 'options' argument instead of _options",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "New str branch uses options.highlight, not _options; render('str') with options=None raises AttributeError. Later history changed the line."
+ },
+ {
+  "n": 33,
+  "case": "rich-865fe7ca",
+  "file": "rich/console.py",
+  "line": 964,
+  "title": "Explicit print/log highlight=True is ignored when the Console was created with highlight=False",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Reproduced: Console(highlight=False).print('x 1', highlight=True) loses highlighting vs the parent commit, which highlighted. HEAD passes highlight through to render_str."
+ },
+ {
+  "n": 34,
+  "case": "rich-96899fd4",
+  "file": "rich/highlighter.py",
+  "line": 76,
+  "title": "Unrelated attrib_value regex change (\\w+ to \\S+) swallows trailing punctuation and braces in reprs",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Confirmed by running: attrib_value spans '1,' and \"'x')\", overriding brace style on ')'. Regex later changed back to [\\w_]+."
+ },
+ {
+  "n": 35,
+  "case": "rich-ee60bc13",
+  "file": "rich/cells.py",
+  "line": 118,
+  "title": "chop_cells measures from the end with a bogus +1 offset, so folded words get ragged, non-greedy line breaks",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Reproduced: width 4 gives '12','3456','789' and 'X ','123','4567','8' due to the +1 offset; chop_cells was rewritten later."
+ },
+ {
+  "n": 36,
+  "case": "rich-ee60bc13",
+  "file": "rich/cells.py",
+  "line": 118,
+  "title": "Reverse-order chop packs from the tail, so the first chunk of a folded word is short",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Ran it: Text('123456789') wrapped at width 4 gives ['12','3456','789'] instead of 1234/5678/9. chop_cells/divide_line later rewritten."
+ },
+ {
+  "n": 37,
+  "case": "rich-ee60bc13",
+  "file": "rich/cells.py",
+  "line": 118,
+  "title": "chop_cells now chunks from the tail with an arbitrary '+1' offset, so fold boundaries are wrong unless the length happens to fit",
+  "verdict": "real",
+  "fixed_later": true,
+  "why": "Reproduced: Text('abcdefghijkl').wrap(width 4) gives a/bcde/fghi/jkl; 'X 12345678' gives X/123/4567/8. Fixed later in 0dc3985e 'Fix wrapping issue'."
+ }
+]
