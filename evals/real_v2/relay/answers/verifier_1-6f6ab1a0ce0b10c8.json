@@ -1,0 +1,1 @@
+{"valid":true,"reason":"The diff removes RichReprResult = Result and adds the no-op Result = Result, so the module-level name RichReprResult no longer exists. Any from rich.repr import RichReprResult raises ImportError, and no replacement alias or deprecation is provided in the prompt.","citations":["rich/repr.py:22"]}
