@@ -1,0 +1,1263 @@
+{
+ "split": "holdout",
+ "summary": {
+  "standard/all": {
+   "cases": 28,
+   "bugs": 28,
+   "found_raw": 23,
+   "found_final": 22,
+   "recall_final": 0.786,
+   "lost_in_verification": 1,
+   "unmatched_important": 24,
+   "input_tokens_est": 5511899
+  },
+  "standard/attrs": {
+   "cases": 1,
+   "bugs": 1,
+   "found_raw": 1,
+   "found_final": 1,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 2,
+   "input_tokens_est": 644286
+  },
+  "standard/click": {
+   "cases": 2,
+   "bugs": 2,
+   "found_raw": 0,
+   "found_final": 0,
+   "recall_final": 0.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 3,
+   "input_tokens_est": 450583
+  },
+  "standard/httpx": {
+   "cases": 3,
+   "bugs": 3,
+   "found_raw": 2,
+   "found_final": 2,
+   "recall_final": 0.667,
+   "lost_in_verification": 0,
+   "unmatched_important": 0,
+   "input_tokens_est": 275533
+  },
+  "standard/jinja": {
+   "cases": 1,
+   "bugs": 1,
+   "found_raw": 1,
+   "found_final": 1,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 1,
+   "input_tokens_est": 116999
+  },
+  "standard/rich": {
+   "cases": 15,
+   "bugs": 15,
+   "found_raw": 13,
+   "found_final": 12,
+   "recall_final": 0.8,
+   "lost_in_verification": 1,
+   "unmatched_important": 11,
+   "input_tokens_est": 2337969
+  },
+  "standard/werkzeug": {
+   "cases": 6,
+   "bugs": 6,
+   "found_raw": 6,
+   "found_final": 6,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 7,
+   "input_tokens_est": 1686529
+  },
+  "standard_plus_contracts/all": {
+   "cases": 28,
+   "bugs": 28,
+   "found_raw": 24,
+   "found_final": 23,
+   "recall_final": 0.821,
+   "lost_in_verification": 1,
+   "unmatched_important": 26,
+   "input_tokens_est": 6485307
+  },
+  "standard_plus_contracts/attrs": {
+   "cases": 1,
+   "bugs": 1,
+   "found_raw": 1,
+   "found_final": 1,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 3,
+   "input_tokens_est": 793021
+  },
+  "standard_plus_contracts/click": {
+   "cases": 2,
+   "bugs": 2,
+   "found_raw": 0,
+   "found_final": 0,
+   "recall_final": 0.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 3,
+   "input_tokens_est": 548197
+  },
+  "standard_plus_contracts/httpx": {
+   "cases": 3,
+   "bugs": 3,
+   "found_raw": 2,
+   "found_final": 2,
+   "recall_final": 0.667,
+   "lost_in_verification": 0,
+   "unmatched_important": 0,
+   "input_tokens_est": 328747
+  },
+  "standard_plus_contracts/jinja": {
+   "cases": 1,
+   "bugs": 1,
+   "found_raw": 1,
+   "found_final": 1,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 1,
+   "input_tokens_est": 133874
+  },
+  "standard_plus_contracts/rich": {
+   "cases": 15,
+   "bugs": 15,
+   "found_raw": 14,
+   "found_final": 13,
+   "recall_final": 0.867,
+   "lost_in_verification": 1,
+   "unmatched_important": 11,
+   "input_tokens_est": 2646042
+  },
+  "standard_plus_contracts/werkzeug": {
+   "cases": 6,
+   "bugs": 6,
+   "found_raw": 6,
+   "found_final": 6,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 8,
+   "input_tokens_est": 2035426
+  }
+ },
+ "rows": [
+  {
+   "variant": "standard",
+   "id": "attrs-25a98cbf",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/attr/_make.py:931 Operator precedence: `and is_exc is False` only guards the second operand, so hash=True still adds a field-based __hash__ to exceptions",
+    "src/attr/_make.py:941 auto_exc exceptions are made unhashable, contradicting 'hash by id' and breaking exception semantics"
+   ],
+   "calls": 13,
+   "input_tokens_est": 644286,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "click-43a7d70f",
+   "repo": "click",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "src/click/_termui_impl.py:449 Popen with a list and shell=True drops all pager arguments on POSIX",
+    "src/click/_termui_impl.py:533 _tempfilepager ignores the pager's own arguments",
+    "src/click/_termui_impl.py:691 open_url on Windows runs 'start' without a shell; it is a cmd builtin"
+   ],
+   "calls": 13,
+   "input_tokens_est": 236406,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "click-61f8101f",
+   "repo": "click",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 214177,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "httpx-0ebe9259",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 47764,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "httpx-5ee61352",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 163355,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "httpx-6f5865f8",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 64414,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "jinja-b7ce542d",
+   "repo": "jinja",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/jinja2/__init__.py:55 Deprecated __version__ looks up the wrong distribution (werkzeug)"
+   ],
+   "calls": 7,
+   "input_tokens_est": 116999,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-06206eb6",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 7,
+   "input_tokens_est": 110945,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-1d08a76c",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 39825,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-264da3c3",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 7,
+   "input_tokens_est": 199555,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-2860e722",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 8,
+   "input_tokens_est": 79772,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-2dc8398a",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 31681,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-42d30f9f",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 5350,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-4310bc8a",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "tests/test_console.py:363 test_pager assigns an undefined name, dummy_pager, and never uses its mock"
+   ],
+   "calls": 7,
+   "input_tokens_est": 36819,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-45191783",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/markup.py:174 Handler regex reinterprets bare literal parameters (numbers, True/None) as handler names",
+    "rich/traceback.py:484 Syntax error caret highlight now spans zero characters"
+   ],
+   "calls": 20,
+   "input_tokens_est": 614552,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-79a41db3",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "nit"
+   ],
+   "unmatched_important": [
+    "rich/syntax.py:550 Syntax generated at full width, then cropped by Padding: wrapping/line-number layout ignores horizontal padding",
+    "rich/syntax.py:569 Code width ignores horizontal padding, so padded Syntax is cropped or mis-wrapped"
+   ],
+   "calls": 11,
+   "input_tokens_est": 418916,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-966ebdaa",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 9,
+   "input_tokens_est": 172813,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-96fcfb22",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 9,
+   "input_tokens_est": 190253,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-a760ecaf",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 57112,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-ac694887",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/syntax.py:599 Measurement computed from raw code, not the code that is rendered (tabs, dedent, line_range)"
+   ],
+   "calls": 9,
+   "input_tokens_est": 237624,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-ad07ee5c",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/live.py:164 Jupyter non-transient stop shows nothing if no refresh has run yet",
+    "rich/live.py:175 Final Jupyter refresh is skipped when no widget exists yet, so short Live displays show nothing"
+   ],
+   "calls": 9,
+   "input_tokens_est": 45870,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-caafa9c6",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "rich/pretty.py:22 Wrong attrs import silently disables the whole attrs feature",
+    "rich/pretty.py:518 No recursion guard for attrs objects",
+    "rich/pretty.py:523 Class whose fields all have repr=False renders as empty string"
+   ],
+   "calls": 11,
+   "input_tokens_est": 96882,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "werkzeug-0d193937",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/werkzeug/routing.py:878 Redirect path rebuilt via build() is already percent-quoted and then quoted again; build() may return None"
+   ],
+   "calls": 9,
+   "input_tokens_est": 331856,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "werkzeug-2ceab584",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 63134,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "werkzeug-411ba540",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 204715,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "werkzeug-44e38c29",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 8,
+   "input_tokens_est": 248047,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "werkzeug-7866f25e",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "nit"
+   ],
+   "unmatched_important": [
+    "src/werkzeug/local.py:133 Custom __ident_func__ has no effect in the Python 3.6 / unpatched-gevent fallback",
+    "src/werkzeug/local.py:222 LocalStack.push mutates a shared list in place, so ContextVar copies leak pushes across tasks/contexts",
+    "src/werkzeug/local.py:279 LocalManager(ident_func=...) now raises RuntimeError on Python 3.7+ (and LocalStack.__ident_func__ setter too)"
+   ],
+   "calls": 11,
+   "input_tokens_est": 429560,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "werkzeug-9c92a5f9",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/werkzeug/_internal.py:304 _decode_idna only catches UnicodeDecodeError; idna decode errors can be plain UnicodeError",
+    "src/werkzeug/sansio/utils.py:21 host_is_trusted no longer catches UnicodeError for bad labels (empty/too-long)",
+    "src/werkzeug/sansio/utils.py:21 partition(':') mangles bracketed IPv6 hosts, so different IPv6 hosts compare equal"
+   ],
+   "calls": 13,
+   "input_tokens_est": 409217,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "attrs-25a98cbf",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/attr/_make.py:931 Operator precedence: explicit hash=True still adds __hash__ for exceptions",
+    "src/attr/_make.py:941 auto_exc exceptions are made unhashable, contradicting 'hash by id' and breaking exception semantics",
+    "src/attr/_make.py:1664 args built only from init=True attributes, contradicting docs/doctest that include defaulted init=False attributes"
+   ],
+   "calls": 16,
+   "input_tokens_est": 793021,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "click-43a7d70f",
+   "repo": "click",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "src/click/_termui_impl.py:449 Popen with an argument list and shell=True drops all pager arguments on POSIX",
+    "src/click/_termui_impl.py:533 _tempfilepager ignores the pager's own arguments",
+    "src/click/_termui_impl.py:691 open_url on Windows runs 'start' without a shell; it is a cmd builtin"
+   ],
+   "calls": 16,
+   "input_tokens_est": 291082,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "click-61f8101f",
+   "repo": "click",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 257115,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "httpx-0ebe9259",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 57437,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "httpx-5ee61352",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 196094,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "httpx-6f5865f8",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 7,
+   "input_tokens_est": 75216,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "jinja-b7ce542d",
+   "repo": "jinja",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/jinja2/__init__.py:55 Deprecated __version__ looks up the wrong distribution (werkzeug)"
+   ],
+   "calls": 8,
+   "input_tokens_est": 133874,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-06206eb6",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 8,
+   "input_tokens_est": 126915,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-1d08a76c",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 47887,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-264da3c3",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 8,
+   "input_tokens_est": 228184,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-2860e722",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 9,
+   "input_tokens_est": 89948,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-2dc8398a",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 37923,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-42d30f9f",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 6519,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-4310bc8a",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "tests/test_console.py:363 test_pager assigns an undefined name, dummy_pager, and never uses its mock"
+   ],
+   "calls": 8,
+   "input_tokens_est": 42242,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-45191783",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "nit"
+   ],
+   "unmatched_important": [
+    "rich/markup.py:174 Handler regex reinterprets bare literal parameters (numbers, True/None) as handler names",
+    "rich/traceback.py:484 Syntax error highlight span made empty"
+   ],
+   "calls": 21,
+   "input_tokens_est": 645365,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-79a41db3",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/syntax.py:550 Syntax generated at full width, then cropped by Padding: wrapping/line-number layout ignores horizontal padding",
+    "rich/syntax.py:569 Code width ignores horizontal padding, so padded Syntax is cropped or mis-wrapped"
+   ],
+   "calls": 12,
+   "input_tokens_est": 457201,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-966ebdaa",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 10,
+   "input_tokens_est": 192126,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-96fcfb22",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 10,
+   "input_tokens_est": 211662,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-a760ecaf",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 68626,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-ac694887",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/syntax.py:599 Measured width uses raw code, ignoring tab expansion and dedent"
+   ],
+   "calls": 12,
+   "input_tokens_est": 316904,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-ad07ee5c",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/live.py:164 Jupyter non-transient stop shows nothing if no refresh has run yet",
+    "rich/live.py:175 Final Jupyter refresh is skipped when no widget exists yet, so short Live displays show nothing"
+   ],
+   "calls": 10,
+   "input_tokens_est": 51059,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "rich-caafa9c6",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/pretty.py:22 Wrong attrs import silently disables the whole attrs feature",
+    "rich/pretty.py:518 No recursion guard for attrs objects",
+    "rich/pretty.py:523 Class whose fields all have repr=False renders as empty string"
+   ],
+   "calls": 14,
+   "input_tokens_est": 123481,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "werkzeug-0d193937",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/werkzeug/routing.py:878 Redirect path rebuilt via build() is already percent-quoted and then quoted again; build() may return None"
+   ],
+   "calls": 10,
+   "input_tokens_est": 368817,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "werkzeug-2ceab584",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 75852,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "werkzeug-411ba540",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 245705,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "werkzeug-44e38c29",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 12,
+   "input_tokens_est": 372300,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "werkzeug-7866f25e",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "nit"
+   ],
+   "unmatched_important": [
+    "src/werkzeug/local.py:133 __ident_func__ setter has no effect in the fallback ContextVar path",
+    "src/werkzeug/local.py:222 LocalStack.push mutates a shared list in place, so ContextVar copies leak pushes across tasks/contexts",
+    "src/werkzeug/local.py:279 LocalManager(ident_func=...) and LocalStack.__ident_func__ setter now raise RuntimeError on Python 3.7+"
+   ],
+   "calls": 12,
+   "input_tokens_est": 468984,
+   "errors": []
+  },
+  {
+   "variant": "standard_plus_contracts",
+   "id": "werkzeug-9c92a5f9",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/werkzeug/_internal.py:304 _decode_idna only catches UnicodeDecodeError; idna decode errors can be plain UnicodeError",
+    "src/werkzeug/sansio/utils.py:21 host_is_trusted no longer catches UnicodeError for bad labels (empty/too-long)",
+    "src/werkzeug/sansio/utils.py:21 partition(':') mangles bracketed IPv6 hosts, so different IPv6 hosts compare equal",
+    "src/werkzeug/sansio/utils.py:21 host_is_trusted strips IPv6 hosts to '[' so any IPv6 host matches any trusted IPv6 entry"
+   ],
+   "calls": 16,
+   "input_tokens_est": 503768,
+   "errors": []
+  }
+ ]
+}

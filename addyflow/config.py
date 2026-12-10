@@ -68,8 +68,10 @@ DEFAULT_SENSITIVE = [
 
 LEVELS: dict[str, dict[str, Any]] = {
     "quick": {"lenses": ["general"], "verifiers": 1, "quorum": 1},
+    # `contracts` added after real_v2: dev 29->31/40, holdout 22->23/28, no case
+    # lost on either split (audits/2026-12-10-real-v2-optimization.md); ~+20% calls.
     "standard": {
-        "lenses": ["correctness", "edge_cases", "intent"],
+        "lenses": ["correctness", "edge_cases", "intent", "contracts"],
         "verifiers": 3,
         "quorum": 2,
     },
@@ -78,6 +80,7 @@ LEVELS: dict[str, dict[str, Any]] = {
             "correctness",
             "edge_cases",
             "intent",
+            "contracts",
             "concurrency_state",
             "cross_system",
             "data_safety",

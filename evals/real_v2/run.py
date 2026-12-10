@@ -49,7 +49,9 @@ JUDGE_RELAY = HERE / "relay_judge"
 HOLDOUT_FRACTION = 1 / 3
 VARIANTS = {
     "quick": dict(level="quick"),
-    "standard": dict(level="standard"),
+    # the pre-optimization baseline, pinned so its recorded answers stay valid
+    # now that config's "standard" level includes `contracts`
+    "standard": dict(level="standard", lenses=["correctness", "edge_cases", "intent"]),
     # candidate: the three standard lenses overlap heavily on dev (each finds
     # 25-27 of the 30 raw hits), so swap the one with the fewest unique hits
     # for a lens with a different viewpoint. Same number of calls.

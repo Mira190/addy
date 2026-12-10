@@ -141,7 +141,7 @@ def test_clean_result_says_no_issues_explicitly():
 
 
 def test_levels_change_breadth():
-    for level, lenses, voters in (("quick", 1, 1), ("standard", 3, 3), ("deep", 6, 5)):
+    for level, lenses, voters in (("quick", 1, 1), ("standard", 4, 3), ("deep", 7, 5)):
         cfg = Config(level=level)
         be = ScriptedBackend(handler_factory())
         Reviewer(be, cfg, early_stop=False).review(inp(), Ledger())
