@@ -1,0 +1,1 @@
+{"valid": false, "reason": "Early return at line 58 covers codepoints 1-31 and 127-159, which are the control ranges that the old table held as -1. The diff gives no evidence that the table has any other -1 entries, so the claim that a raw -1 leaks to callers is speculative.", "citations": []}

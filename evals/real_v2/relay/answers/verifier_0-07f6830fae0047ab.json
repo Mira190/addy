@@ -1,0 +1,1 @@
+{"valid": true, "reason": "render() accepts options=None and resolves it to _options at line 855. The new str branch at line 866 reads options.highlight on the raw parameter. Calling console.render('text') with no options now raises AttributeError on None. It worked before, because the old code passed only _options.", "citations": ["rich/console.py:855", "rich/console.py:866"]}

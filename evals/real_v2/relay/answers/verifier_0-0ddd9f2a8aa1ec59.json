@@ -1,0 +1,1 @@
+{"valid": false, "reason": "Same claim as the other -1 report. The new early return at line 58 handles the C0 and C1 control ranges, and nothing in the prompt shows other -1 entries in the width table. The claimed negative widths cannot be shown.", "citations": []}
