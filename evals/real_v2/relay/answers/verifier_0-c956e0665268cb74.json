@@ -1,0 +1,1 @@
+{"valid":true,"reason":"The added docs example in docs/blueprints.rst has `child = Blueprint(\"child\", __name__, url_prefix=\"/child)`. The string opened before /child is never closed, so the copy-paste example is a SyntaxError. It is a concrete defect in the added documentation, not a style point.","citations":["docs/blueprints.rst:131"]}
