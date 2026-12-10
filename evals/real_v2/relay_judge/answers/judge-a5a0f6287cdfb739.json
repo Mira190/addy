@@ -1,0 +1,1 @@
+{"same_defect": true, "why": "Same: only UnicodeEncodeError caught, other UnicodeError escapes."}
