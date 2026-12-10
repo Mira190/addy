@@ -1,0 +1,1 @@
+{"valid":true,"reason":"RE_HANDLER matches any word-character string, so [@click=1], True or None are parsed as a handler name with parameters (), giving meta (\"1\", ()) instead of the literal value literal_eval returned before. This is a silent behaviour change not covered by the new tests.","citations":["rich/markup.py:18","rich/markup.py:172"]}
