@@ -1,0 +1,1 @@
+{"valid": true, "reason": "tests/test_console.py defines mock_pager at lines 358-360 but line 363 assigns `pager._pager = dummy_pager`. The full file shown has no definition or import of dummy_pager, so test_pager raises NameError and cannot pass. The mock is never wired in, so the pager path is untested.", "citations": ["tests/test_console.py:358", "tests/test_console.py:363"]}

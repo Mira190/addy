@@ -1,0 +1,1 @@
+{"valid": false, "reason": "This only concerns leftover debug/demo scaffolding inside an `if __name__ == \"__main__\":  # pragma: no cover` block. It is a style/cleanup matter with no runtime effect on library use or on any caller, so it is not a functional defect.", "citations": ["rich/markup.py:226-248"]}

@@ -1,0 +1,1 @@
+{"valid":false,"reason":"This only concerns leftover demo code in a __main__ block marked pragma: no cover. It does not run on import and has no runtime effect, so it is cleanup, not a defect.","citations":["rich/markup.py:226"]}
