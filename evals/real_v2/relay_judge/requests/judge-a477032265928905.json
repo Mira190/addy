@@ -1,0 +1,22 @@
+{
+ "key": "judge-a477032265928905",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"207\">\nRebuilding the slotted class with type() loses __qualname__, so reprs of nested/local slotted classes lack the enclosing names that dict classes show.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"203\">\nTitle: __slots__ lists inherited attribute names again, shadowing base-class slots\n\n`__slots__` is built from all of cl.__attrs_attrs__, which already includes attributes collected from base classes by _transform_attrs (line 114). For a slotted subclass of a slotted attrs base (SubSlots(SuperSlots) in the tests), the base's slot 'x' is redeclared in the subclass. Python allows this but allocates a second slot, shadows the base descriptor and wastes memory, defeating the purpose of slots; base-class methods that access the base descriptor and subclass code then see different storage.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

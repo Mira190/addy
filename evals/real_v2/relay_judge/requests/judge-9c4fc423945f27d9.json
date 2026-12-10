@@ -1,0 +1,22 @@
+{
+ "key": "judge-9c4fc423945f27d9",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/text.py\" line=\"366\">\nhighlight_regex allows callable style returning Optional style but appends a Span with None style when it returns None, breaking rendering.\n</reference_defect>\n\n<finding file=\"rich/text.py\" line=\"365\">\nTitle: Callable style returning None is appended as a Span with style None\n\nGetStyleCallable is typed Callable[[str], Optional[StyleType]], but highlight_regex appends Span(start, end, match_style) without checking for None. Span styles are later passed to console.get_style (rich/text.py:481, rich/console.py:632-652), which calls Style.parse(None) and raises a non-StyleSyntaxError exception at render time. The documented Optional return is therefore not actually supported and the failure surfaces far from the call.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

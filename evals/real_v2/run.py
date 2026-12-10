@@ -53,6 +53,9 @@ VARIANTS = {
     # 25-27 of the 30 raw hits), so swap the one with the fewest unique hits
     # for a lens with a different viewpoint. Same number of calls.
     "standard_contracts": dict(level="standard", lenses=["correctness", "edge_cases", "contracts"]),
+    # second candidate after the swap lost the one case only `intent` caught:
+    # keep all three and add `contracts` (+1 finder call per PR).
+    "standard_plus_contracts": dict(level="standard", lenses=["correctness", "edge_cases", "intent", "contracts"]),
 }
 
 JUDGE_SYSTEM = (
@@ -146,7 +149,7 @@ def _log_holdout(action: str, variant: str) -> None:
 
 
 def variants_of(args) -> list[str]:
-    return [args.variant] if args.variant else list(VARIANTS)
+    return args.variant or list(VARIANTS)
 
 
 def step(args):
@@ -246,7 +249,8 @@ def main():
     p.add_argument("base", nargs="?")
     p.add_argument("cand", nargs="?")
     p.add_argument("--split", choices=["dev", "holdout"], default="dev")
-    p.add_argument("--variant", choices=list(VARIANTS))
+    p.add_argument("--variant", choices=list(VARIANTS), action="append",
+                   help="repeatable; default: every variant")
     args = p.parse_args()
     {"step": step, "judge": judge, "report": report, "compare": compare}[args.cmd](args)
 

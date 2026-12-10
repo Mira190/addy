@@ -1,0 +1,22 @@
+{
+ "key": "judge-a5d2b3baf15fd190",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/_null_file.py\" line=\"7\">\nNullFile lacks abstract mode/name/closed members and uses PEP 563/PEP 604 syntax, so it breaks on Python 3.6 which the project supports; stubs also return None.\n</reference_defect>\n\n<finding file=\"rich/_null_file.py\" line=\"11\">\nTitle: NullFile methods return None violating their declared contracts (isatty, __enter__, __iter__)\n\nisatty() is declared -> bool but `pass` returns None; Console.is_terminal (console.py:944-946) returns that value directly, so is_terminal becomes None rather than False and ends up in ConsoleOptions.is_terminal (typed bool). __enter__ returns None instead of self so `with console.file as f:` yields None, and __iter__ returns None so iterating raises TypeError. Similarly read/readline/readable/writable/seekable return None.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

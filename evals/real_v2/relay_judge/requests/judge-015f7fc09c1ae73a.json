@@ -1,0 +1,22 @@
+{
+ "key": "judge-015f7fc09c1ae73a",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/flask/blueprints.py\" line=\"358\">\nElse branch overwrites the child blueprint url_prefix (from register_blueprint override or constructor) with the parent state prefix, which can be None, dropping the child prefix.\n</reference_defect>\n\n<finding file=\"src/flask/blueprints.py\" line=\"358\">\nTitle: Else branch overwrites an explicit child url_prefix with None when parent has no prefix\n\nThe new `else` runs whenever NOT (state.url_prefix is not None and bp_url_prefix is not None). That includes state.url_prefix is None while bp_url_prefix is set (from register_blueprint(child, url_prefix='/x') options on line 348, or child.url_prefix on line 351). In that case line 358 sets bp_options['url_prefix'] = None, discarding the child's explicit option; BlueprintSetupState then does options.get('url_prefix') -> None and falls back to blueprint.url_prefix, so a prefix passed via parent.register_blueprint(child, url_prefix='/x') is silently lost (routes served at / instead of /x). Previously the option was left intact. Only the case bp_url_prefix is None should inherit the parent prefix.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

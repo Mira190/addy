@@ -1,0 +1,22 @@
+{
+ "key": "judge-ea48a03bea2401be",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/traceback.py\" line=\"451\">\nFine-grained error ranges are gated on Python 3.12 although co_positions exists since 3.11, so 3.11 loses error-range highlighting.\n</reference_defect>\n\n<finding file=\"rich/traceback.py\" line=\"451\">\nTitle: Version gate raised to 3.12 drops column highlighting on 3.11\n\nThe change replaces `hasattr(frame_summary, 'f_lasti')` with `sys.version_info >= (3, 12)`. code.co_positions() exists since Python 3.11, and the `f_lasti // 2` indexing logic does not depend on 3.12. Users on 3.11 previously got the error-range highlight and now lose it. This is a behaviour change in a PR described only as typing fixes.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

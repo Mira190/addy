@@ -90,6 +90,96 @@
    "lost_in_verification": 0,
    "unmatched_important": 0,
    "input_tokens_est": 422006
+  },
+  "standard_contracts/all": {
+   "cases": 40,
+   "bugs": 40,
+   "found_raw": 33,
+   "found_final": 31,
+   "recall_final": 0.775,
+   "lost_in_verification": 2,
+   "unmatched_important": 38,
+   "input_tokens_est": 8726041
+  },
+  "standard_contracts/attrs": {
+   "cases": 7,
+   "bugs": 7,
+   "found_raw": 5,
+   "found_final": 5,
+   "recall_final": 0.714,
+   "lost_in_verification": 0,
+   "unmatched_important": 16,
+   "input_tokens_est": 1986897
+  },
+  "standard_contracts/click": {
+   "cases": 2,
+   "bugs": 2,
+   "found_raw": 1,
+   "found_final": 1,
+   "recall_final": 0.5,
+   "lost_in_verification": 0,
+   "unmatched_important": 1,
+   "input_tokens_est": 392864
+  },
+  "standard_contracts/flask": {
+   "cases": 4,
+   "bugs": 4,
+   "found_raw": 3,
+   "found_final": 3,
+   "recall_final": 0.75,
+   "lost_in_verification": 0,
+   "unmatched_important": 5,
+   "input_tokens_est": 1488917
+  },
+  "standard_contracts/httpx": {
+   "cases": 3,
+   "bugs": 3,
+   "found_raw": 3,
+   "found_final": 2,
+   "recall_final": 0.667,
+   "lost_in_verification": 1,
+   "unmatched_important": 3,
+   "input_tokens_est": 622839
+  },
+  "standard_contracts/jinja": {
+   "cases": 3,
+   "bugs": 3,
+   "found_raw": 3,
+   "found_final": 3,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 2,
+   "input_tokens_est": 792886
+  },
+  "standard_contracts/markupsafe": {
+   "cases": 1,
+   "bugs": 1,
+   "found_raw": 1,
+   "found_final": 1,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 0,
+   "input_tokens_est": 51303
+  },
+  "standard_contracts/rich": {
+   "cases": 18,
+   "bugs": 18,
+   "found_raw": 15,
+   "found_final": 14,
+   "recall_final": 0.778,
+   "lost_in_verification": 1,
+   "unmatched_important": 11,
+   "input_tokens_est": 2831308
+  },
+  "standard_contracts/werkzeug": {
+   "cases": 2,
+   "bugs": 2,
+   "found_raw": 2,
+   "found_final": 2,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 0,
+   "input_tokens_est": 559027
   }
  },
  "rows": [
@@ -887,6 +977,806 @@
    "unmatched_important": [],
    "calls": 5,
    "input_tokens_est": 228552,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "attrs-0d3cf3f6",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "src/attr/_funcs.py:204 evolve passes init=False attributes to __init__, so valid classes raise a bogus AttrsAttributeNotFoundError",
+    "src/attr/_funcs.py:208 evolve silently discards a change passed under the init (stripped-underscore) name of a private attribute",
+    "src/attr/_funcs.py:214 evolve passes init=False attributes to __init__, so evolving such classes always fails with a misleading error",
+    "src/attr/_funcs.py:219 evolve misreports any TypeError from cls(**changes) as an unknown-attribute error"
+   ],
+   "calls": 11,
+   "input_tokens_est": 219449,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "attrs-7b201eb1",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/attr/_make.py:203 __slots__ lists inherited attribute names again, shadowing base-class slots",
+    "src/attr/_make.py:203 slots=True with these= conflicts with existing class attributes of the same name (ValueError) and is not handled",
+    "src/attr/_make.py:206 slots=True raises KeyError when the class has no __dict__ entry of its own (e.g. subclass of a regular class)"
+   ],
+   "calls": 15,
+   "input_tokens_est": 238703,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "attrs-89a890a3",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "src/attr/_make.py:935 slots __setstate__ no longer accepts tuple state from pickles created by earlier versions"
+   ],
+   "calls": 8,
+   "input_tokens_est": 278819,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "attrs-c2824ac3",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/attr/_make.py:2378 pre_init call reuses __init__ parameter declarations (with defaults) as call arguments, so defaulted/factory params are never forwarded",
+    "src/attr/_make.py:2385 kw_only args with defaults generate invalid syntax in the pre_init call",
+    "src/attr/_make.py:2390 kw_only attribute with a default makes the generated __init__ a SyntaxError when __attrs_pre_init__ takes arguments"
+   ],
+   "calls": 11,
+   "input_tokens_est": 507342,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "attrs-c6143d51",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/attr/validators.pyi:30 Stub parameter name for set_disabled does not match the implementation"
+   ],
+   "calls": 7,
+   "input_tokens_est": 207022,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "attrs-d2be76c9",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/attr/_make.py:538 Inherited __setstate__ triggers NotImplementedError for cache_hash subclasses of cache_hash classes",
+    "src/attr/_make.py:546 Generated __setstate__ for dict classes discards the pickled state, so deserialized objects lose all attributes",
+    "src/attr/_make.py:546 Injected __setstate__ for dict classes discards the pickled state",
+    "src/attr/_make.py:548 setattr in generated __setstate__ fails for frozen classes"
+   ],
+   "calls": 13,
+   "input_tokens_est": 374598,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "attrs-dc1b5a01",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 7,
+   "input_tokens_est": 160964,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "click-bb7be1f6",
+   "repo": "click",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 198794,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "click-d874b0a2",
+   "repo": "click",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "src/click/core.py:1254 MultiCommand.to_info_dict reuses the parent context for subcommands and does not handle get_command returning None"
+   ],
+   "calls": 5,
+   "input_tokens_est": 194070,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "flask-6fbdeb80",
+   "repo": "flask",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 73460,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "flask-9c02f07f",
+   "repo": "flask",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 261146,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "flask-ef95998d",
+   "repo": "flask",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/flask/cli.py:957 flask shell banner still reads deprecated current_app.env"
+   ],
+   "calls": 9,
+   "input_tokens_est": 481719,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "flask-f92e820b",
+   "repo": "flask",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "src/flask/app.py:1697 inject_url_defaults still keys on whole blueprint path, so nested blueprints' url_defaults never apply",
+    "src/flask/blueprints.py:320 Computed url_prefix ignores the parent's and child's constructor url_prefix, contradicting the documented behaviour",
+    "src/flask/blueprints.py:320 Nested url_prefix computed from options only: ignores blueprints' own url_prefix and mutates stored options",
+    "src/flask/blueprints.py:326 Nested registration mutates stored child options, so re-registering the parent compounds prefixes"
+   ],
+   "calls": 15,
+   "input_tokens_est": 672592,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "httpx-248aa580",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "httpx/decoders.py:228 Trailing '\\r' in buffer is only resolved when the next chunk starts with '\\n'",
+    "httpx/decoders.py:256 LineDecoder.decode overwrites the pending buffer instead of appending, dropping data across chunks"
+   ],
+   "calls": 9,
+   "input_tokens_est": 182356,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "httpx-682cad39",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "httpx/_utils.py:332 NO_PROXY entries with a leading dot no longer bypass the bare domain (behaviour regression)"
+   ],
+   "calls": 9,
+   "input_tokens_est": 266507,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "httpx-c725387b",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 173976,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "jinja-21da8f52",
+   "repo": "jinja",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 150346,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "jinja-8da77f97",
+   "repo": "jinja",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/jinja2/parser.py:277 Required-block body check assumes every body node has .nodes; non-Output statements raise AttributeError instead of a syntax error"
+   ],
+   "calls": 7,
+   "input_tokens_est": 346266,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "jinja-aafe94d9",
+   "repo": "jinja",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/jinja2/utils.py:844 Deprecated jinja2.Markup shim raises TypeError when instantiated with arguments"
+   ],
+   "calls": 7,
+   "input_tokens_est": 296274,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "markupsafe-965067ff",
+   "repo": "markupsafe",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 9,
+   "input_tokens_est": 51303,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-04fbb05e",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/measure.py:64 measure_renderables has a stray `cls` parameter, so callers raise TypeError"
+   ],
+   "calls": 9,
+   "input_tokens_est": 26056,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-062488ff",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "nit"
+   ],
+   "unmatched_important": [
+    "rich/traceback.py:183 Runtime-evaluated `Tuple[...] | None` annotation fails at import on Python < 3.10"
+   ],
+   "calls": 9,
+   "input_tokens_est": 91272,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-13f87a40",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 7,
+   "input_tokens_est": 206762,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-637d3d0a",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "rich/pretty.py:146 Pretty.__rich_measure__ ignores max_string (and max_length), so measured width does not match rendered output"
+   ],
+   "calls": 5,
+   "input_tokens_est": 192351,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-7a38204c",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "nit"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 21182,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-7af96dca",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/console.py:845 log(justify=...) no longer applies full justification after justify was dropped from Text creation"
+   ],
+   "calls": 9,
+   "input_tokens_est": 165058,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-829cd5f7",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 49588,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-865fe7ca",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/console.py:866 Console.render reads options.highlight instead of _options.highlight; crashes when options is None",
+    "rich/console.py:866 Plain strings rendered via Console.render are now highlighted by default",
+    "rich/console.py:964 render_str ignores an explicit highlighter/highlight=True when console highlight is disabled"
+   ],
+   "calls": 15,
+   "input_tokens_est": 596755,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-96899fd4",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/highlighter.py:76 attrib_value regex now swallows trailing punctuation and overrides brace/other highlights"
+   ],
+   "calls": 11,
+   "input_tokens_est": 325738,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-99ed636b",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "nit"
+   ],
+   "unmatched_important": [],
+   "calls": 7,
+   "input_tokens_est": 279039,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-a0b69820",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 7,
+   "input_tokens_est": 115727,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-c1f04c05",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 6372,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-c55b357f",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 81660,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-d38ffef7",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 45335,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-d598f371",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 133998,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-e30b822e",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "nit"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 142921,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-e96d889b",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 249423,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "rich-ee60bc13",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "rich/cells.py:118 chop_cells measures from the end with a bogus +1 offset, so folded words get ragged, non-greedy line breaks",
+    "rich/cells.py:118 Reverse-order chop packs from the tail, so the first chunk of a folded word is short",
+    "rich/cells.py:122 chop_cells now chops from the end of the word, producing a short leading chunk and wrong fold points"
+   ],
+   "calls": 11,
+   "input_tokens_est": 102071,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "werkzeug-4aa0024e",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 7,
+   "input_tokens_est": 193486,
+   "errors": []
+  },
+  {
+   "variant": "standard_contracts",
+   "id": "werkzeug-ad0ef8c5",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 8,
+   "input_tokens_est": 365541,
    "errors": []
   }
  ]

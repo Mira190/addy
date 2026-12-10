@@ -1,0 +1,22 @@
+{
+ "key": "judge-e4fe6ec55da6b49b",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"207\">\nRebuilding the slotted class with type() loses __qualname__, so reprs of nested/local slotted classes lack the enclosing names that dict classes show.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"206\">\nTitle: slots=True crashes with KeyError when the class has no own __dict__ entry\n\nwrap() does `del cl_dict['__dict__']` unconditionally on a copy of cl.__dict__. The `__dict__` descriptor only exists in a class's own namespace when the class is the first in its hierarchy to introduce instance dicts. A class that subclasses an ordinary (non-slotted) class, e.g. `@attr.s(slots=True) class Sub(Super)` with a plain `@attr.s class Super`, inherits __dict__ from the base and has no '__dict__' key, so the decorator raises KeyError. The same happens for classes that already define __slots__ or inherit from a slotted class that defines them. The new tests only subclass slotted bases, so this is not covered.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

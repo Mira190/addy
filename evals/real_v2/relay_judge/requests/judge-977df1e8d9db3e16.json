@@ -1,0 +1,22 @@
+{
+ "key": "judge-977df1e8d9db3e16",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/_models.py\" line=\"662\">\nHeaders.update iterates raw items and assigns one by one, so repeated headers in the update source overwrite each other and all but the last are lost.\n</reference_defect>\n\n<finding file=\"httpx/_models.py\" line=\"662\">\nTitle: Headers.update() now drops all but the last value for repeated header names in the source headers\n\nupdate() was changed from `for header in headers: self[header] = headers[header]` to `for key, value in headers.raw: self[key.decode(...)] = value.decode(...)` (httpx/_models.py:661-663). The old loop iterated unique keys and `headers[header]` returned the comma-joined value of all duplicates. The new loop iterates every raw entry, and __setitem__ (lines 689-708) removes all existing entries for the key and writes a single one, so for a source such as Headers([('Accept','a'),('Accept','b')]) the second assignment overwrites the first and the result is 'b' instead of 'a, b'. This is reached by anything that merges headers through update(), for example a request or client that passes repeated headers such as multiple Set-Cookie or Accept values. Data from earlier duplicates is silently lost. The change was not needed to preserve casing and no test covers update() with duplicate keys.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

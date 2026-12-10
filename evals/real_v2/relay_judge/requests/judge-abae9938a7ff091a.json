@@ -1,0 +1,22 @@
+{
+ "key": "judge-abae9938a7ff091a",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/click/core.py\" line=\"2900\">\nRevert drops the is_bool_flag guard, so boolean flags with flag_value=False, default=True always resolve to False (issue 3111 regression).\n</reference_defect>\n\n<finding file=\"src/click/core.py\" line=\"2898\">\nTitle: Revert re-broadens default=True substitution to boolean flags, breaking negative boolean flags\n\nAfter this change `Option.get_default` runs `if value is True and self.is_flag: value = self.flag_value` (core.py:2898-2899), dropping the `not self.is_bool_flag` guard. For a boolean flag declared with `flag_value=False, default=True` (negative flag, issue 3111), `True` is a real Python value, not a sentinel, and it is now replaced by `flag_value` (False), so the option always defaults to False whether or not the flag is passed. The removed docstring documented exactly this failure mode. The unchanged tests in tests/test_options.py (around 2380-2398) cover only the callable-flag_value sentinel case, so nothing guards the boolean case. If the revert is intentional, the 8.3 behaviour contract for boolean flags is silently changed and the corresponding CHANGES/tests for 3111 should be reverted together; otherwise the guard should be kept.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

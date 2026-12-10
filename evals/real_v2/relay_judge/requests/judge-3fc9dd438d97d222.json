@@ -1,0 +1,22 @@
+{
+ "key": "judge-3fc9dd438d97d222",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"207\">\nRebuilding the slotted class with type() loses __qualname__, so reprs of nested/local slotted classes lack the enclosing names that dict classes show.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"207\">\nTitle: Re-creating the class with type() breaks zero-arg super() / __class__ cells and loses __qualname__\n\nThe slotted class is built by copying the original class dict into a brand-new class via type(cl.__name__, cl.__bases__, cl_dict). Methods defined in the class body that use zero-argument super() (or reference __class__) hold a closure cell bound to the ORIGINAL class, which is no longer the class of the instances. Calling such a method raises `TypeError: super(type, obj): obj must be an instance or subtype of type`. In addition type() resets __qualname__ to __name__, so repr (which relies on __qualname__ at line 334-336) loses the outer-scope prefix for nested classes, and the original class object that was already decorated by _add_repr/_add_init etc. is left dangling for anyone holding a reference.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

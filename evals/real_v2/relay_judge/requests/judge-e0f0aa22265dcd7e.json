@@ -1,0 +1,22 @@
+{
+ "key": "judge-e0f0aa22265dcd7e",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/decoders.py\" line=\"228\">\nLineDecoder only handles a trailing \"\\r\" in the buffer when the next chunk starts with \"\\n\"; otherwise the \"\\r\" is not treated as a line break and lines merge across chunks.\n</reference_defect>\n\n<finding file=\"httpx/decoders.py\" line=\"228\">\nTitle: Lone trailing \\r buffered across chunks is not split when next chunk does not start with \\n\n\ndecode() buffers a chunk ending in '\\r' (line 255-257: buffer = text) because it may be half of a '\\r\\n'. The only handling of that buffered '\\r' on the next call is at 228-233, and it only fires if the new text starts with '\\n'. If the next chunk starts with anything else (e.g. buffer 'a\\r', then text 'b\\n'), the scan loop treats the buffered '\\r' as ordinary content: it emits 'a\\rb\\n' (line 241: self.buffer + text[:idx+1]) instead of 'a\\n' followed by 'b\\n'. A bare '\\r' line ending that lands on a chunk boundary is therefore not treated as a line terminator and the line is merged with the next, violating the documented universal-newline behaviour. The tests only cover the '\\r' + '\\n' split and '\\r' at end of the final chunk, so this is untested.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-eeea4f7b52f082d0",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/flask/__init__.py\" line=\"68\">\nSecond __getattr__ branch for Markup checks name == 'escape' (copy-paste), so flask.Markup raises AttributeError instead of a deprecation warning.\n</reference_defect>\n\n<finding file=\"src/flask/__init__.py\" line=\"80\">\nTitle: Second deprecation branch checks `name == \"escape\"` instead of \"Markup\"; flask.Markup now raises AttributeError\n\nThe PR removes `from markupsafe import Markup` from flask/__init__.py and adds module __getattr__ shims. The second branch at src/flask/__init__.py:80 is a copy-paste of the first (line 68): both test `name == \"escape\"`. The `Markup` branch (80-90) is therefore unreachable, and `flask.Markup` / `from flask import Markup` falls through to `raise AttributeError(name)` at line 92. This is a hard break for every user of `flask.Markup`, instead of the deprecation warning that the CHANGES entry and the warning text promise. The tests changed in this PR no longer use flask.Markup, so nothing catches it.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

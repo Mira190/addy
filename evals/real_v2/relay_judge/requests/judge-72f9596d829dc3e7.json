@@ -1,0 +1,22 @@
+{
+ "key": "judge-72f9596d829dc3e7",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/_utils.py\" line=\"332\">\nNO_PROXY entries like IPv6 addresses or CIDR/IP are turned into \"all://*<host>\" patterns that parse wrongly, regressing the old should_not_be_proxied handling.\n</reference_defect>\n\n<finding file=\"httpx/_utils.py\" line=\"327\">\nTitle: NO_PROXY entries that already contain a wildcard (e.g. \"*.example.com\") become a literal-match pattern and never bypass the proxy\n\nget_environment_proxies blindly prefixes every NO_PROXY entry with \"all://*\" (httpx/_utils.py:327, `mounts[f\"all://*{hostname}\"] = None`). For an entry such as \"*.example.com\" (common in NO_PROXY, and handled by the removed should_not_be_proxied only through its lstrip of dots) the pattern host becomes \"**.example.com\". URLPattern.__init__ (httpx/_utils.py:490-497) tests startswith(\"*.\") first, which fails, then takes the startswith(\"*\") branch and does re.escape(url.host[1:]) = escape(\"*.example.com\"), i.e. a regex that requires the literal text \"*.example.com\". No real host matches, so those requests are sent through the proxy even though the user excluded them. Entries that are not valid host strings for URL parsing (IPv6 such as \"::1\") are also fed to URL(...) at client construction (via URLPattern in Client.__init__), where a parse error would break Client creation from environment variables, while the old code just compared strings. The new tests only cover plain hostnames, IPs and a leading dot.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}
