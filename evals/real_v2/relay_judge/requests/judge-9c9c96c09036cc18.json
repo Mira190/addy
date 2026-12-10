@@ -1,0 +1,22 @@
+{
+ "key": "judge-9c9c96c09036cc18",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/jinja2/__init__.py\" line=\"55\">\nDeprecated __version__ returns the werkzeug distribution version (or raises) instead of jinja2; warning text also names Werkzeug.\n</reference_defect>\n\n<finding file=\"src/jinja2/__init__.py\" line=\"55\">\nTitle: Deprecated __version__ looks up the wrong distribution (werkzeug)\n\nThe new module-level __getattr__ returns importlib.metadata.version(\"werkzeug\") (line 55) instead of \"jinja2\". Any access to jinja2.__version__ therefore returns Werkzeug's version (wrong value) or raises PackageNotFoundError when Werkzeug is not installed, instead of the Jinja version the deprecation is meant to preserve. CHANGES.rst:11-12 itself says to use importlib.metadata.version(\"jinja2\"). Copy-paste error from another project.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

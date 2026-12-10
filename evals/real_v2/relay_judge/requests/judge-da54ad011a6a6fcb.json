@@ -1,0 +1,22 @@
+{
+ "key": "judge-da54ad011a6a6fcb",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/console.py\" line=\"704\">\nWhen force_terminal is None and FORCE_COLOR unset, _force_terminal becomes False instead of None, disabling terminal auto-detection so no color/ANSI output.\n</reference_defect>\n\n<finding file=\"rich/console.py\" line=\"704\">\nTitle: FORCE_COLOR presence check treats empty or '0' value as force-on\n\nAny set value, including FORCE_COLOR='' or FORCE_COLOR=0, enables forced terminal mode because only 'is not None' is tested. Common convention (force-color.org style) is that empty/0 does not force color.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

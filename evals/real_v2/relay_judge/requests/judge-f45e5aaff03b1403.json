@@ -1,0 +1,22 @@
+{
+ "key": "judge-f45e5aaff03b1403",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/traceback.py\" line=\"111\">\ndict.get default is skipped when IPython passes tb_offset=None, so range(None) raises TypeError in the IPython traceback hook.\n</reference_defect>\n\n<finding file=\"rich/traceback.py\" line=\"111\">\nTitle: Explicit tb_offset=None in showtraceback kwargs crashes the rich display hook\n\ntb_data is the raw kwargs of ip.showtraceback (line 98). tb_data.get('tb_offset', default) returns None, not the default, when a caller passes tb_offset=None explicitly (None is the IPython signature default). Then range(tb_offset) at line 113 raises TypeError inside _showtraceback, so no traceback is shown and tb_data is not reset at line 119.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

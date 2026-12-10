@@ -1,0 +1,22 @@
+{
+ "key": "judge-04202a113406d095",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/_content.py\" line=\"53\">\nStreams that subclass SyncByteStream/AsyncByteStream but also expose read/aread are consumed via read() instead of their own iteration, breaking such uploads.\n</reference_defect>\n\n<finding file=\"httpx/_content.py\" line=\"53\">\nTitle: hasattr(read/aread) duck-typing breaks httpx's own byte streams, whose read()/aread() take no size argument\n\nIteratorByteStream.__iter__ now calls self._stream.read(self.CHUNK_SIZE) for anything with a `read` attribute (line 53-55), and AsyncIteratorByteStream calls aread(CHUNK_SIZE) (78-80). httpx's own SyncByteStream/AsyncByteStream classes (e.g. ByteStream, which is both) expose argument-less read()/aread(): tests/test_content.py:16-17 calls `stream.read()` and `await stream.aread()` with no argument. Such an object is also Iterable/AsyncIterable, so encode_content routes it (e.g. content=<SyncByteStream>, as in encode_response for a Response built from an existing stream) into these classes, where read(65536) raises TypeError. Previously plain iteration worked. The same applies to any iterable object whose read() has a different signature or semantics.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

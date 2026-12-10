@@ -1,0 +1,22 @@
+{
+ "key": "judge-5504e138f90ed4d5",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/console.py\" line=\"325\">\nConsole gains log_level defaulting to True while LogRender defaults show_level False, so console.log output unexpectedly gains a level column.\n</reference_defect>\n\n<finding file=\"rich/console.py\" line=\"325\">\nTitle: log_level defaults to True, changing default Console.log output (empty level column)\n\nBefore this change Console built LogRender without show_level, while RichHandler had to pass show_level=True explicitly (old logging.py line: LogRender(show_level=True, ...)), which implies LogRender's own default is show_level=False. The new Console parameter log_level defaults to True and is passed as show_level=log_level (console.py:367), so every existing Console() now renders a level column. Console.log (console.py:959-962) never passes a level= argument, so that column is empty. Existing users get an extra blank column and shifted layout in console.log output without opting in.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

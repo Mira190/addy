@@ -1,0 +1,22 @@
+{
+ "key": "judge-c97e5acff2481b8b",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/wrappers/response.py\" line=\"519\">\nFor 304 responses the filter keeps keys in an empty set, so all headers (Date, ETag, etc.) are stripped, not just entity headers.\n</reference_defect>\n\n<finding file=\"src/werkzeug/wrappers/response.py\" line=\"519\">\nTitle: 304 handling drops every header (filter against empty set)\n\nThe replacement for remove_entity_headers(headers) builds `Headers((k, v) for k, v in headers.items(lower=True) if k in {})`. `{}` is an empty dict, so the condition is never true and all headers are discarded for 304 responses, including ETag, Cache-Control, Vary, Date, Expires, Content-Location and Set-Cookie. The old code only removed entity headers and kept Expires and Content-Location. The condition is also inverted: it keeps only headers that are in the set, where it should keep those not in the representation-metadata set (content-type, content-encoding, content-language, content-length). `items(lower=True)` also lowercases the surviving header names, which changes the output casing. This contradicts the CHANGES entry, which says only the list of removed headers is updated, and it will break conditional-request responses (the browser loses its cache validators).\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

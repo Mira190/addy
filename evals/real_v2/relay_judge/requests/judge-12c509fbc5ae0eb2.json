@@ -1,0 +1,22 @@
+{
+ "key": "judge-12c509fbc5ae0eb2",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/click/_termui_impl.py\" line=\"689\">\nOn Windows, passing '/select,<path>' as a single list arg makes subprocess quote the whole token when the path has spaces, so explorer fails to select the file.\n</reference_defect>\n\n<finding file=\"src/click/_termui_impl.py\" line=\"691\">\nTitle: Windows open_url calls the cmd builtin 'start' without a shell\n\n`start` is a cmd.exe builtin, not an executable. `subprocess.call(['start', ...])` without shell=True raises FileNotFoundError (an OSError), which is swallowed and 127 is returned, so open_url never opens anything on Windows for the non-locate case. The old code used os.system, which went through the shell.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

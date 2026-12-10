@@ -1,0 +1,22 @@
+{
+ "key": "judge-60e9e4b40dde0b28",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/routing.py\" line=\"790\">\nTypo regex.parts raises NameError when compiling rules with merge_slashes=False and consecutive slashes.\n</reference_defect>\n\n<finding file=\"src/werkzeug/routing.py\" line=\"790\">\nTitle: Typo `regex.parts` instead of `regex_parts` breaks compile when merge_slashes is False\n\nIn the non-merging branch the code calls `regex.parts.append(part)`. The name is `regex_parts` (line 777); `regex` is only assigned later at line 823 in Rule.compile, so inside the nested _build_regex closure this raises NameError (free variable referenced before assignment). Every rule contains at least one '/' in its static part (the rule must start with '/'), so any Rule/Map with merge_slashes=False now fails to compile at bind time. Previously slashes were handled via re.escape(variable) with no such failure.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

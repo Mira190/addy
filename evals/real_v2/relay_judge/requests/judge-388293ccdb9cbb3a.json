@@ -1,0 +1,22 @@
+{
+ "key": "judge-388293ccdb9cbb3a",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/pretty.py\" line=\"522\">\nLocal variable 'fields' shadows dataclasses.fields in traverse, causing UnboundLocalError when pretty printing dataclasses.\n</reference_defect>\n\n<finding file=\"rich/pretty.py\" line=\"518\">\nTitle: attrs branch has no recursion guard and ignores user-overridden __repr__\n\nThe dataclass and container branches use `visited_ids` (pretty.py:560-564, 586-590) to detect cycles and return `...`. The new attrs branch at pretty.py:518-551 does not, so a self-referencing attrs object (e.g. parent/child links) recurses until RecursionError. The dataclass branch also only expands when `__repr__` was not overridden (pretty.py:557); the attrs branch expands every attrs class, including `@attr.s(repr=False)` classes or classes with a custom `__repr__`, so their custom repr is bypassed and fields hidden via a custom repr are exposed.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

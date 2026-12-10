@@ -1,0 +1,22 @@
+{
+ "key": "judge-ff98f3bcbf565644",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/jinja2/__init__.py\" line=\"55\">\nDeprecated __version__ returns the werkzeug distribution version (or raises) instead of jinja2; warning text also names Werkzeug.\n</reference_defect>\n\n<finding file=\"src/jinja2/__init__.py\" line=\"55\">\nTitle: Deprecated __version__ looks up the wrong distribution (\"werkzeug\") instead of Jinja2\n\nThe new module-level `__getattr__` returns `importlib.metadata.version(\"werkzeug\")` at src/jinja2/__init__.py:55. In this repository the distribution is Jinja2 (pyproject.toml `name = \"Jinja2\"`). `jinja2.__version__` therefore returns Werkzeug's version when Werkzeug is installed, which is the wrong value for existing callers who read it (previously \"3.2.0.dev0\"). When Werkzeug is not installed it raises importlib.metadata.PackageNotFoundError instead of returning a version or an AttributeError. The warning text at lines 49-51 is also copy-pasted from Werkzeug (\"removed in Werkzeug 3.3\", `version(\"werkzeug\")`), and contradicts CHANGES.rst which says `importlib.metadata.version(\"jinja2\")`. The replacement advice in the warning would send users to the wrong package.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

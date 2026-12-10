@@ -1,0 +1,22 @@
+{
+ "key": "judge-1684363416365fd4",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/routing/map.py\" line=\"231\">\nMap.bind catches only UnicodeEncodeError; str.encode(\"idna\") can raise other UnicodeError (e.g. label too long/empty), so an invalid host gives an uncaught error instead of BadHost.\n</reference_defect>\n\n<finding file=\"src/werkzeug/routing/map.py\" line=\"230\">\nTitle: Map.bind_to_environ no longer converts all IDNA errors to BadHost\n\nThe old code caught UnicodeError and raised BadHost. Now only UnicodeEncodeError is caught, but str.encode('idna') raises plain UnicodeError for empty or over-long labels (e.g. server name 'a..b'). A malformed Host header then causes an unhandled exception (500) instead of a 400 BadHost.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

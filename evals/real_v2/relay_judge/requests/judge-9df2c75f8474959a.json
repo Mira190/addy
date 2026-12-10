@@ -1,0 +1,22 @@
+{
+ "key": "judge-9df2c75f8474959a",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/syntax.py\" line=\"553\">\nSyntax padding is styled with the theme background, ignoring a background_color override, so padding does not match the code background.\n</reference_defect>\n\n<finding file=\"rich/syntax.py\" line=\"550\">\nTitle: Syntax generated at full width, then cropped by Padding: wrapping/line-number layout ignores horizontal padding\n\n__rich_console__ calls self._get_syntax(console, options) with the unreduced options, so code_width (rich/syntax.py:567-575) is options.max_width minus the numbers column and ignores the left/right padding. The resulting Segments are then wrapped in Padding (552-554), which renders its child at max_width - left - right and crops lines to that width. With code_width unset, lines are padded to or wrapped at the full width and then cut by Padding, so with word_wrap=True wrapped text is lost at the right edge, and non-wrapped lines get truncated and padded oddly. The new test only uses a 5-character line, so it does not catch this.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

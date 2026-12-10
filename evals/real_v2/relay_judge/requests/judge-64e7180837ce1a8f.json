@@ -1,0 +1,22 @@
+{
+ "key": "judge-64e7180837ce1a8f",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/wrappers/response.py\" line=\"519\">\nFor 304 responses the filter keeps keys in an empty set, so all headers (Date, ETag, etc.) are stripped, not just entity headers.\n</reference_defect>\n\n<finding file=\"src/werkzeug/wrappers/response.py\" line=\"519\">\nTitle: 304 handling drops every header (and lowercases names) because the filter is `k in {}`\n\nThe new 304 branch builds `Headers((k, v) for k, v in headers.items(lower=True) if k in {})`. The membership test is against an empty set, so the generator yields nothing and every header (Location, ETag, Cache-Control, Date, Vary, Set-Cookie, Content-Location, Expires...) is stripped from a 304 response. The condition is also inverted relative to the comment ('remove representation metadata'); it should exclude the metadata names (content-type, content-encoding, content-language, content-length) rather than require membership in an empty set. Previously only entity headers (minus expires/content-location) were removed. This breaks conditional-request caching: 304s lose ETag/Cache-Control, which RFC 9110 requires to be sent. Because `items(lower=True)` is used, surviving header names would also be lowercased. The change adds no test for this path, and the removed test was the only coverage.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

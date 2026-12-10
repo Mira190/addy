@@ -1,0 +1,22 @@
+{
+ "key": "judge-fa67f7b867fd05f0",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/repr.py\" line=\"22\">\nThe public RichReprResult alias is replaced by a no-op 'Result = Result', removing the name and breaking imports of rich.repr.RichReprResult.\n</reference_defect>\n\n<finding file=\"rich/repr.py\" line=\"22\">\nTitle: RichReprResult alias removed, breaking backward compatibility\n\nThe line `RichReprResult = Result` was replaced with the no-op `Result = Result`, so rich.repr.RichReprResult no longer exists. Any user code or library doing `from rich.repr import RichReprResult` now fails with ImportError. The CHANGELOG (10.7.0, line 315) says the old names remain for compatibility. The replacement self-assignment does nothing.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

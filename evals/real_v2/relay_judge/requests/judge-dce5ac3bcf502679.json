@@ -1,0 +1,22 @@
+{
+ "key": "judge-dce5ac3bcf502679",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/live.py\" line=\"160\">\nLive.stop joins the refresh thread while holding self._lock, which the thread needs for refresh(), causing deadlock.\n</reference_defect>\n\n<finding file=\"rich/live.py\" line=\"164\">\nTitle: Jupyter non-transient stop shows nothing if no refresh has run yet\n\nThe Jupyter case now skips the final refresh at line 164-165. The only replacement is the refresh at line 181, which is guarded by `self.ipy_widget is not None` (line 175). ipy_widget is only created inside refresh() (line 235). With auto_refresh=False and no explicit refresh/update(refresh=True), or when stop() runs before the first refresh tick, ipy_widget is None. The final renderable is then never displayed, although the previous code always refreshed on stop.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

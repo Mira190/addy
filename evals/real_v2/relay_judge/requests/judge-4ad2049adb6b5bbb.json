@@ -1,0 +1,22 @@
+{
+ "key": "judge-4ad2049adb6b5bbb",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/debug/console.py\" line=\"152\">\nlocals param shadowed: dict(globals) is assigned to locals then updated with itself, so the caller locals are lost in the debugger console.\n</reference_defect>\n\n<finding file=\"src/werkzeug/debug/console.py\" line=\"152\">\nTitle: locals parameter shadowed and overwritten, so frame locals are dropped from the debugger console\n\nAt line 151 `locals = dict(globals)` rebinds the `locals` argument to a copy of globals, then line 152 `locals.update(locals)` updates the dict with itself, a no-op. The caller-supplied locals (Frame.console passes `Console(self.globals, self.locals)`, tbtools.py:625) are never merged. The interactive debugger therefore cannot see the frame's local variables at all, a regression from the previous behaviour (eval with globals and locals), and not what the fix (cell variable access) intended.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

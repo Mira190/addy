@@ -1,0 +1,22 @@
+{
+ "key": "judge-91438fc89a963db2",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/syntax.py\" line=\"599\">\nSyntax.__rich_measure__ calls max() over code lines; empty code raises ValueError when measuring.\n</reference_defect>\n\n<finding file=\"rich/syntax.py\" line=\"599\">\nTitle: __rich_measure__ raises ValueError for empty code\n\nThe new default branch computes `max(cell_len(line) for line in self.code.splitlines())` (rich/syntax.py:596-600). For `Syntax(\"\", ...)` (or code that is only empty), `splitlines()` returns [] and `max()` of an empty sequence raises ValueError. The old code returned `Measurement(self._numbers_column_width, options.max_width)` and never failed. Any measurement of an empty Syntax (inside Table, Panel with fit, Columns, Align, etc.) now crashes instead of rendering an empty block.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

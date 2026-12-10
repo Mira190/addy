@@ -1,0 +1,22 @@
+{
+ "key": "judge-7b452bfadbd3728f",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/syntax.py\" line=\"599\">\nSyntax.__rich_measure__ calls max() over code lines; empty code raises ValueError when measuring.\n</reference_defect>\n\n<finding file=\"rich/syntax.py\" line=\"599\">\nTitle: Measured width uses raw code, ignoring tab expansion and dedent\n\nThe width is computed from `self.code.splitlines()` directly. Rendering goes through `_process_code` and highlight, which expand tabs with tab_size and apply dedent (see _get_syntax at rich/syntax.py:635-636). A line containing tabs counts a tab as 1 cell in cell_len, but renders as up to tab_size cells, and dedent=True removes leading whitespace that is still counted. So the maximum measurement under- or over-estimates the real width; with fit/auto-width containers (table columns, Panel(expand=False)) lines get wrapped or cropped. Previously the maximum was options.max_width, so this is a regression for tab-indented code.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

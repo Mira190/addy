@@ -1,0 +1,22 @@
+{
+ "key": "judge-cdee31f40f673b33",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/markdown.py\" line=\"317\">\nLeftover debug print in Link.on_child_close writes to stdout during Markdown rendering.\n</reference_defect>\n\n<finding file=\"rich/markdown.py\" line=\"317\">\nTitle: Debug print() and behaviour-changing on_child_close override added to Link\n\nLink gains an on_child_close override that calls print(f\"Link.on_child_close({child})\") and returns False. This is stray debug output in a library: whenever a child element closes while a Link is on the stack top (when hyperlinks=False, link_open pushes Link at markdown.py:540), it writes to stdout, corrupting console output and any piped/captured output. It also overrides the inherited contract (MarkdownElement.on_child_close returns True by default, telling the Markdown renderer whether the child was handled), so returning False changes how children inside links are rendered for all users. The change is described as 'Fix mypy complaints' and this override has nothing to do with typing.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

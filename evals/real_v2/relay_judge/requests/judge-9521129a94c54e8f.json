@@ -1,0 +1,22 @@
+{
+ "key": "judge-9521129a94c54e8f",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/syntax.py\" line=\"599\">\nSyntax.__rich_measure__ calls max() over code lines; empty code raises ValueError when measuring.\n</reference_defect>\n\n<finding file=\"rich/syntax.py\" line=\"599\">\nTitle: Measurement computed from raw code, not the code that is rendered (tabs, dedent, line_range)\n\nRendering uses _process_code (rich/syntax.py:790-796), which applies textwrap.dedent when self.dedent is set and expandtabs(self.tab_size). The new measure at rich/syntax.py:596-600 measures the raw self.code. Tab characters have cell_len 0, so tab-indented code is measured far narrower than it renders, and a container sized to this Measurement will truncate or wrap the code. With dedent=True a common indent is counted though it will be removed, so the measure is too wide. line_range is also ignored, so the width comes from lines that are not shown. This is the same bug (measure not matching render) the PR is meant to fix, and it persists for these inputs.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

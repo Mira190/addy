@@ -1,0 +1,22 @@
+{
+ "key": "judge-17206b514dd57680",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/jinja2/__init__.py\" line=\"55\">\nDeprecated __version__ returns the werkzeug distribution version (or raises) instead of jinja2; warning text also names Werkzeug.\n</reference_defect>\n\n<finding file=\"src/jinja2/__init__.py\" line=\"50\">\nTitle: Deprecation warning names Werkzeug and its version\n\nThe DeprecationWarning text says the attribute 'will be removed in Werkzeug 3.3' and recommends importlib.metadata.version(\"werkzeug\") (lines 49-51). Jinja users are told to query the wrong package and a nonexistent removal version; the guidance contradicts the changelog entry.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

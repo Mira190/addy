@@ -1,0 +1,22 @@
+{
+ "key": "judge-bec334701ed44201",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/markup.py\" line=\"67\">\nescape() appends another backslash whenever the result ends with a backslash, even if already an escaped pair, producing wrong escaping.\n</reference_defect>\n\n<finding file=\"rich/markup.py\" line=\"67\">\nTitle: escape() doubles trailing backslash unconditionally, corrupting output when no tag follows\n\nThe new code appends a backslash whenever the escaped string ends with a backslash. Per _parse (rich/markup.py:87-97) and test_escape_escape (tests/test_markup.py:180-185), backslashes are only collapsed when they directly precede a tag; otherwise they stay literal. So escape('C:\\\\') returns 'C:\\\\\\\\' and rendering it alone (e.g. Text.from_markup(escape(value)), or markup where the escaped value is followed by plain text or end of string) yields two backslashes instead of one. It only round-trips when a tag follows, as in the added test with [/red]. Edge case: trailing backslash with no following tag, or escape output concatenated with plain text.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

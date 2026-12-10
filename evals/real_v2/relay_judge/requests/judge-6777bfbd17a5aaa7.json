@@ -1,0 +1,22 @@
+{
+ "key": "judge-6777bfbd17a5aaa7",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"931\">\nauto_exc hash gating has an and/or precedence error; exception classes with hash=True or cmp+frozen get an attribute-based __hash__ instead of id-based hashing.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"928\">\nTitle: Operator precedence lets hash=True add __hash__ to auto_exc classes\n\nThe condition is `hash is True or (hash is None and cmp is True and frozen is True) and is_exc is False`. Since `and` binds tighter than `or`, this parses as `hash is True or ((...) and is_exc is False)`, so `is_exc is False` only guards the implicit-hash clause. With `@attr.s(auto_exc=True, hash=True)` on an exception subclass, `add_hash()` is still called, contradicting the documented behaviour that the values of cmp and hash are ignored and exceptions hash by identity (the new docstring and changelog). The test only covers the default hash=None.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

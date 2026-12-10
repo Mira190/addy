@@ -1,0 +1,22 @@
+{
+ "key": "judge-55b5a6a3ffde664c",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/console.py\" line=\"325\">\nConsole gains log_level defaulting to True while LogRender defaults show_level False, so console.log output unexpectedly gains a level column.\n</reference_defect>\n\n<finding file=\"rich/console.py\" line=\"325\">\nTitle: New Console(log_level=True) default adds an empty level column to every Console.log output\n\nConsole.__init__ now defaults log_level=True and forwards it as LogRender(show_level=log_level) (console.py:366-368). Before, Console built LogRender without show_level, so no level column was rendered. Console.log calls self._log_render(self, renderables, path=..., line_no=..., link_path=...) at console.py:960-962 and never supplies a level (only RichHandler.emit passes level=, logging.py:95), so with show_level now True by default every console.log() renders an extra, empty level column for all existing users. This changes the output format of the default Console.log (extra column/padding, changed wrapping and width) and can break snapshot/log-parsing code. The flag is also meaningless for Console.log since there is never a level to show.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

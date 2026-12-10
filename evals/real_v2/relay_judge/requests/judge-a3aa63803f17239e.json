@@ -1,0 +1,22 @@
+{
+ "key": "judge-a3aa63803f17239e",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/style.py\" line=\"244\">\nStyle.from_meta hashes the raw meta dict (unhashable) instead of the marshalled bytes, raising TypeError.\n</reference_defect>\n\n<finding file=\"rich/style.py\" line=\"244\">\nTitle: Style.from_meta hashes an unhashable dict\n\nfrom_meta builds its hash from a tuple that contains the raw `meta` dict (line 244). dicts are unhashable, so hash() raises TypeError: unhashable type 'dict' for any non-empty meta. Text.apply_meta and Text.assemble(meta=...) both go through from_meta, so they crash. Even for hashable values the hash would differ from Style.__init__, which hashes the marshalled bytes (self._meta, line 177), so two equal styles (==compares _meta bytes) could have different hashes.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

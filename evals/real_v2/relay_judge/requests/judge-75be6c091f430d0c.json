@@ -1,0 +1,22 @@
+{
+ "key": "judge-75be6c091f430d0c",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/syntax.py\" line=\"599\">\nSyntax.__rich_measure__ calls max() over code lines; empty code raises ValueError when measuring.\n</reference_defect>\n\n<finding file=\"rich/syntax.py\" line=\"594\">\nTitle: code_width branch adds an unconditional +1 even without line numbers, changing measured maximum\n\nThe code_width branch changed from `code_width + numbers_column_width + right + left` to `... + padding + 1`. The +1 is only the gap after the line-number column (see _get_syntax using `options.max_width - numbers_column_width - 1` only when line_numbers is true), so with line_numbers=False the maximum is now one cell wider than what is rendered. The non-code_width branch (lines 601-602) correctly adds 1 only if line_numbers, so the two branches are inconsistent.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

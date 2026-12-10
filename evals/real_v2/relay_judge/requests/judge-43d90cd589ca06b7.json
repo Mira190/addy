@@ -1,0 +1,22 @@
+{
+ "key": "judge-43d90cd589ca06b7",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/wrappers/response.py\" line=\"519\">\nFor 304 responses the filter keeps keys in an empty set, so all headers (Date, ETag, etc.) are stripped, not just entity headers.\n</reference_defect>\n\n<finding file=\"src/werkzeug/wrappers/response.py\" line=\"519\">\nTitle: 304 handling drops every header because the filter is `if k in {}`\n\nThe replacement for `remove_entity_headers(headers)` builds `Headers((k, v) for k, v in headers.items(lower=True) if k in {})`. The set literal is empty, so the condition is always False and every header is discarded from a 304 response, including ETag, Date, Cache-Control, Vary, Expires, Content-Location (which was just normalized at line 508), Location and any custom headers. The stated intent (and the comment at 516-518, the CHANGES entry and the new lint check in middleware/lint.py) is to remove only the representation metadata headers (content-type, content-encoding, content-language, content-length); the old code kept everything else. The condition should be `not in {...}` with those four names. The generator also uses `items(lower=True)`, so surviving header names would be lowercased instead of keeping their original case. The change also removes test_remove_entity_headers and adds no test for the 304 path, so this regression is uncovered.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

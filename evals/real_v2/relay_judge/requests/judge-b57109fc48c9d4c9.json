@@ -1,0 +1,22 @@
+{
+ "key": "judge-b57109fc48c9d4c9",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/debug/console.py\" line=\"152\">\nlocals param shadowed: dict(globals) is assigned to locals then updated with itself, so the caller locals are lost in the debugger console.\n</reference_defect>\n\n<finding file=\"src/werkzeug/debug/console.py\" line=\"152\">\nTitle: Console locals argument is overwritten before being merged, so frame locals are discarded\n\nAt console.py:151 the parameter `locals` is rebound to `dict(globals)`, so line 152 `locals.update(locals)` updates the dict with itself and does nothing. The caller-supplied locals (for the debugger, the traceback frame's local variables passed to Console(globals, locals)) are lost. Previously `self.locals` held those variables and was passed to eval. Now the interactive debugger console no longer sees the frame's local variables, only its globals. This breaks the core feature of the interactive debugger and also the Frame fallback in tbtools.py that reads `self.locals.get('__name__')`. It also changes the contract of Console(globals, locals).\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

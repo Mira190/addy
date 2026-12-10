@@ -1,0 +1,22 @@
+{
+ "key": "judge-cbe0dda8a664ff9e",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/markup.py\" line=\"67\">\nescape() appends another backslash whenever the result ends with a backslash, even if already an escaped pair, producing wrong escaping.\n</reference_defect>\n\n<finding file=\"rich/markup.py\" line=\"67\">\nTitle: escape() adds only one trailing backslash, which is wrong when the input already ends in 2 or more backslashes\n\nThe fix at rich/markup.py:67-68 appends a single backslash whenever the text ends in a backslash. It does not account for how many backslashes are already there. Markup parsing (_parse, lines 87-97) treats a run of n backslashes before a tag as n//2 literal backslashes, plus an escaped tag if n is odd. Input ending in 2 backslashes becomes 3, and when followed by a closing tag such as [/red] the tag is treated as escaped. The closing tag is then swallowed as literal text, the style is never closed, and the result is 1 backslash instead of 2. Input ending in 3 backslashes becomes 4, which renders as 2 instead of 3. Only the single-backslash case tested in test_escape_backslash_end works. For n trailing backslashes, 2n are needed so that the run is even and halves back to n. The test only covers 'C:\\\\'. Separately, when escape() output is not followed by a tag, the added backslash is rendered literally as an extra backslash.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-c3e0da3f2377eb08",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/jinja2/__init__.py\" line=\"55\">\nDeprecated __version__ returns the werkzeug distribution version (or raises) instead of jinja2; warning text also names Werkzeug.\n</reference_defect>\n\n<finding file=\"src/jinja2/__init__.py\" line=\"55\">\nTitle: __version__ looks up the werkzeug distribution instead of jinja2\n\nThe new module __getattr__ returns importlib.metadata.version(\"werkzeug\"). In a Jinja2 environment without Werkzeug installed this raises importlib.metadata.PackageNotFoundError (not AttributeError), so hasattr(jinja2, '__version__') and getattr(jinja2, '__version__', default) crash instead of returning a value. If Werkzeug is installed, jinja2.__version__ silently reports Werkzeug's version, which is wrong data. It also contradicts the CHANGES entry, which says to use version(\"jinja2\").\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

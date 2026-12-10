@@ -1,0 +1,22 @@
+{
+ "key": "judge-97fd699eb3caf57f",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/console.py\" line=\"325\">\nConsole gains log_level defaulting to True while LogRender defaults show_level False, so console.log output unexpectedly gains a level column.\n</reference_defect>\n\n<finding file=\"rich/console.py\" line=\"325\">\nTitle: New log_level=True default adds a level column to every Console.log output\n\nBefore this change Console built LogRender(show_time, show_path, time_format), leaving LogRender's own show_level default (the RichHandler line removed in the diff passed show_level=True explicitly, which implies the LogRender default is False). The diff adds `log_level: bool = True` and passes `show_level=log_level` at console.py:367. Console.log (console.py:960-962) calls `self._log_render(self, renderables, path=..., line_no=..., link_path=...)` and never passes `level`, so with the new default every Console.log call renders an extra, empty level column. That changes the output of every existing Console.log user, even though the PR is only meant to expose configuration flags. To preserve behaviour the Console default should be False.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

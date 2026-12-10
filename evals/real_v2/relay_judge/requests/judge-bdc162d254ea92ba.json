@@ -1,0 +1,22 @@
+{
+ "key": "judge-bdc162d254ea92ba",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/live.py\" line=\"160\">\nLive.stop joins the refresh thread while holding self._lock, which the thread needs for refresh(), causing deadlock.\n</reference_defect>\n\n<finding file=\"rich/live.py\" line=\"164\">\nTitle: Jupyter final refresh skipped when no widget was created yet\n\nIn Jupyter the normal final refresh is skipped (line 164) and only done at line 181 if self.ipy_widget is not None. The widget is only created by refresh(). If Live is stopped before any refresh occurred (auto_refresh thread has not ticked yet, or auto_refresh=False with no update(refresh=True)), ipy_widget is None, so the renderable is never displayed at all, where previously stop() always refreshed once.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

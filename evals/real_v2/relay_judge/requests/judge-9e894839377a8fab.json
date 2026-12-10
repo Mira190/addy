@@ -1,0 +1,22 @@
+{
+ "key": "judge-9e894839377a8fab",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/live.py\" line=\"160\">\nLive.stop joins the refresh thread while holding self._lock, which the thread needs for refresh(), causing deadlock.\n</reference_defect>\n\n<finding file=\"rich/live.py\" line=\"160\">\nTitle: Joining the refresh thread while holding the Live lock can deadlock\n\nLive.stop() runs entirely under `with self._lock` (rich/live.py:153) and the new `self._refresh_thread.join()` at line 160 waits for the refresh thread to finish. That thread's loop does `with self.live._lock: self.live.refresh()` (lines 41-43). If the thread wakes just as stop() takes the lock, it blocks on the lock that the main thread holds, and the main thread blocks in join() waiting for it. Neither can proceed, so the program hangs on exit. The window is one refresh tick wide, so it is intermittent. The lock is an RLock, but it is held by a different thread, so re-entrancy does not help.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

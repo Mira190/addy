@@ -1,0 +1,22 @@
+{
+ "key": "judge-1b398fa013d8f216",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/console.py\" line=\"704\">\nWhen force_terminal is None and FORCE_COLOR unset, _force_terminal becomes False instead of None, disabling terminal auto-detection so no color/ANSI output.\n</reference_defect>\n\n<finding file=\"rich/console.py\" line=\"704\">\nTitle: Unset FORCE_COLOR makes _force_terminal False, disabling terminal auto-detection\n\nWhen force_terminal is None and FORCE_COLOR is not set, line 704 assigns `self._force_terminal = self._environ.get(\"FORCE_COLOR\") is not None`, i.e. False rather than None. `is_terminal` (line 927-928) returns `self._force_terminal` whenever it is not None, so the isatty()/idle detection below it is never reached. Every default Console() is now treated as a non-terminal even in a real TTY: no colors (_detect_color_system returns None at line 784), no control codes, and is_dumb_terminal/is_interactive are wrong. The intent was only to force terminal mode when FORCE_COLOR is present.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

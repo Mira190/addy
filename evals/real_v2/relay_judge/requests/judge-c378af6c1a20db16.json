@@ -1,0 +1,22 @@
+{
+ "key": "judge-c378af6c1a20db16",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/routing.py\" line=\"790\">\nTypo regex.parts raises NameError when compiling rules with merge_slashes=False and consecutive slashes.\n</reference_defect>\n\n<finding file=\"src/werkzeug/routing.py\" line=\"790\">\nTitle: Typo `regex.parts.append` breaks compile when merge_slashes is False\n\nIn the new else-branch for slash runs, the code calls `regex.parts.append(part)` (routing.py:790) instead of `regex_parts.append(part)`. `regex` is only assigned later in compile() (line 823), so inside the closure it is an unbound free variable and raises NameError (UnboundLocalError family) when the rule is bound. This is hit for every rule that contains a '/' in a static part whenever merge_slashes is False, for example Map(merge_slashes=False) or Rule(..., merge_slashes=False). Rule.bind/Map.add then crash at startup, so the option cannot be turned off. The tests only exercise merge_slashes=True, so this goes unnoticed.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

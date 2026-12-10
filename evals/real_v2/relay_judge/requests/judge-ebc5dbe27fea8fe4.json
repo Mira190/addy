@@ -1,0 +1,22 @@
+{
+ "key": "judge-ebc5dbe27fea8fe4",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/pretty.py\" line=\"125\">\n`str | None` annotation evaluated at def time without __future__ annotations; TypeError on import for Python 3.7-3.9 (project supports >=3.7).\n</reference_defect>\n\n<finding file=\"rich/pretty.py\" line=\"125\">\nTitle: PEP 604 `str | None` annotation evaluated at import on Python < 3.10\n\nThe return annotation `-> str | None` is evaluated when the function is defined. rich/pretty.py has no `from __future__ import annotations` (imports at lines 1-26 show none) and uses `Optional[...]`/`Union[...]` everywhere else, which indicates support for Python versions older than 3.10. On those versions `str | None` raises `TypeError: unsupported operand type(s) for |` at import of rich.pretty, breaking the whole library.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

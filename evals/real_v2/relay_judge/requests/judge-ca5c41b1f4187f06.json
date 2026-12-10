@@ -1,0 +1,22 @@
+{
+ "key": "judge-ca5c41b1f4187f06",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/routing/map.py\" line=\"231\">\nMap.bind catches only UnicodeEncodeError; str.encode(\"idna\") can raise other UnicodeError (e.g. label too long/empty), so an invalid host gives an uncaught error instead of BadHost.\n</reference_defect>\n\n<finding file=\"src/werkzeug/routing/map.py\" line=\"231\">\nTitle: Map.bind no longer converts all invalid server names to BadHost\n\nThe handler was changed from `except UnicodeError` to `except UnicodeEncodeError`. server_name.encode('idna') raises plain UnicodeError for empty or over-long labels, which now escapes as an unhandled exception instead of BadHost. bind_to_environ derives the name from the Host header, so this is reachable from request input.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-6c6dc0805cd0cf73",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/debug/tbtools.py\" line=\"251\">\nCycle memo stores exception objects in a set; unhashable exception types raise TypeError in the debugger. Should track id().\n</reference_defect>\n\n<finding file=\"src/werkzeug/debug/tbtools.py\" line=\"255\">\nTitle: Cycle detection keys on exception equality/hash instead of identity\n\nThe memo is a `set()` of exception objects (tbtools.py:248, 251, 255), so membership relies on the exceptions' __hash__/__eq__. Exceptions are normally identity-hashed, but user-defined exception classes may define __eq__ (which sets __hash__ to None, making instances unhashable) or value-based equality. Then `memo.add(exc_value)` raises TypeError inside the debugger while building a Traceback, which breaks rendering of the error page for that app. Value-equal but distinct exceptions in a legitimate chain would also be wrongly treated as a cycle and silently drop groups. The old code never hashed or compared exceptions, so this introduces a new failure mode on the error path.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

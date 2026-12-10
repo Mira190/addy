@@ -1,0 +1,22 @@
+{
+ "key": "judge-1b90a06e1e61a984",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/_content.py\" line=\"53\">\nStreams that subclass SyncByteStream/AsyncByteStream but also expose read/aread are consumed via read() instead of their own iteration, breaking such uploads.\n</reference_defect>\n\n<finding file=\"httpx/_content.py\" line=\"53\">\nTitle: hasattr(stream,'read') duck-typing breaks iterables whose read() takes no chunk size (e.g. httpx byte streams)\n\nIteratorByteStream and AsyncIteratorByteStream now switch to read(CHUNK_SIZE)/aread(CHUNK_SIZE) for any iterable that merely has a `read`/`aread` attribute. httpx's own SyncByteStream/AsyncByteStream expose `read()`/`aread()` with no size argument (see tests/test_content.py:16-17, `stream.read()`, `await stream.aread()`), and encode_content accepts any Iterable (line 115). Passing such a stream (or any iterable whose read() has a different signature) as content previously worked via iteration and now raises TypeError at iteration time.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

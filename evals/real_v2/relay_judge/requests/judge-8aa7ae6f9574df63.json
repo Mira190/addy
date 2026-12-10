@@ -1,0 +1,22 @@
+{
+ "key": "judge-8aa7ae6f9574df63",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/style.py\" line=\"244\">\nStyle.from_meta hashes the raw meta dict (unhashable) instead of the marshalled bytes, raising TypeError.\n</reference_defect>\n\n<finding file=\"rich/style.py\" line=\"244\">\nTitle: Style.from_meta hashes the raw meta dict, which raises TypeError\n\nrich/style.py:237-246 builds the hash tuple with `meta` (a dict) as the last element. Dicts are unhashable, so `hash((None, None, None, None, None, meta))` raises `TypeError: unhashable type: 'dict'` for any non-None meta. Because Text.apply_meta (rich/text.py) and Text.assemble(meta=...) call Style.from_meta, the new helpers crash on every use with a non-empty dict. Style.__init__ (rich/style.py:170-179) hashes the marshalled bytes `self._meta` instead, so this also departs from the existing convention.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-2a03b05c62818f66",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/debug/tbtools.py\" line=\"251\">\nCycle memo stores exception objects in a set; unhashable exception types raise TypeError in the debugger. Should track id().\n</reference_defect>\n\n<finding file=\"src/werkzeug/debug/tbtools.py\" line=\"251\">\nTitle: Cycle memo uses exception equality/hash instead of identity; unhashable exceptions crash the debugger\n\nmemo is a set of exception objects (memo.add(exc_value), line 251; 'exc_value in memo', line 255). That relies on __hash__/__eq__ of arbitrary user exceptions. An exception class that defines __eq__ without __hash__ is unhashable, so memo.add raises TypeError inside Traceback.__init__ and the debugger itself fails while rendering the error (previously this worked). Exceptions with a value-based __eq__ also compare equal to distinct chained exceptions, so the chain is truncated early and real groups are dropped.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

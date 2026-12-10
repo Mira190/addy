@@ -1,0 +1,22 @@
+{
+ "key": "judge-d187be75141c860d",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/markdown.py\" line=\"317\">\nLeftover debug print in Link.on_child_close writes to stdout during Markdown rendering.\n</reference_defect>\n\n<finding file=\"rich/markdown.py\" line=\"317\">\nTitle: Debug print left in Link.on_child_close\n\nThe newly added Link.on_child_close executes print(f\"Link.on_child_close({child})\") on every child close while a Link is on the stack (the non-hyperlinks path pushes Link at line 540). This writes raw debug text to stdout, bypassing the Console, in a PR whose intent is only to fix mypy complaints. The override is not needed for typing at all, since the base class already provides on_child_close (line 58).\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

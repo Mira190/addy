@@ -1,0 +1,22 @@
+{
+ "key": "judge-584dfbf64ee33f40",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/pager.py\" line=\"20\">\nClass attribute holding a plain function binds as a method, so self._pager(content) passes self too and raises TypeError in SystemPager.show.\n</reference_defect>\n\n<finding file=\"rich/pager.py\" line=\"24\">\nTitle: SystemPager.show now passes self to pydoc.pager (function stored as class attribute becomes a bound method)\n\nThe change adds `_pager = pydoc.pager` as a class attribute (pager.py:20) and calls `self._pager(content)` (pager.py:24). pydoc.pager is a plain Python function, so accessing it through the instance binds it: the call becomes pydoc.pager(self, content), which raises TypeError (pager() takes 1 positional argument but 2 were given). Every console.pager() use with the default SystemPager (console.py:220, 239) breaks in production. The test override `pager._pager = ...` sets an instance attribute, which is not bound, so a test would not reveal this.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

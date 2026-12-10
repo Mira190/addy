@@ -1,0 +1,22 @@
+{
+ "key": "judge-be39ad7b676cf96f",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/markup.py\" line=\"67\">\nescape() appends another backslash whenever the result ends with a backslash, even if already an escaped pair, producing wrong escaping.\n</reference_defect>\n\n<finding file=\"rich/markup.py\" line=\"67\">\nTitle: escape() doubles a trailing backslash even when no tag follows, so it renders as two backslashes\n\nThe new `if markup.endswith(\"\\\\\"): return markup + \"\\\\\"` always doubles a final backslash. _parse (rich/markup.py:87-92) only treats backslashes as escapes when they directly precede a tag match, and render returns the text verbatim when there is no '[' (rich/markup.py:124-128). So `escape('C:\\\\')` embedded in markup that has no following tag, e.g. `console.print(escape(path))` or `f\"{escape(path)} done\"`, renders as 'C:\\\\\\\\' (two backslashes), while before it rendered correctly as one. The new test only covers the case where a closing tag directly follows. The change relies on the unstated assumption that escape() output is always immediately followed by a tag, which breaks the old contract that escape() output is safe to print as markup.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

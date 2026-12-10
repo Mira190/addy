@@ -1,0 +1,22 @@
+{
+ "key": "judge-95d25c037d01c13b",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/pretty.py\" line=\"522\">\nLocal variable 'fields' shadows dataclasses.fields in traverse, causing UnboundLocalError when pretty printing dataclasses.\n</reference_defect>\n\n<finding file=\"rich/pretty.py\" line=\"518\">\nTitle: No recursion guard for attrs objects\n\nThe dataclass branch (lines 560-564, 583) tracks visited_ids to emit '...' for cycles, and containers do likewise. The new attrs branch at 518-551 does not, so a self-referential attrs object (parent/child links, common in attrs classes) recurses until RecursionError, which would crash console.print/pretty_repr and tracebacks with locals (traceback.py uses traverse).\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

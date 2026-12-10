@@ -1,0 +1,22 @@
+{
+ "key": "judge-eba9e3b52570d3e9",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/click/_termui_impl.py\" line=\"689\">\nOn Windows, passing '/select,<path>' as a single list arg makes subprocess quote the whole token when the path has spaces, so explorer fails to select the file.\n</reference_defect>\n\n<finding file=\"src/click/_termui_impl.py\" line=\"691\">\nTitle: open_url on Windows invokes the cmd.exe builtin `start` without a shell\n\nThe Windows branch changed from `os.system('start ...')` to `subprocess.call([\"start\", ...])` (src/click/_termui_impl.py:690-697). `start` is a cmd.exe builtin, not an executable. Without shell=True, CreateProcess raises FileNotFoundError, which is an OSError, so the new `except OSError` returns 127. As a result `click.launch(url)` on Windows never opens anything for the non-locate case, and the failure is silently swallowed. The same pattern applies to cygstart only if it is absent. The empty-string title argument also no longer has its intended quoting.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

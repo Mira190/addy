@@ -1,0 +1,22 @@
+{
+ "key": "judge-03ce3d87b4f93035",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/syntax.py\" line=\"599\">\nSyntax.__rich_measure__ calls max() over code lines; empty code raises ValueError when measuring.\n</reference_defect>\n\n<finding file=\"rich/syntax.py\" line=\"599\">\nTitle: max() over empty sequence raises ValueError for empty Syntax code\n\n`max(cell_len(line) for line in self.code.splitlines())` has no default. For code == \"\" (or any code where splitlines() returns an empty list) it raises `ValueError: max() arg is an empty sequence` when the Syntax is measured (for example Panel.fit, Table cells, Columns). Before this change the measure path returned options.max_width and never failed on empty input.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

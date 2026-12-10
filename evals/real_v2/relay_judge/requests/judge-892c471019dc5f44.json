@@ -1,0 +1,22 @@
+{
+ "key": "judge-892c471019dc5f44",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/pager.py\" line=\"20\">\nClass attribute holding a plain function binds as a method, so self._pager(content) passes self too and raises TypeError in SystemPager.show.\n</reference_defect>\n\n<finding file=\"rich/pager.py\" line=\"24\">\nTitle: Function stored as class attribute gets bound, so self is passed to pydoc.pager as the text\n\n_pager = pydoc.pager (pager.py:20) is a plain function stored on the class. self._pager(content) (pager.py:24) therefore binds it as a method and calls pydoc.pager(self, content): the SystemPager instance becomes the text to page and the real content lands in the 'title' parameter (on Python versions where pager takes text, title=''), so the real content is never paged. The default production path (Console.pager -> SystemPager().show, console.py:220,239) is broken by this change, not just the test hook.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

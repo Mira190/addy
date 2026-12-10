@@ -1,0 +1,22 @@
+{
+ "key": "judge-0fdb2440263a9c52",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/local.py\" line=\"143\">\nIn the non-stdlib ContextVar fallback, release_local sets {} per ident instead of removing it, so storage grows with every greenlet/thread ident and leaks memory.\n</reference_defect>\n\n<finding file=\"src/werkzeug/local.py\" line=\"143\">\nTitle: Release no longer removes the entry in the fallback storage, so idents accumulate\n\nThe old __release_local__ popped the ident key from the storage dict. The new one calls self._storage.set({}) (local.py:143). With the fake ContextVar used on 3.6 or unpatched gevent/eventlet (local.py:52-63), set() does self.storage[ident] = value, so an empty dict stays under every thread or greenlet ident that ever used the local. In a server that creates a greenlet per request this grows without bound, and releasing no longer frees the entry.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

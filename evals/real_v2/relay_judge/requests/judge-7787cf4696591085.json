@@ -1,0 +1,22 @@
+{
+ "key": "judge-7787cf4696591085",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/markdown.py\" line=\"317\">\nLeftover debug print in Link.on_child_close writes to stdout during Markdown rendering.\n</reference_defect>\n\n<finding file=\"rich/markdown.py\" line=\"317\">\nTitle: Debug print() left in Link.on_child_close\n\nThe diff adds a new Link.on_child_close override that does `print(f\"Link.on_child_close({child})\")` and returns False. A stray print writes to stdout from library code whenever a child of a Link closes, and the override changes child-rendering behaviour (returns False) in a PR whose stated intent is only to fix mypy complaints.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

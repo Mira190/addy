@@ -1,0 +1,22 @@
+{
+ "key": "judge-5d1ef1fa2677d159",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/pretty.py\" line=\"522\">\nLocal variable 'fields' shadows dataclasses.fields in traverse, causing UnboundLocalError when pretty printing dataclasses.\n</reference_defect>\n\n<finding file=\"rich/pretty.py\" line=\"522\">\nTitle: Local `fields` in _traverse shadows dataclasses.fields, breaking dataclass pretty-printing with UnboundLocalError\n\nThe new attrs branch assigns `fields = _get_attr_fields(obj)` at pretty.py:522 inside `_traverse`. Because of this assignment, `fields` is a local variable for the entire `_traverse` function. The existing dataclass branch at pretty.py:575 calls `fields(obj)`, which was the module-level `dataclasses.fields` imported at pretty.py:6. When the attrs branch has not run in that call (every dataclass object), the local `fields` is unbound and the call raises UnboundLocalError. Any dataclass instance passed to Pretty/pretty_repr/install now crashes instead of rendering.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-db15f777c2344833",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/debug/console.py\" line=\"152\">\nlocals param shadowed: dict(globals) is assigned to locals then updated with itself, so the caller locals are lost in the debugger console.\n</reference_defect>\n\n<finding file=\"src/werkzeug/debug/console.py\" line=\"152\">\nTitle: Parameter `locals` is shadowed so the frame's locals are never merged into the console namespace\n\n`locals = dict(globals)` rebinds the `locals` parameter to a copy of globals, then `locals.update(locals)` updates the dict with itself, a no-op. The caller-supplied locals (e.g. the local variables of the debugged frame) are discarded. Before the change, `self.locals` (passed to InteractiveInterpreter) held them and was used by eval; now the console namespace contains only globals, so frame-local variables are no longer accessible in the interactive debugger. This is a regression.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-c2a8092cccf0b403",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/_export_format.py\" line=\"15\">\nNewline/indent whitespace placed inside <pre> around <code> is rendered literally, adding leading/trailing blank space to exported HTML.\n</reference_defect>\n\n<finding file=\"rich/_export_format.py\" line=\"16\">\nTitle: Template whitespace inside <pre> is rendered, shifting the first exported line\n\nThe template now puts <code> on its own indented line inside <pre> (rich/_export_format.py:15-17). Whitespace within <pre> is preserved: the single newline right after <pre> is dropped by HTML parsers, but the 8 spaces before <code> and the newline plus 4 spaces after </code> are rendered. The first line of exported console output is therefore indented by 8 columns (misaligning box drawing and tables) and a trailing blank line is added. Before the change the whitespace was outside <pre> and harmless.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

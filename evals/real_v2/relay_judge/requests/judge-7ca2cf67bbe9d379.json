@@ -1,0 +1,22 @@
+{
+ "key": "judge-7ca2cf67bbe9d379",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/syntax.py\" line=\"599\">\nSyntax.__rich_measure__ calls max() over code lines; empty code raises ValueError when measuring.\n</reference_defect>\n\n<finding file=\"rich/syntax.py\" line=\"599\">\nTitle: __rich_measure__ raises ValueError for empty code\n\nmax(cell_len(line) for line in self.code.splitlines()) at rich/syntax.py:596-600 runs over an empty sequence when self.code is \"\" (or only whitespace-free empty content), because \"\".splitlines() == []. Previously the method returned options.max_width and could not fail. Any measuring container (Table, Panel(fit), Columns, Console.measure) holding Syntax(\"\", ...) now crashes with 'max() arg is an empty sequence'.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

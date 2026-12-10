@@ -1,0 +1,22 @@
+{
+ "key": "judge-e81be435eb26c1a1",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/routing.py\" line=\"790\">\nTypo regex.parts raises NameError when compiling rules with merge_slashes=False and consecutive slashes.\n</reference_defect>\n\n<finding file=\"src/werkzeug/routing.py\" line=\"790\">\nTitle: Typo `regex.parts.append` crashes Rule.compile whenever merge_slashes is False\n\nIn the non-merging branch the code calls `regex.parts.append(part)`. The intended list is `regex_parts`; `regex` is only assigned later in compile() (line 823) and is not a list, so this raises NameError/UnboundLocalError (free variable referenced before assignment) as soon as any static segment contains a '/'. That is every rule with a path, so `Map(merge_slashes=False)` or `Rule(..., merge_slashes=False)` can no longer be compiled/bound. Also the part is appended without re.escape and the preceding behaviour for unmerged slashes is untested.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

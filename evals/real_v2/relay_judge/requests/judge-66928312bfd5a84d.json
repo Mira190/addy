@@ -1,0 +1,22 @@
+{
+ "key": "judge-66928312bfd5a84d",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/syntax.py\" line=\"553\">\nSyntax padding is styled with the theme background, ignoring a background_color override, so padding does not match the code background.\n</reference_defect>\n\n<finding file=\"rich/syntax.py\" line=\"553\">\nTitle: Padding ignores the background_color override\n\nThe Padding is styled with self._theme.get_background_style() (syntax.py:553), while the syntax body uses self._get_base_style()/self.background_style, which honour the background_color constructor argument. When a user passes background_color, the padded margin is drawn in the theme's colour and does not match the code block.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}
