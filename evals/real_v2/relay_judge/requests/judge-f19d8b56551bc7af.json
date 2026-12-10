@@ -1,0 +1,22 @@
+{
+ "key": "judge-f19d8b56551bc7af",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/console.py\" line=\"944\">\nOn legacy Windows an explicitly set Console width is reduced by 1, so user-specified width is not honored.\n</reference_defect>\n\n<finding file=\"rich/console.py\" line=\"944\">\nTitle: Explicit width is now reduced by 1 on legacy Windows, unrelated to the line-ending fix\n\nThe PR intent is \"fix line endings\". The diff also changes Console.size so a user-specified width is decremented when legacy_windows is true. Before, an explicit _width was returned unchanged in both branches (the old code at 944 and 966 only subtracted legacy_windows from the auto-detected terminal width). Now Console(width=80, height=25, legacy_windows=True).width is 79, and after `console.size = (80, 25)` the getter returns 79. That breaks the setter/getter round trip and silently shrinks output the caller fixed explicitly. The same unrequested change is made at line 966.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-7af06bc6f187dd7b",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"548\">\nGenerated __setstate__ for cache_hash classes clears the cache with plain setattr, so unpickling frozen classes with cache_hash=True raises FrozenInstanceError.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"546\">\nTitle: Dict-class __setstate__ discards the pickled state, so deserialized cache_hash=True objects lose all attributes\n\nFor non-slotted classes with cache_hash=True, a __setstate__ is attached that ignores its state argument (`def cache_hash_set_state(chss_self, _)`) and only sets the hash cache to None. Defining __setstate__ replaces pickle's default behaviour of updating instance __dict__ from the state, so after pickle.loads/copy.copy/deepcopy the instance has no attribute values at all (only _attrs_cached_hash). Accessing any field raises AttributeError, and hash/eq on it fail. The new test hides this because it assigns round_tripped.foo_string manually before hashing, never reading the deserialized value.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

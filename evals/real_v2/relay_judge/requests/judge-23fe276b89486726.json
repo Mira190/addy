@@ -1,0 +1,22 @@
+{
+ "key": "judge-23fe276b89486726",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/console.py\" line=\"711\">\nemoji/markup flags are accepted by print but not passed to render_str, so per-call markup/emoji switches are ignored.\n</reference_defect>\n\n<finding file=\"rich/console.py\" line=\"711\">\nTitle: Per-call emoji/markup arguments are accepted but never applied\n\nprint() and log() gain emoji and markup parameters, documented as 'Enable emoji code, or None to use console default', and pass them to _collect_renderables (console.py:770, 826). Inside _collect_renderables, the string branch calls self.render_str(renderable) with no emoji or markup arguments (console.py:711), so those values are dropped. Only the Console-level defaults set in the constructor take effect. console.print(':+1:', emoji=False) still converts the emoji, and console.print('[b]x[/b]', markup=False) still parses markup. This is a regression for emoji: the old print(emoji=False) worked, and it now does nothing. The added tests only exercise the constructor switches, so they do not catch this.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

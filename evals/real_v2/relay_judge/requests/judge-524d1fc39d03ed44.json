@@ -1,0 +1,22 @@
+{
+ "key": "judge-524d1fc39d03ed44",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/console.py\" line=\"944\">\nOn legacy Windows an explicitly set Console width is reduced by 1, so user-specified width is not honored.\n</reference_defect>\n\n<finding file=\"rich/console.py\" line=\"944\">\nTitle: Legacy-windows width reduction now applied to explicitly configured widths, unrelated to the line-ending fix\n\nThe stated intent is to fix line endings, but the diff also changes `Console.size` so that an explicit user-set width is reduced by one in legacy Windows mode: line 944 `ConsoleDimensions(self._width - self.legacy_windows, ...)` and line 966 `(width if self._width is None else self._width) - self.legacy_windows`. Previously an explicit `Console(width=N)` / `console.width = N` / `console.size = (w, h)` was honoured exactly; the legacy-windows -1 adjustment only compensated for the auto-detected terminal width. Now `console.size = (80, 25)` followed by `console.size` returns width 79, `Console(width=80, legacy_windows=True).width` is 79, and `ConsoleOptions.max_width` (line 930) shrinks accordingly, so fixed-width output (e.g. file/StringIO consoles, tests, exports with explicit width) is one column narrower and a width of 1 becomes 0. The setter at lines 977-979 and getter are no longer symmetric. This behavioural change is not described by the PR and affects every explicit-width legacy console.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

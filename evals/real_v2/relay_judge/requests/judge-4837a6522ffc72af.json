@@ -1,0 +1,22 @@
+{
+ "key": "judge-4837a6522ffc72af",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/cells.py\" line=\"153\">\n_cell_len no longer skips the character following a ZWJ, so ZWJ emoji sequences are over-measured (each joined emoji counted again).\n</reference_defect>\n\n<finding file=\"rich/cells.py\" line=\"153\">\nTitle: _cell_len no longer treats a ZWJ sequence as a single glyph, so it over-counts emoji ZWJ sequences\n\nThe old loop, on a zero-width joiner, called next(iter_characters) to skip the joined character, so '\\u{1F469}\\u200d\\u{1F527}' counted as 2 cells. That skip was the cause of the solo-ZWJ crash (StopIteration at end of string). The fix removes the joining behaviour entirely instead of only guarding the end of string. Now '\\u200d' is in SPECIAL, but only '\\ufe0f' is acted on (cells.py:153). A ZWJ does nothing, and the following emoji is measured as its own character. FM = '\\u{1F469}\\u200d\\u{1F527}' now measures 2 + 2 = 4 cells. split_graphemes still joins it into one 2-cell span (cells.py:188-193), so cell_len and split_graphemes now disagree. The existing test_split_graphemes case ('\\u{1F469}\\u200d\\u{1F527}', ..., 2) and the 'a...' and 'a...b' variants assert cell_len(text) == expected_cell_length (tests/test_cells.py:181). They expect 2, 3 and 4, but the new code gives 4, 5 and 6, so those tests fail. Text wrapping and Segment sizing (_wrap.py, segment.py) use cell_len, so multi-codepoint glyphs are mismeasured again. This undoes the 14.3.0 'multi-codepoint glyph' support. The PR says it fixes the ZWJ crash and edge cases, not that ZWJ joining is dropped.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

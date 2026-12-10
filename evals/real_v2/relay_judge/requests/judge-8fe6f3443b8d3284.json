@@ -1,0 +1,22 @@
+{
+ "key": "judge-8fe6f3443b8d3284",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/console.py\" line=\"944\">\nOn legacy Windows an explicitly set Console width is reduced by 1, so user-specified width is not honored.\n</reference_defect>\n\n<finding file=\"rich/console.py\" line=\"944\">\nTitle: Explicit width is now reduced by one on legacy Windows, and can reach 0\n\nThe diff changes Console.size so that a width set explicitly (self._width, from Console(width=...) or the width setter) also has self.legacy_windows subtracted, in the early-return branch at line 944 and in the final return at line 966. The PR intent is only to fix line endings. Before this change, an explicit width was returned unchanged and only a width detected from the terminal was reduced. On legacy Windows, Console(width=80).width now reports 79. Console(width=1) now reports 0, a width that downstream layout code does not expect. The early-return branch also runs before the terminal-size lookup, so the change is unrelated to terminal detection.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

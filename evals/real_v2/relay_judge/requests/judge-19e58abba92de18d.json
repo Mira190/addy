@@ -1,0 +1,22 @@
+{
+ "key": "judge-19e58abba92de18d",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/__init__.py\" line=\"14\">\nos.getcwd() at import time raises FileNotFoundError if cwd was deleted, making `import rich` crash.\n</reference_defect>\n\n<finding file=\"rich/__init__.py\" line=\"14\">\nTitle: os.getcwd() at import time can make `import rich` fail\n\n`_IMPORT_CWD = os.path.abspath(os.getcwd())` runs when the top-level `rich` package is imported (rich/__init__.py:14). os.getcwd() raises FileNotFoundError when the process's current directory has been deleted (or is unreadable), so importing rich, which is a plain library import used by many programs, now crashes in that situation. Before the change nothing touched the cwd at import time. The cwd is only needed when rendering a traceback, so the failure is introduced for an unrelated, hot path.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-9211e6011d0d0868",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/cells.py\" line=\"153\">\n_cell_len no longer skips the character following a ZWJ, so ZWJ emoji sequences are over-measured (each joined emoji counted again).\n</reference_defect>\n\n<finding file=\"rich/cells.py\" line=\"152\">\nTitle: ZWJ no longer joins the following character, so ZWJ emoji sequences are over-measured and disagree with split_graphemes\n\nThe old _cell_len handled \"\\u200d\" by consuming the next character (next(iter_characters)), so a ZWJ sequence such as family or profession emoji counted as one glyph. The new loop treats ZWJ as a no-op (rich/cells.py:152-155 only handles \"\\ufe0f\"), so every component after a ZWJ is measured separately. For example U+1F468 ZWJ U+1F469 ZWJ U+1F467 now measures 6 cells instead of 2. The fix for the solo-ZWJ crash (next() raising StopIteration at end of string) turned into dropping the join semantics entirely. split_graphemes still does `index += 2` after a ZWJ (rich/cells.py:188-193), so cell_len and split_graphemes now give different total widths for the same text. cell_len feeds Segment.get_line_length, set_cell_size, and table/panel layout, so ZWJ emoji text will be mis-sized and mis-wrapped. The new test only checks '1\\u200d2' == 2, which encodes the changed behaviour and doesn't cover real emoji sequences.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

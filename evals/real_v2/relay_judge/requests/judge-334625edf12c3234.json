@@ -1,0 +1,22 @@
+{
+ "key": "judge-334625edf12c3234",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/__init__.py\" line=\"14\">\nos.getcwd() at import time raises FileNotFoundError if cwd was deleted, making `import rich` crash.\n</reference_defect>\n\n<finding file=\"rich/__init__.py\" line=\"14\">\nTitle: Unguarded os.getcwd() at import time can make `import rich` fail\n\nrich/__init__.py:14 runs `os.path.abspath(os.getcwd())` at module import. os.getcwd() raises FileNotFoundError if the process's cwd has been deleted (or is unreadable on some platforms). Before this change importing rich never touched the cwd, so any such program now fails at `import rich` instead of only possibly mis-resolving a traceback path. A cosmetic traceback feature should not be able to break import of the whole package.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

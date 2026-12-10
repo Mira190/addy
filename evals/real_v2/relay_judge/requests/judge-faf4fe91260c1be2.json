@@ -1,0 +1,22 @@
+{
+ "key": "judge-faf4fe91260c1be2",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/_null_file.py\" line=\"7\">\nNullFile lacks abstract mode/name/closed members and uses PEP 563/PEP 604 syntax, so it breaks on Python 3.6 which the project supports; stubs also return None.\n</reference_defect>\n\n<finding file=\"rich/_null_file.py\" line=\"10\">\nTitle: NullFile.isatty() returns None instead of a bool, leaking None into Console.is_terminal / is_interactive\n\nNullFile.isatty is implemented as `pass` (rich/_null_file.py:10-11), so it returns None. Console.file now returns NULL_FILE when stdout/stderr is None (console.py:760-761), and Console.is_terminal does `return False if isatty is None else isatty()` (console.py:944-946). That makes is_terminal evaluate to None rather than False. The value flows into `is_dumb_terminal` (console.py:963), `self.is_interactive` (console.py:737-741), and ConsoleOptions(is_terminal=...), all typed bool, and any caller comparing with `is False` or serializing the value gets None. The same applies to readable()/writable()/seekable(), which also return None. The intent is a safe null sink for the pythonw case, so the boolean queries should give definite answers.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

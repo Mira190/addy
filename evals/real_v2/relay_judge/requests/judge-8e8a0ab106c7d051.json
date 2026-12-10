@@ -1,0 +1,22 @@
+{
+ "key": "judge-8e8a0ab106c7d051",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"548\">\nGenerated __setstate__ for cache_hash classes clears the cache with plain setattr, so unpickling frozen classes with cache_hash=True raises FrozenInstanceError.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"546\">\nTitle: Injected __setstate__ for dict classes discards the pickled state\n\ncache_hash_set_state(chss_self, _) ignores its state argument and only sets the hash cache field to None (src/attr/_make.py:546-548). For a dict-based class, pickle calls __setstate__ in place of its default behaviour of updating __dict__ with the state. Once this method is installed, an unpickled cache_hash=True instance therefore has none of its attributes restored, and only _attrs_cached_hash is set. Accessing any field raises AttributeError. The new test misses this because it assigns round_tripped.foo_string by hand after loading, before it reads anything.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

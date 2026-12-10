@@ -1,0 +1,22 @@
+{
+ "key": "judge-4ad01dfc26dc58dd",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"925\">\nSlotted __getstate__/__setstate__ switched to dict state; __setstate__ no longer reads old tuple pickles, so unpickling pre-22.2 data silently sets no attributes.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"925\">\nTitle: Dict-format __getstate__ is not readable by the previous release's tuple-based __setstate__ (rollback hazard)\n\n__getstate__ now returns a dict (line 925). The previous __setstate__ did `for name, value in zip(state_attr_names, state): setattr(name, value)`. Fed a dict, it iterates the dict's keys, so every attribute is silently set to its own name string. Objects pickled by the new version and then loaded after a rollback, or by a service still on the old version during a rolling deploy, come back with corrupted attribute values and no exception.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

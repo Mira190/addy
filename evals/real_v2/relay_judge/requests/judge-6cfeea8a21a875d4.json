@@ -1,0 +1,22 @@
+{
+ "key": "judge-6cfeea8a21a875d4",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"925\">\nSlotted __getstate__/__setstate__ switched to dict state; __setstate__ no longer reads old tuple pickles, so unpickling pre-22.2 data silently sets no attributes.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"925\">\nTitle: Dict state written by new __getstate__ is mis-loaded by previous versions (blocks rollback)\n\nslots_getstate now returns a dict (src/attr/_make.py:925). A process still running the previous slots_setstate (`for name, value in zip(state_attr_names, state)`) will iterate the dict's keys, so each slot is set to its own attribute name string instead of the real value, with no exception. During a rolling deploy or a rollback, objects pickled by new code and loaded by old code are silently corrupted.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

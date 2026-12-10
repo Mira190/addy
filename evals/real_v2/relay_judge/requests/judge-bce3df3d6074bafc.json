@@ -1,0 +1,22 @@
+{
+ "key": "judge-bce3df3d6074bafc",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/cells.py\" line=\"153\">\n_cell_len no longer skips the character following a ZWJ, so ZWJ emoji sequences are over-measured (each joined emoji counted again).\n</reference_defect>\n\n<finding file=\"rich/cells.py\" line=\"150\">\nTitle: _cell_len no longer skips the character after a ZWJ, so joined sequences are over-counted and disagree with split_graphemes\n\nThe old _cell_len consumed the next character after U+200D (`next(iter_characters)`), so a ZWJ sequence such as emoji+ZWJ+emoji counted as one glyph. The new loop at rich/cells.py:152-160 treats ZWJ as a no-op and then measures the following character normally, so \"\\U0001F468\\u200d\\U0001F469\" now reports 4 cells instead of 2. split_graphemes still does `index += 2` on ZWJ (rich/cells.py:188-193) and folds the joined character into the previous span, so for the same text it reports a total of 2. cell_len (used by set_cell_size at line 300 and by Segment/_wrap line-length code) and split_graphemes/_split_text (which divide by that total at line 239) now disagree, giving wrong padding/cropping and mis-sized layouts for any ZWJ emoji sequence. The only intended fix was to avoid crashing on a trailing/solo ZWJ (StopIteration from next()), not to stop joining. The new tests only cover \"1\\u200d2\" == 2, which encodes the regression and never checks an emoji ZWJ sequence.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}
