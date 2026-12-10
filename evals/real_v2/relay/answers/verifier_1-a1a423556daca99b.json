@@ -1,0 +1,1 @@
+{"valid": false, "reason": "Console.__init__ is keyword-only. Line 309 has a bare * right after self, so every parameter, including log_level, can only be passed by keyword. Inserting log_level between log_time and log_path cannot shift any positional binding.", "citations": ["rich/console.py:307-309", "rich/console.py:324-326"]}
