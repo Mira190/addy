@@ -1,5 +1,133 @@
 [
  {
+  "id": "attrs-0d3cf3f6",
+  "repo": "attrs",
+  "intro": "0d3cf3f62471cfc005c20aff71bb634e774dfc16",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "src/attr/_funcs.py",
+    "line": 187,
+    "line_end": 187,
+    "summary": "evolve takes the instance as keyword-capable \"inst\", so a field named \"inst\" cannot be changed (TypeError: multiple values for argument).",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "attrs-25a98cbf",
+  "repo": "attrs",
+  "intro": "25a98cbfe5270b647d3c4bb8f0a76777dc5f7870",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/attr/_make.py",
+    "line": 931,
+    "line_end": 931,
+    "summary": "auto_exc hash gating has an and/or precedence error; exception classes with hash=True or cmp+frozen get an attribute-based __hash__ instead of id-based hashing.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "attrs-7b201eb1",
+  "repo": "attrs",
+  "intro": "7b201eb1999cd3b2d769a209721d12c0085e6eec",
+  "split": "dev",
+  "confidence": "low",
+  "answers": [
+   {
+    "file": "src/attr/_make.py",
+    "line": 207,
+    "line_end": 207,
+    "summary": "Rebuilding the slotted class with type() loses __qualname__, so reprs of nested/local slotted classes lack the enclosing names that dict classes show.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "attrs-89a890a3",
+  "repo": "attrs",
+  "intro": "89a890a3262273514619d1881c6a8b0fe26c66ac",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/attr/_make.py",
+    "line": 925,
+    "line_end": 925,
+    "summary": "Slotted __getstate__/__setstate__ switched to dict state; __setstate__ no longer reads old tuple pickles, so unpickling pre-22.2 data silently sets no attributes.",
+    "category": "compatibility"
+   }
+  ]
+ },
+ {
+  "id": "attrs-c2824ac3",
+  "repo": "attrs",
+  "intro": "c2824ac30f315bfbc7398960c6831d68ecc9edb4",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/attr/_make.py",
+    "line": 2385,
+    "line_end": 2385,
+    "summary": "kw_only_args entries include defaults (\"x=attr_dict[...]\"), so the generated pre_init call has invalid syntax / crashes when __attrs_pre_init__ takes args with kw_only attributes having defaults.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "attrs-c6143d51",
+  "repo": "attrs",
+  "intro": "c6143d518bb4dd41d231e272d799b9a5b458d942",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/attr/validators.py",
+    "line": 83,
+    "line_end": 83,
+    "summary": "validators.disabled() unconditionally re-enables validators on exit, so nesting it (or using it while globally disabled) wrongly turns validators back on.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "attrs-d2be76c9",
+  "repo": "attrs",
+  "intro": "d2be76c964aea3b0648d547c930f9633f577b257",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/attr/_make.py",
+    "line": 548,
+    "line_end": 548,
+    "summary": "Generated __setstate__ for cache_hash classes clears the cache with plain setattr, so unpickling frozen classes with cache_hash=True raises FrozenInstanceError.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "attrs-dc1b5a01",
+  "repo": "attrs",
+  "intro": "dc1b5a01e98a9ba49d45ad07ba6ae0ee2d9c1b8e",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/attr/_make.py",
+    "line": 510,
+    "line_end": 510,
+    "summary": "Sentinel comparison uses != instead of is not, so class attribute defaults with unusual __ne__ (arrays) raise or misbehave when removing bare attributes.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
   "id": "click-43a7d70f",
   "repo": "click",
   "intro": "43a7d70f1e2a4a929af99b848612e0fd478e6e50",
@@ -128,6 +256,102 @@
   ]
  },
  {
+  "id": "httpx-0ebe9259",
+  "repo": "httpx",
+  "intro": "0ebe9259aca97baf4cadf112b0aa47152bec426c",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "httpx/_multipart.py",
+    "line": 125,
+    "line_end": 125,
+    "summary": "Binary-mode check assumes .mode is a str; file-likes with non-str mode (e.g. GzipFile int mode) raise TypeError or are misjudged. Should use isinstance(TextIOBase).",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "httpx-248aa580",
+  "repo": "httpx",
+  "intro": "248aa580a1931840acb1dfc22524f2ad71d63b61",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "httpx/decoders.py",
+    "line": 228,
+    "line_end": 228,
+    "summary": "LineDecoder only handles a trailing \"\\r\" in the buffer when the next chunk starts with \"\\n\"; otherwise the \"\\r\" is not treated as a line break and lines merge across chunks.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "httpx-5ee61352",
+  "repo": "httpx",
+  "intro": "5ee6135256ad058bad31a1f7efda022c377b88ec",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "httpx/_models.py",
+    "line": 699,
+    "line_end": 699,
+    "summary": "Response(content=<str>) is no longer read eagerly: str is treated as an iterator stream, so .text/.content raise ResponseNotRead and content-length is lost; previously str worked.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "httpx-682cad39",
+  "repo": "httpx",
+  "intro": "682cad39ebd7468f65d9590ed68bd03f5a7f8ec8",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "httpx/_utils.py",
+    "line": 332,
+    "line_end": 332,
+    "summary": "NO_PROXY entries like IPv6 addresses or CIDR/IP are turned into \"all://*<host>\" patterns that parse wrongly, regressing the old should_not_be_proxied handling.",
+    "category": "compatibility"
+   }
+  ]
+ },
+ {
+  "id": "httpx-6f5865f8",
+  "repo": "httpx",
+  "intro": "6f5865f8605b2cf15872388c3d9bc3623bbf265e",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "httpx/_content.py",
+    "line": 53,
+    "line_end": 53,
+    "summary": "Streams that subclass SyncByteStream/AsyncByteStream but also expose read/aread are consumed via read() instead of their own iteration, breaking such uploads.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "httpx-c725387b",
+  "repo": "httpx",
+  "intro": "c725387b2deee4035bab43c564df0bbccaf99c52",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "httpx/_models.py",
+    "line": 662,
+    "line_end": 662,
+    "summary": "Headers.update iterates raw items and assigns one by one, so repeated headers in the update source overwrite each other and all but the last are lost.",
+    "category": "data_safety"
+   }
+  ]
+ },
+ {
   "id": "jinja-21da8f52",
   "repo": "jinja",
   "intro": "21da8f529888a2144bafd183439d26564c6dc134",
@@ -187,6 +411,550 @@
     "line": 55,
     "line_end": 55,
     "summary": "Deprecated __version__ returns the werkzeug distribution version (or raises) instead of jinja2; warning text also names Werkzeug.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "markupsafe-965067ff",
+  "repo": "markupsafe",
+  "intro": "965067fff1ada312c572111284c9547f4b4ead3f",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/markupsafe/__init__.py",
+    "line": 329,
+    "line_end": 329,
+    "summary": "__version__ returns the version of the wrong package (flask-classful) due to copy/paste error.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-04fbb05e",
+  "repo": "rich",
+  "intro": "04fbb05e595d029313c9a907f10626c9da39d96b",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/measure.py",
+    "line": 72,
+    "line_end": 72,
+    "summary": "measure_renderables has stray cls param and misspelled variable measurments, raising NameError/TypeError on call.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-06206eb6",
+  "repo": "rich",
+  "intro": "06206eb661a1491748335077fc03681fb133a412",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/console.py",
+    "line": 325,
+    "line_end": 325,
+    "summary": "Console gains log_level defaulting to True while LogRender defaults show_level False, so console.log output unexpectedly gains a level column.",
+    "category": "compatibility"
+   }
+  ]
+ },
+ {
+  "id": "rich-062488ff",
+  "repo": "rich",
+  "intro": "062488ff7e167c4ea27c8e96284ba4e2d3982d5f",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/traceback.py",
+    "line": 451,
+    "line_end": 451,
+    "summary": "Fine-grained error ranges are gated on Python 3.12 although co_positions exists since 3.11, so 3.11 loses error-range highlighting.",
+    "category": "compatibility"
+   }
+  ]
+ },
+ {
+  "id": "rich-13f87a40",
+  "repo": "rich",
+  "intro": "13f87a4007f629c00b491286034751d53ae9d63c",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/cells.py",
+    "line": 153,
+    "line_end": 153,
+    "summary": "_cell_len no longer skips the character following a ZWJ, so ZWJ emoji sequences are over-measured (each joined emoji counted again).",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-1d08a76c",
+  "repo": "rich",
+  "intro": "1d08a76c2e4ee1bd982398515a546b056be7b8a6",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/traceback.py",
+    "line": 111,
+    "line_end": 111,
+    "summary": "dict.get default is skipped when IPython passes tb_offset=None, so range(None) raises TypeError in the IPython traceback hook.",
+    "category": "error_handling"
+   }
+  ]
+ },
+ {
+  "id": "rich-264da3c3",
+  "repo": "rich",
+  "intro": "264da3c3db06115fdb24986704af344c2dc3ba18",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/console.py",
+    "line": 704,
+    "line_end": 704,
+    "summary": "When force_terminal is None and FORCE_COLOR unset, _force_terminal becomes False instead of None, disabling terminal auto-detection so no color/ANSI output.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-2860e722",
+  "repo": "rich",
+  "intro": "2860e722a0ff096294003706fae0a7cbfd5d407d",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/markdown.py",
+    "line": 317,
+    "line_end": 317,
+    "summary": "Leftover debug print in Link.on_child_close writes to stdout during Markdown rendering.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-2dc8398a",
+  "repo": "rich",
+  "intro": "2dc8398afa1a78e7bc4d3d17905e5fd2c82e1932",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/markup.py",
+    "line": 67,
+    "line_end": 67,
+    "summary": "escape() appends another backslash whenever the result ends with a backslash, even if already an escaped pair, producing wrong escaping.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-42d30f9f",
+  "repo": "rich",
+  "intro": "42d30f9f6a4ce93e77de84988414d3e2996ff6de",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/_export_format.py",
+    "line": 15,
+    "line_end": 15,
+    "summary": "Newline/indent whitespace placed inside <pre> around <code> is rendered literally, adding leading/trailing blank space to exported HTML.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-4310bc8a",
+  "repo": "rich",
+  "intro": "4310bc8ae8cc41763b382c3a52dc341296c89e69",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/pager.py",
+    "line": 20,
+    "line_end": 20,
+    "summary": "Class attribute holding a plain function binds as a method, so self._pager(content) passes self too and raises TypeError in SystemPager.show.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-45191783",
+  "repo": "rich",
+  "intro": "45191783b4341e95991755bbaf965c3b16d03d2d",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/repr.py",
+    "line": 22,
+    "line_end": 22,
+    "summary": "The public RichReprResult alias is replaced by a no-op 'Result = Result', removing the name and breaking imports of rich.repr.RichReprResult.",
+    "category": "compatibility"
+   }
+  ]
+ },
+ {
+  "id": "rich-637d3d0a",
+  "repo": "rich",
+  "intro": "637d3d0a856cb5d5ae6c3229fcc9602d5b0c6cbe",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/traceback.py",
+    "line": 206,
+    "line_end": 206,
+    "summary": "Traceback.from_exception does not forward locals_max_length/locals_max_string to extract, so the new options are ignored.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-79a41db3",
+  "repo": "rich",
+  "intro": "79a41db38f3f2d20610d3b9cfe9b18074374ffca",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/syntax.py",
+    "line": 553,
+    "line_end": 553,
+    "summary": "Syntax padding is styled with the theme background, ignoring a background_color override, so padding does not match the code background.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-7a38204c",
+  "repo": "rich",
+  "intro": "7a38204cb51dee761792a6b086784602899f06df",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/panel.py",
+    "line": 204,
+    "line_end": 204,
+    "summary": "Panel title/subtitle are styled with only the border style, omitting the panel background style, so the title loses the panel background.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-7af96dca",
+  "repo": "rich",
+  "intro": "7af96dcaf86025f7a5332ff8945e5cbd572efe09",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/console.py",
+    "line": 675,
+    "line_end": 675,
+    "summary": "Dropping justify from the joined Text (and render_str) makes print(justify=...) ignored for text.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-829cd5f7",
+  "repo": "rich",
+  "intro": "829cd5f7790d8c191f58b4507d782a0fb5fbd9b8",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/markdown.py",
+    "line": 414,
+    "line_end": 414,
+    "summary": "Token name is wrong (markdown-it emits blockquote_open), so block quotes are no longer rendered as BlockQuote.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-865fe7ca",
+  "repo": "rich",
+  "intro": "865fe7ca9f9f7466cdeebab770d38c12d59c7857",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/console.py",
+    "line": 1055,
+    "line_end": 1055,
+    "summary": "render_str now gates highlighting on the console default, but print() does not pass its highlight arg, so print(highlight=True) is ignored when Console(highlight=False).",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-966ebdaa",
+  "repo": "rich",
+  "intro": "966ebdaae590cad7ecde0630923e186430960e10",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/constrain.py",
+    "line": 33,
+    "line_end": 33,
+    "summary": "Constrain.__rich_measure__ returns fixed (width,width) ignoring the wrapped renderable, producing wrong measurement/oversized columns in Columns/Table.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-96899fd4",
+  "repo": "rich",
+  "intro": "96899fd40085c724981e7c7de87a8f0b98f11d36",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/text.py",
+    "line": 366,
+    "line_end": 366,
+    "summary": "highlight_regex allows callable style returning Optional style but appends a Span with None style when it returns None, breaking rendering.",
+    "category": "error_handling"
+   }
+  ]
+ },
+ {
+  "id": "rich-96fcfb22",
+  "repo": "rich",
+  "intro": "96fcfb2222936ba4f8fc4f25734d9e194a59919c",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/style.py",
+    "line": 244,
+    "line_end": 244,
+    "summary": "Style.from_meta hashes the raw meta dict (unhashable) instead of the marshalled bytes, raising TypeError.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-99ed636b",
+  "repo": "rich",
+  "intro": "99ed636bea5698c309ddc713b98ded83b3b23dec",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/_null_file.py",
+    "line": 7,
+    "line_end": 7,
+    "summary": "NullFile lacks abstract mode/name/closed members and uses PEP 563/PEP 604 syntax, so it breaks on Python 3.6 which the project supports; stubs also return None.",
+    "category": "compatibility"
+   }
+  ]
+ },
+ {
+  "id": "rich-a0b69820",
+  "repo": "rich",
+  "intro": "a0b698209208ebc484744cf7d16493acc51d5841",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/__init__.py",
+    "line": 14,
+    "line_end": 14,
+    "summary": "os.getcwd() at import time raises FileNotFoundError if cwd was deleted, making `import rich` crash.",
+    "category": "error_handling"
+   }
+  ]
+ },
+ {
+  "id": "rich-a760ecaf",
+  "repo": "rich",
+  "intro": "a760ecaf31a15a84dc4c89f777f49150d74545a3",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/pretty.py",
+    "line": 125,
+    "line_end": 125,
+    "summary": "`str | None` annotation evaluated at def time without __future__ annotations; TypeError on import for Python 3.7-3.9 (project supports >=3.7).",
+    "category": "compatibility"
+   }
+  ]
+ },
+ {
+  "id": "rich-ac694887",
+  "repo": "rich",
+  "intro": "ac69488768e9c54cdef26e45b26a1b42ebf2f5d3",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/syntax.py",
+    "line": 599,
+    "line_end": 599,
+    "summary": "Syntax.__rich_measure__ calls max() over code lines; empty code raises ValueError when measuring.",
+    "category": "error_handling"
+   }
+  ]
+ },
+ {
+  "id": "rich-ad07ee5c",
+  "repo": "rich",
+  "intro": "ad07ee5c5271f4766e5ad2195ac6fa993ff17762",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/live.py",
+    "line": 160,
+    "line_end": 160,
+    "summary": "Live.stop joins the refresh thread while holding self._lock, which the thread needs for refresh(), causing deadlock.",
+    "category": "concurrency"
+   }
+  ]
+ },
+ {
+  "id": "rich-c1f04c05",
+  "repo": "rich",
+  "intro": "c1f04c05e64f6e3e0aec76caa79b1090320e5a0f",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/_windows.py",
+    "line": 56,
+    "line_end": 56,
+    "summary": "truecolor is computed regardless of vt support, so truecolor may be reported when virtual terminal processing is not enabled.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-c55b357f",
+  "repo": "rich",
+  "intro": "c55b357f37d1cc9d4071fd2b92c02433711c3d67",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/console.py",
+    "line": 711,
+    "line_end": 711,
+    "summary": "emoji/markup flags are accepted by print but not passed to render_str, so per-call markup/emoji switches are ignored.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-caafa9c6",
+  "repo": "rich",
+  "intro": "caafa9c6007769932d666bf5b643f55442a0ae48",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/pretty.py",
+    "line": 522,
+    "line_end": 522,
+    "summary": "Local variable 'fields' shadows dataclasses.fields in traverse, causing UnboundLocalError when pretty printing dataclasses.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-d38ffef7",
+  "repo": "rich",
+  "intro": "d38ffef745ea510327c68004d75100d66de3b5d0",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/pretty.py",
+    "line": 509,
+    "line_end": 509,
+    "summary": "hasattr is called with 3 args, raising TypeError that is swallowed; fake_attributes is always False so the lying-attribute guard never works.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-d598f371",
+  "repo": "rich",
+  "intro": "d598f3717429b59c84acd6bd78951396f1e27d0f",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/console.py",
+    "line": 944,
+    "line_end": 944,
+    "summary": "On legacy Windows an explicitly set Console width is reduced by 1, so user-specified width is not honored.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-e30b822e",
+  "repo": "rich",
+  "intro": "e30b822ecc264c5c4f984a023124d31d8052de49",
+  "split": "dev",
+  "confidence": "low",
+  "answers": [
+   {
+    "file": "rich/markdown.py",
+    "line": 338,
+    "line_end": 338,
+    "summary": "Table cell on_text stylizes incoming Text with the context style, overriding inline-code style (and mutating the passed Text); inline code in table cells renders wrong.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-e96d889b",
+  "repo": "rich",
+  "intro": "e96d889beb045042a04fade20e3386a37115e505",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "rich/traceback.py",
+    "line": 590,
+    "line_end": 590,
+    "summary": "Off-by-one: first frame flag compares index to 1 instead of 0, so whitespace/blank-line handling is applied to the wrong frame.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "rich-ee60bc13",
+  "repo": "rich",
+  "intro": "ee60bc13bae79123545f1dda50bb2cccab3403d0",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "rich/_wrap.py",
+    "line": 30,
+    "line_end": 30,
+    "summary": "Wrapping of over-long words uses reversed chop_cells output with position offset and +1 total_size, producing wrong fold points/order.",
     "category": "correctness"
    }
   ]
