@@ -1,0 +1,22 @@
+{
+ "key": "judge-416cae4dbc5acbf0",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/_windows.py\" line=\"56\">\ntruecolor is computed regardless of vt support, so truecolor may be reported when virtual terminal processing is not enabled.\n</reference_defect>\n\n<finding file=\"rich/_windows.py\" line=\"56\">\nTitle: Dropping the `vt` guard makes truecolor true on consoles without VT support\n\nThe stated intent is only to add `# type: ignore` comments. The old code computed truecolor only when `sys.platform == \"win32\" and vt`. The new code at rich/_windows.py:56-59 computes it unconditionally from the Windows version, so on Windows 10 build >= 15063 where GetConsoleMode shows ENABLE_VIRTUAL_TERMINAL_PROCESSING is off (vt False), the function now returns WindowsConsoleFeatures(vt=False, truecolor=True). That is an inconsistent state (truecolor without VT) which can cause the console to select truecolor output on a terminal that does not interpret escape codes. This is a silent behaviour change that the description does not mention, and a `# type: ignore` did not require removing the `vt` condition. The also-removed `sys.platform` check is harmless here (the module only reaches this branch where WinDLL loads), but the `vt` condition is not.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

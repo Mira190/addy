@@ -1,0 +1,22 @@
+{
+ "key": "judge-6c45841d00e47e63",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/validators.py\" line=\"83\">\nvalidators.disabled() unconditionally re-enables validators on exit, so nesting it (or using it while globally disabled) wrongly turns validators back on.\n</reference_defect>\n\n<finding file=\"src/attr/validators.py\" line=\"83\">\nTitle: disabled() unconditionally re-enables validators on exit instead of restoring prior state\n\ndisabled() calls set_run_validators(False) on entry and set_run_validators(True) in finally (validators.py:79-83) without saving the previous value. If validators were already globally disabled (set_disabled(True)) or the context managers are nested, exiting the inner/only context turns validators ON, silently overriding the caller's state. E.g. set_disabled(True); with disabled(): ...; afterwards get_disabled() is False. Nested use: the inner exit re-enables validators while still inside the outer 'disabled' block.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-1376e455c083ac4d",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/jinja2/parser.py\" line=\"277\">\nRequired-block check assumes every body node is Output with .nodes; other nodes (set, if) raise AttributeError instead of a syntax error.\n</reference_defect>\n\n<finding file=\"src/jinja2/parser.py\" line=\"277\">\nTitle: Required-block body check assumes every body node has .nodes; non-Output statements raise AttributeError instead of a syntax error\n\nparse_statements returns a list of statement nodes. The check iterates `for child in body.nodes` for every element of node.body, but only Output nodes have a `nodes` attribute. For a required block containing any other statement (`{% if true %}{% endif %}`, a nested `{% block y %}`, `{% set %}`, `{% for %}`, a macro call etc.), `body.nodes` raises AttributeError ('If' object has no attribute 'nodes'), which escapes as a raw Python error rather than TemplateSyntaxError('Required blocks can only contain comments or whitespace'). The tests (master1/master2 in test_invalid_required) are meant to cover this but the pytest.raises block only ever executes the first render (the later asserts are unreachable once the first raises), so the bug is not caught.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

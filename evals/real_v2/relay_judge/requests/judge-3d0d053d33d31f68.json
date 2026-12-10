@@ -1,0 +1,22 @@
+{
+ "key": "judge-3d0d053d33d31f68",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/panel.py\" line=\"204\">\nPanel title/subtitle are styled with only the border style, omitting the panel background style, so the title loses the panel background.\n</reference_defect>\n\n<finding file=\"rich/panel.py\" line=\"204\">\nTitle: Title and subtitle now drop the panel's own style while the surrounding border characters keep it\n\nThe title and subtitle are styled with stylize_before(partial_border_style), which is only the border_style. The panel `style` (for example a background colour) is excluded. The same row is built from segments and fill using the combined `border_style = style + partial_border_style` (lines 148, 227-239). In a Panel(..., style='white on blue', title='x'), the border and the fill characters around the title get the blue background but the title text itself does not. The title renders as a gap in the styled row. The intent was to fix the panel title style, and this leaves the title inconsistent with the rest of the border line. The subtitle at line 253 has the same issue.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

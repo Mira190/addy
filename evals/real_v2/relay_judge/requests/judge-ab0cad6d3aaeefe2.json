@@ -1,0 +1,22 @@
+{
+ "key": "judge-ab0cad6d3aaeefe2",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/measure.py\" line=\"72\">\nmeasure_renderables has stray cls param and misspelled variable measurments, raising NameError/TypeError on call.\n</reference_defect>\n\n<finding file=\"rich/measure.py\" line=\"71\">\nTitle: max() over an empty renderables list raises ValueError\n\nIf renderables is empty, measurements is empty and max(..., key=...) at lines 72-73 raises ValueError. A Renderables container with fit=True and no items would crash while measuring instead of returning a zero-width Measurement.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

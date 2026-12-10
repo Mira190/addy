@@ -1,0 +1,22 @@
+{
+ "key": "judge-8f835ee4ecdc06f7",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/_models.py\" line=\"662\">\nHeaders.update iterates raw items and assigns one by one, so repeated headers in the update source overwrite each other and all but the last are lost.\n</reference_defect>\n\n<finding file=\"httpx/_models.py\" line=\"662\">\nTitle: Headers.update() now drops all but the last value of a repeated header\n\nupdate() iterates headers.raw, which yields one pair per stored entry (httpx/_models.py:662-663), and assigns each through __setitem__. __setitem__ removes every existing entry with that key and writes a single one. So when the incoming headers hold a repeated key, e.g. Headers([('a','1'),('a','2')]) or a Set-Cookie style list, each pair overwrites the one before and only the last value survives. The old code looped over `for header in headers: self[header] = headers[header]`, and headers[header] joined duplicate values with ', '. Client._merge_headers (called at _client.py:356) uses update() to merge per-request headers into the client headers, so repeated headers passed as a list of tuples are now silently truncated.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-4d4a6ffca6831cdc",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/sansio/utils.py\" line=\"232\">\nDeprecation __getattr__ shim is guarded by TYPE_CHECKING instead of not TYPE_CHECKING, so at runtime get_content_length raises ImportError/AttributeError instead of warning.\n</reference_defect>\n\n<finding file=\"src/werkzeug/sansio/utils.py\" line=\"232\">\nTitle: Deprecation __getattr__ defined only under TYPE_CHECKING, so it never exists at runtime\n\nThe module-level __getattr__ that serves the deprecated `get_content_length` is nested in `if t.TYPE_CHECKING:` (sansio/utils.py:232-246). At runtime that block is skipped, so `from werkzeug.sansio.utils import get_content_length` now raises ImportError/AttributeError with no deprecation warning. The public function was renamed to `_get_content_length` with no runtime alias, so this is a hard break instead of a deprecation. wsgi.py does it correctly with `if not t.TYPE_CHECKING:`; this condition is inverted.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

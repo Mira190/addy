@@ -1,0 +1,22 @@
+{
+ "key": "judge-1ef32b858cb4d0f9",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/_windows.py\" line=\"56\">\ntruecolor is computed regardless of vt support, so truecolor may be reported when virtual terminal processing is not enabled.\n</reference_defect>\n\n<finding file=\"rich/_windows.py\" line=\"56\">\nTitle: truecolor no longer gated on VT support\n\nThe previous code computed truecolor only when `sys.platform == \"win32\" and vt`. The change (rich/_windows.py:55-59) drops the `vt` condition while the stated intent was only to add `# type: ignore`. truecolor is now True on any Windows 10 build >= 15063 even when GetConsoleMode shows ENABLE_VIRTUAL_TERMINAL_PROCESSING is off (or GetConsoleMode failed, e.g. output redirected), so WindowsConsoleFeatures(vt=False, truecolor=True) is returned and callers may emit 24-bit escape codes to a console that cannot interpret them.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

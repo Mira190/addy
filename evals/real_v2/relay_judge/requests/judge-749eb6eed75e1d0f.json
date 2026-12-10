@@ -1,0 +1,22 @@
+{
+ "key": "judge-749eb6eed75e1d0f",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/datastructures.py\" line=\"2958\">\nFileStorage.save calls fspath on any dst; os.fspath raises TypeError for open file objects, breaking saving to file-like objects.\n</reference_defect>\n\n<finding file=\"src/werkzeug/datastructures.py\" line=\"2958\">\nTitle: fspath(dst) breaks saving to file objects, contradicting the documented and previous behaviour\n\nThe intent is to add PathLike support to FileStorage.save() without changing other behaviour, and the docstring still says `dst` may be an open file object. But `dst = fspath(dst)` is applied unconditionally. On Python 3.6+ `os.fspath` raises TypeError for objects that are not str, bytes or PathLike, so `save(open_file)` or `save(BytesIO())` now fails before copying. Before the change only PurePath was converted. The Py<3.6 fallback passes such objects through, so behaviour also differs by version. The rewritten test covers only pathlib and the deleted tests removed nothing that exercised file objects, so the regression is unguarded.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

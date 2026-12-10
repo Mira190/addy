@@ -1,0 +1,22 @@
+{
+ "key": "judge-1ee839e680ba61ea",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/flask/app.py\" line=\"693\">\nDefault ENV config falls back to 'development' when FLASK_ENV unset, instead of 'production' (previous get_env behavior and documented default).\n</reference_defect>\n\n<finding file=\"src/flask/app.py\" line=\"693\">\nTitle: Default ENV config changed from 'production' to 'development'\n\nmake_config now sets defaults[\"ENV\"] = os.environ.get(\"FLASK_ENV\") or \"development\". The previous get_env() defaulted to 'production', the new docstring of app.env says Default: 'production', and app.run() at line 990 uses 'production' for the same fallback. With FLASK_ENV unset, app.config['ENV'] and app.env now report 'development', which extensions that read config['ENV'] will treat as a development environment (and the removed banner logic distinguished production). Inconsistent default and a behavior change in a deprecation-only PR.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

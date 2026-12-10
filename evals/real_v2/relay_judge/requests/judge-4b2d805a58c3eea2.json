@@ -1,0 +1,22 @@
+{
+ "key": "judge-4b2d805a58c3eea2",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/markupsafe/__init__.py\" line=\"329\">\n__version__ returns the version of the wrong package (flask-classful) due to copy/paste error.\n</reference_defect>\n\n<finding file=\"src/markupsafe/__init__.py\" line=\"329\">\nTitle: Deprecated __version__ returns the version of the wrong distribution (\"flask-classful\")\n\nThe module-level __getattr__ returns `importlib.metadata.version(\"flask-classful\")` (line 329), while the warning text and the changelog tell users to use `importlib.metadata.version(\"markupsafe\")`. When flask-classful is not installed (the common case), accessing `markupsafe.__version__` raises importlib.metadata.PackageNotFoundError instead of returning a version after the deprecation warning, so code that merely reads __version__ now crashes. When it is installed, __version__ silently reports another project's version. The intent was only to deprecate the attribute, not to change its value.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

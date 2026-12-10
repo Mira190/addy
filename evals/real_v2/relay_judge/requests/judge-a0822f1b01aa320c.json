@@ -1,0 +1,22 @@
+{
+ "key": "judge-a0822f1b01aa320c",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/validators.py\" line=\"83\">\nvalidators.disabled() unconditionally re-enables validators on exit, so nesting it (or using it while globally disabled) wrongly turns validators back on.\n</reference_defect>\n\n<finding file=\"src/attr/validators.py\" line=\"83\">\nTitle: disabled() context manager unconditionally re-enables validators on exit instead of restoring the previous state\n\ndisabled() calls set_run_validators(False) on entry and set_run_validators(True) in finally (lines 79-83) without saving the prior value. If validators were already disabled when entering (set_disabled(True), or a nested `with disabled():`), leaving the block turns them back on. The outer disabled scope or global setting is then silently lost, and validators run where the caller disabled them.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

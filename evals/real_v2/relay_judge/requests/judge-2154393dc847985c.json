@@ -1,0 +1,22 @@
+{
+ "key": "judge-2154393dc847985c",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/flask/blueprints.py\" line=\"358\">\nElse branch overwrites the child blueprint url_prefix (from register_blueprint override or constructor) with the parent state prefix, which can be None, dropping the child prefix.\n</reference_defect>\n\n<finding file=\"src/flask/blueprints.py\" line=\"358\">\nTitle: Else branch overwrites child's explicit url_prefix with None when parent has no prefix\n\nThe new else at line 357-358 runs whenever the if at 353 is false, which includes the case state.url_prefix is None while bp_url_prefix is not None (a prefix passed via parent.register_blueprint(child, url_prefix='/x') or set on the child). Line 358 then sets bp_options['url_prefix'] = None, discarding the prefix taken from bp_options at line 348. The child falls back only to blueprint.url_prefix, so a url_prefix given in the register_blueprint options is lost and the child's routes are mounted at the wrong URL. This is a regression from the previous behaviour, which left the option untouched.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

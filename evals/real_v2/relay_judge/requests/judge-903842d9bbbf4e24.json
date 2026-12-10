@@ -1,0 +1,22 @@
+{
+ "key": "judge-903842d9bbbf4e24",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/_utils.py\" line=\"332\">\nNO_PROXY entries like IPv6 addresses or CIDR/IP are turned into \"all://*<host>\" patterns that parse wrongly, regressing the old should_not_be_proxied handling.\n</reference_defect>\n\n<finding file=\"httpx/_utils.py\" line=\"332\">\nTitle: NO_PROXY entries with a leading dot no longer bypass the bare domain (behaviour regression)\n\nThe removed should_not_be_proxied did name.lstrip('.') (\"ignore leading dots\"), so NO_PROXY=.example.com bypassed both www.example.com and example.com. The new code maps '.example.com' to 'all://*.example.com' (httpx/_utils.py:332), and URLPattern compiles that to '^.+\\.example\\.com$' (_utils.py:490-493), which does not match 'example.com'. A user with NO_PROXY=.corp.internal who used to reach corp.internal directly will now have that traffic sent through HTTP_PROXY/ALL_PROXY. The comment at 327-328 states this as intended, but nothing in the PR intent asks for a change in how existing NO_PROXY values are interpreted, and urllib's proxy_bypass_environment (the source of getproxies' 'no' value) also treats a leading dot as matching the bare domain. The migrated test only covers www.example1.com, so it does not catch the change.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

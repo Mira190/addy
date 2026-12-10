@@ -1,0 +1,22 @@
+{
+ "key": "judge-98709068319be841",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/_models.py\" line=\"662\">\nHeaders.update iterates raw items and assigns one by one, so repeated headers in the update source overwrite each other and all but the last are lost.\n</reference_defect>\n\n<finding file=\"httpx/_models.py\" line=\"662\">\nTitle: Headers.update now iterates raw pairs, so repeated keys overwrite each other instead of being combined\n\nThe old update looped over the mapping (for header in headers: self[header] = headers[header]). headers[header] joined repeated values with ', ', so Headers([('a','1'),('a','2')]) was applied as a='1, 2'. The new code loops over headers.raw (models.py:662-663) and assigns each pair through __setitem__. __setitem__ removes every existing entry for the key, so the last value wins and earlier ones are dropped. Client._merge_headers uses this (client.py:355-356: merged_headers = Headers(self.headers); merged_headers.update(headers)), as does Client.__init__ (client.py:212). Per-request headers or defaults with repeated names, such as Accept or multiple Cookie or custom values, lose all but the last value. Casing preservation did not require changing the semantics for duplicates. The change is also not covered by any test.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

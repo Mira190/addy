@@ -1,0 +1,22 @@
+{
+ "key": "judge-94479a3c0c2f3f61",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/traceback.py\" line=\"590\">\nOff-by-one: first frame flag compares index to 1 instead of 0, so whitespace/blank-line handling is applied to the wrong frame.\n</reference_defect>\n\n<finding file=\"rich/traceback.py\" line=\"590\">\nTitle: `first` flag now marks the second frame instead of the first (loop_first replaced with enumerate and `== 1`)\n\nThe old loop `for first, frame in loop_first(stack.frames)` set first=True for the frame at index 0. The new code replaces it with `for frame_index, frame in enumerate(stack.frames)` and `first = frame_index == 1` (traceback.py:575, 590). The flag is used at traceback.py:602 (`if not frame.filename.startswith(\"<\") and not first: yield \"\"`) to skip the blank separator line before the first frame. With the off-by-one, the first frame (index 0) now gets a spurious leading blank line inside the panel, and the second frame (index 1) loses its separator, so it runs straight into the previous frame's code block. This changes the rendered output of every traceback, not only ones that use max_frames or suppress.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

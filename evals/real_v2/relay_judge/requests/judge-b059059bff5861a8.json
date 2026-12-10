@@ -1,0 +1,22 @@
+{
+ "key": "judge-b059059bff5861a8",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"2385\">\nkw_only_args entries include defaults (\"x=attr_dict[...]\"), so the generated pre_init call has invalid syntax / crashes when __attrs_pre_init__ takes args with kw_only attributes having defaults.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"2385\">\nTitle: kw_only args with defaults generate invalid syntax in the pre_init call\n\n`pre_init_kw_only_args` formats each entry of kw_only_args as `'%s=%s' % (kw_arg, kw_arg)` (src/attr/_make.py:2384-2386). Entries of kw_only_args are declarations: for a defaulted kw_only field it is `y=attr_dict['y'].default` (line 2253-2255) and for a factory one `y=NOTHING` (line 2272-2274). The result is `y=attr_dict['y'].default=y=attr_dict['y'].default` or `y=NOTHING=y=NOTHING`, which is a SyntaxError when the generated __init__ is compiled. Any class with a `__attrs_pre_init__` taking extra arguments plus a kw_only field with a default or factory fails at class-definition time instead of working.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

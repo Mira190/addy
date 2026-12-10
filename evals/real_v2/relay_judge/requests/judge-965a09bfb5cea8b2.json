@@ -1,0 +1,22 @@
+{
+ "key": "judge-965a09bfb5cea8b2",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"510\">\nSentinel comparison uses != instead of is not, so class attribute defaults with unusual __ne__ (arrays) raise or misbehave when removing bare attributes.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"510\">\nTitle: Sentinel check uses != instead of identity, so a default with custom __ne__/__eq__ can break or skip cleanup\n\n`getattr(cls, name, _sentinel) != _sentinel` calls the attribute value's own __ne__ (or the reflected one). For a class-level default whose type overrides comparison, this is wrong. Examples are a numpy array, where `arr != object()` returns an array and bool() raises ValueError at class-decoration time, or any object whose __ne__ returns a non-bool or always False. In those cases decoration with auto_attribs=True and such a default either crashes or leaves the class attribute undeleted. The sentinel was introduced to give an unambiguous test, so it should be an identity test.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

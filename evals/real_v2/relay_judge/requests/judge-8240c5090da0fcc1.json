@@ -1,0 +1,22 @@
+{
+ "key": "judge-8240c5090da0fcc1",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/pretty.py\" line=\"509\">\nhasattr is called with 3 args, raising TypeError that is swallowed; fake_attributes is always False so the lying-attribute guard never works.\n</reference_defect>\n\n<finding file=\"rich/pretty.py\" line=\"508\">\nTitle: hasattr called with three arguments always raises TypeError, so fake-attribute detection never works\n\nbuiltins.hasattr accepts exactly two arguments (object, name). `hasattr(obj, \"awehoi234_...\", False)` at rich/pretty.py:508-510 raises TypeError for every object. The surrounding `except Exception: fake_attributes = False` (pretty.py:511-512) swallows it, so fake_attributes is always False. All of the new `not fake_attributes` guards (pretty.py:515, 563, and the dataclass check) are therefore dead, and objects that fake every attribute (e.g. mocks or proxies whose __getattr__ returns something for any name) are still treated as having __rich_repr__, attrs fields or dataclass fields. The change does nothing, and the broad except hides the mistake.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

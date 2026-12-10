@@ -1,0 +1,22 @@
+{
+ "key": "judge-331e85f02f017166",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/decoders.py\" line=\"228\">\nLineDecoder only handles a trailing \"\\r\" in the buffer when the next chunk starts with \"\\n\"; otherwise the \"\\r\" is not treated as a line break and lines merge across chunks.\n</reference_defect>\n\n<finding file=\"httpx/decoders.py\" line=\"228\">\nTitle: A '\\r' at the end of one chunk is not treated as a line ending when the next chunk does not start with '\\n'\n\nThe buffer-boundary check at decoders.py:228 only handles a buffered trailing '\\r' when the next chunk starts with '\\n'. If the buffer ends in '\\r' (for example 'a\\r') and the next chunk is 'b\\n', the code skips that branch. The loop then emits `self.buffer + text[:idx+1]` = 'a\\rb\\n'. That is a single line with an embedded bare '\\r', where it should emit 'a\\n' and 'b\\n'. If the next chunk has no terminator, the buffer is overwritten (see line 256) and the 'a' line is lost. The 'universal newline' contract (a bare '\\r' is a line ending, normalized to '\\n') is broken whenever '\\r' falls on a chunk boundary.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

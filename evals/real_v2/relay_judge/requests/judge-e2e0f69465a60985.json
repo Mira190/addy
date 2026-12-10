@@ -1,0 +1,22 @@
+{
+ "key": "judge-e2e0f69465a60985",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/markdown.py\" line=\"338\">\nTable cell on_text stylizes incoming Text with the context style, overriding inline-code style (and mutating the passed Text); inline code in table cells renders wrong.\n</reference_defect>\n\n<finding file=\"rich/markdown.py\" line=\"338\">\nTitle: Table cell on_text re-stylizes already-styled Text, overriding inline-code syntax highlighting and mutating the argument\n\nMarkdownContext.on_text (rich/markdown.py:501-503) passes table cells a Text already built as `Text.assemble(highlight_text, style=self.style_stack.current)`, i.e. with the current style as the lowest-precedence base style and syntax-highlight token spans on top. TableDataElement.on_text then calls `text.stylize(context.current_style)` (line 338), which appends a full-length span after the existing token spans; later spans win in rendering, so the markdown.code colours/background override the pygments colours and inline code highlighting (inline_code_lexer) is lost inside table cells. TextElement.on_text (line 108) instead appends Text unmodified with style None. The call also mutates the caller's Text in place. For str input the stylize is the right thing, but it should not be applied to Text objects that already carry the current style.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-183c064f4822d199",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/flask/blueprints.py\" line=\"326\">\nNested blueprint always gets a url_prefix option (default \"\"), which overrides the child blueprint own constructor url_prefix; child prefix is ignored unless passed at register time.\n</reference_defect>\n\n<finding file=\"src/flask/blueprints.py\" line=\"326\">\nTitle: Nested registration mutates stored child options, so re-registering the parent compounds prefixes\n\nIn Blueprint.register the loop `for blueprint, bp_options in self._blueprints` writes `bp_options[\"url_prefix\"] = url_prefix` and `bp_options[\"name_prefix\"] = ...` into the dict that register_blueprint stored in self._blueprints (blueprints.py:223). The stored options are therefore changed by the first registration. The docs say a blueprint can be registered more than once, for example on two apps or at two prefixes. On the second register() call the stored child url_prefix already contains the first parent's prefix, and the new parent prefix is joined onto it. Example: child registered with '/child', parent registered at '/a' then '/b' gives '/b/a/child' the second time.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

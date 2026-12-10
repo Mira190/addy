@@ -1,0 +1,22 @@
+{
+ "key": "judge-a304c2980c567a43",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/panel.py\" line=\"204\">\nPanel title/subtitle are styled with only the border style, omitting the panel background style, so the title loses the panel background.\n</reference_defect>\n\n<finding file=\"rich/panel.py\" line=\"204\">\nTitle: Title/subtitle text no longer receives the panel's background style, only the border style alone\n\nThe title is now styled with `partial_border_style` only (rich/panel.py:204, 253), while the surrounding fill characters and the rest of the top/bottom border use `border_style = style + partial_border_style` (lines 148, 233-239, 258-264). The title Text is rendered via `console.render(title_text, ...)` without any base style (lines 241, 266). So when Panel(style=\"white on blue\") is used with a default border_style, the border line is drawn with the blue background but the title and subtitle characters get no background at all. This leaves a visible hole in the coloured border row, where before the change the title inherited the full border style. Only the foreground-override problem was meant to be fixed, but the panel's `style` (e.g. background) is dropped for the title.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

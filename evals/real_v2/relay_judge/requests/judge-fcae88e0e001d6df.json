@@ -1,0 +1,22 @@
+{
+ "key": "judge-fcae88e0e001d6df",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/flask/blueprints.py\" line=\"358\">\nElse branch overwrites the child blueprint url_prefix (from register_blueprint override or constructor) with the parent state prefix, which can be None, dropping the child prefix.\n</reference_defect>\n\n<finding file=\"src/flask/blueprints.py\" line=\"358\">\nTitle: New else branch clobbers a child's own url_prefix when the parent has no prefix\n\nThe new `else: bp_options[\"url_prefix\"] = state.url_prefix` runs whenever the `if` (state.url_prefix and bp_url_prefix both non-None) is false. That includes the case state.url_prefix is None while bp_url_prefix is not None (child registered via `parent.register_blueprint(child, url_prefix='/x')` or with `Blueprint(url_prefix='/x')`). Previously bp_options kept the child's explicit '/x' (copied at line 347); now it is overwritten with None. In BlueprintSetupState, a None option falls back to `self.blueprint.url_prefix` (lines 63-65), so a prefix passed through register_blueprint options is silently lost and routes move to the unprefixed path. The PR intent is to handle the parent-prefix-only case, not to drop the child's prefix. The added test only covers a child with no prefix at all.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

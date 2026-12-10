@@ -1,0 +1,22 @@
+{
+ "key": "judge-7fb40848e5c58722",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/flask/__init__.py\" line=\"68\">\nSecond __getattr__ branch for Markup checks name == 'escape' (copy-paste), so flask.Markup raises AttributeError instead of a deprecation warning.\n</reference_defect>\n\n<finding file=\"src/flask/__init__.py\" line=\"80\">\nTitle: Duplicate `if name == \"escape\"` branch makes flask.Markup unreachable (AttributeError)\n\nThe second branch at src/flask/__init__.py:80 tests `name == \"escape\"` instead of `\"Markup\"`. Since the earlier branch at line 68 already returns for \"escape\", the Markup branch (lines 80-90) is dead code. `from flask import Markup` / `flask.Markup` no longer resolves: the top-level import was removed from the module and __getattr__ falls through to `raise AttributeError(name)` at line 92. This turns the intended deprecation into an outright removal for Markup, breaking existing user code, contrary to the CHANGES entry and the warning text.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

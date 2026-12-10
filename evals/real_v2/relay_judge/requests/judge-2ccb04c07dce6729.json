@@ -1,0 +1,22 @@
+{
+ "key": "judge-2ccb04c07dce6729",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/markdown.py\" line=\"414\">\nToken name is wrong (markdown-it emits blockquote_open), so block quotes are no longer rendered as BlockQuote.\n</reference_defect>\n\n<finding file=\"rich/markdown.py\" line=\"414\">\nTitle: Unrelated element key change to \"block_quote_open\" does not match markdown-it's \"blockquote_open\" token type\n\nThe PR is about soft breaks, but it also renames the elements-table key from \"block_quote\" to \"block_quote_open\". The parser is markdown-it-py (`from markdown_it import MarkdownIt`, parser.parse at line 442), whose block quote tokens are named \"blockquote_open\"/\"blockquote_close\" (no underscore), while lookup uses `self.elements.get(token.type)` (line 552). With the key \"block_quote_open\" the lookup never matches, so block quotes fall through to UnknownElement and BlockQuote (panel/bar rendering, style markdown.block_quote) is never used; the stale key \"block_quote\" was also wrong, so this edit is an unexplained, unverified change that does not fix block quotes and is not part of the stated intent. There is no test covering block quotes or the soft-break change.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

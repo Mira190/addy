@@ -1,0 +1,22 @@
+{
+ "key": "judge-ab9b410e457a2284",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/flask/blueprints.py\" line=\"326\">\nNested blueprint always gets a url_prefix option (default \"\"), which overrides the child blueprint own constructor url_prefix; child prefix is ignored unless passed at register time.\n</reference_defect>\n\n<finding file=\"src/flask/blueprints.py\" line=\"326\">\nTitle: Nested registration mutates the stored child options, corrupting re-registration of the parent\n\nIn Blueprint.register the loop writes `bp_options[\"url_prefix\"] = url_prefix` and `bp_options[\"name_prefix\"] = ...` into the dict that was stored by register_blueprint (self._blueprints). If the parent is registered more than once (supported and tested: test_blueprints.py:144-145 registers a blueprint twice with different url_prefix), the second registration sees `\"url_prefix\" in bp_options` as true because of the first run's write, and concatenates the new parent prefix with the first registration's already-combined prefix (e.g. '/2' + '/1/child'), producing wrong URLs. Even for a single parent registered without a prefix, the stored dict is permanently altered.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

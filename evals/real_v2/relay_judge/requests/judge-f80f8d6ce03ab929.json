@@ -1,0 +1,22 @@
+{
+ "key": "judge-f80f8d6ce03ab929",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/traceback.py\" line=\"590\">\nOff-by-one: first frame flag compares index to 1 instead of 0, so whitespace/blank-line handling is applied to the wrong frame.\n</reference_defect>\n\n<finding file=\"rich/traceback.py\" line=\"590\">\nTitle: First-frame flag computed as index == 1 instead of index == 0\n\nThe loop was changed from `for first, frame in loop_first(stack.frames)` to `enumerate(stack.frames)` and `first = frame_index == 1` (rich/traceback.py:590). `first` must be true for the first frame (index 0), as loop_first provided. With `== 1`, the blank separator line at line 602-603 (`if not frame.filename.startswith(\"<\") and not first: yield \"\"`) is emitted before frame 0 and omitted before frame 1, so the rendered traceback has a spurious leading blank line and the first two real frames are run together without the separating blank line. This regresses every traceback rendering, not just the max_frames path.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

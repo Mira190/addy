@@ -1,0 +1,22 @@
+{
+ "key": "judge-2650e9d3d9358f4c",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/jinja2/parser.py\" line=\"277\">\nRequired-block check assumes every body node is Output with .nodes; other nodes (set, if) raise AttributeError instead of a syntax error.\n</reference_defect>\n\n<finding file=\"src/jinja2/parser.py\" line=\"277\">\nTitle: Required-block validation raises AttributeError for non-Output bodies instead of TemplateSyntaxError\n\nThe check iterates `for body in node.body for child in body.nodes`, assuming every statement in the block body is an `Output` node. A required block whose body contains any other statement (e.g. `{% if true %}{% endif %}`, a nested `{% block y %}`, `{% set %}`, `{% for %}`) yields a node with no `.nodes` attribute, so parsing crashes with AttributeError rather than the intended `self.fail(\"Required blocks can only contain comments or whitespace\")`. The tests (test_invalid_required master1/master2 cases) are placed after the first statement inside a single `pytest.raises`, so they never execute and mask this.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

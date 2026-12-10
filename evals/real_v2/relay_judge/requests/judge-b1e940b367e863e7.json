@@ -1,0 +1,22 @@
+{
+ "key": "judge-b1e940b367e863e7",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/werkzeug/datastructures.py\" line=\"2958\">\nFileStorage.save calls fspath on any dst; os.fspath raises TypeError for open file objects, breaking saving to file-like objects.\n</reference_defect>\n\n<finding file=\"src/werkzeug/datastructures.py\" line=\"2958\">\nTitle: FileStorage.save() calls fspath() on open file objects, raising TypeError on Python 3.6+\n\n`save()` now does `dst = fspath(dst)` unconditionally. On Python 3.6+ `_compat.fspath` is `os.fspath`, which raises `TypeError: expected str, bytes or os.PathLike object` for anything that is not str, bytes or PathLike. The docstring and the previous code explicitly allow `dst` to be an open file object (e.g. `BytesIO`, an opened file) and only converted PurePath. Such calls (`storage.save(open(path,'wb'))`, `save(BytesIO())`) now fail before copying. Only the Python < 3.6 fallback passes non-path objects through. The test change removed the only coverage of non-path destinations, so this is not caught.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

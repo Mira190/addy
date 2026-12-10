@@ -1,0 +1,22 @@
+{
+ "key": "judge-172a5f91c756a0cc",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/flask/blueprints.py\" line=\"326\">\nNested blueprint always gets a url_prefix option (default \"\"), which overrides the child blueprint own constructor url_prefix; child prefix is ignored unless passed at register time.\n</reference_defect>\n\n<finding file=\"src/flask/blueprints.py\" line=\"326\">\nTitle: register() mutates stored child options, breaking multiple registrations of a parent\n\nThe loop writes `bp_options[\"url_prefix\"]` and `bp_options[\"name_prefix\"]` into the dict saved in `self._blueprints` by register_blueprint. The stored dict is changed on the first registration. If the parent is registered a second time (the docs explicitly allow registering a blueprint multiple times with different prefixes), `\"url_prefix\" in bp_options` is now true with the first registration's full prefix. The second registration then concatenates the second prefix onto the first one, so the nested URLs are wrong, and name_prefix is overwritten from the first run.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "key": "judge-aa7bfc0da848f539",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"510\">\nSentinel comparison uses != instead of is not, so class attribute defaults with unusual __ne__ (arrays) raise or misbehave when removing bare attributes.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"510\">\nTitle: Sentinel check uses != instead of identity, invoking arbitrary __ne__ on class attribute values\n\nThe new condition `getattr(cls, name, _sentinel) != _sentinel` (src/attr/_make.py:510) compares the user-supplied class attribute with the sentinel using `!=`, which dispatches to the attribute value's own __ne__/__eq__. Defaults whose comparison does not return a plain bool (e.g. numpy arrays, pandas objects, or custom objects with unusual __eq__/__ne__) will either raise (\"truth value of an array is ambiguous\") when used in the `and` chain, or wrongly evaluate falsy, so the attribute is not deleted or class creation crashes. The previous `is not None` check was identity based and could not misbehave this way. The intent is an unambiguous presence test, which requires `is not _sentinel`.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

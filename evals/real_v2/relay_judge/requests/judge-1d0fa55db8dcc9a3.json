@@ -1,0 +1,22 @@
+{
+ "key": "judge-1d0fa55db8dcc9a3",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/flask/app.py\" line=\"693\">\nDefault ENV config falls back to 'development' when FLASK_ENV unset, instead of 'production' (previous get_env behavior and documented default).\n</reference_defect>\n\n<finding file=\"src/flask/app.py\" line=\"693\">\nTitle: ENV config default changed from 'production' to 'development' when FLASK_ENV is unset\n\nThe old code was `get_env()`, which returned `os.environ.get(\"FLASK_ENV\") or \"production\"`. The replacement is `os.environ.get(\"FLASK_ENV\") or \"development\"`. Every app without FLASK_ENV set now reports config[\"ENV\"] and app.env as 'development'. The documented default for env is 'production' (the new property docstring at app.py:857 says so), and app.run() uses 'production' for the same fallback at app.py:990. Extensions and user code that still check app.config['ENV'] == 'production' or == 'development' will take the wrong branch, with a security impact for code that enables dev-only behaviour on 'development'. The intent was only to deprecate FLASK_ENV, not to change the default.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

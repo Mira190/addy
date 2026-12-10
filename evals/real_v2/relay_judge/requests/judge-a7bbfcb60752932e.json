@@ -1,0 +1,22 @@
+{
+ "key": "judge-a7bbfcb60752932e",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/flask/blueprints.py\" line=\"358\">\nElse branch overwrites the child blueprint url_prefix (from register_blueprint override or constructor) with the parent state prefix, which can be None, dropping the child prefix.\n</reference_defect>\n\n<finding file=\"src/flask/blueprints.py\" line=\"358\">\nTitle: New else branch discards a child's url_prefix passed at register_blueprint when parent has no prefix\n\nThe else branch runs whenever state.url_prefix is None OR bp_url_prefix is None. When the parent has no prefix (state.url_prefix is None) but the child was nested with an explicit prefix (bp_options['url_prefix'], e.g. parent.register_blueprint(child, url_prefix='/x')), bp_options['url_prefix'] is overwritten with None. The child's setup state then falls back to blueprint.url_prefix (blueprints.py:63-65) and the explicit '/x' override is silently lost, so routes are served without it. Only the case blueprint.url_prefix is set happens to work via the fallback.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

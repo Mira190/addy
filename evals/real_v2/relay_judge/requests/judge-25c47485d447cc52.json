@@ -1,0 +1,22 @@
+{
+ "key": "judge-25c47485d447cc52",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"510\">\nSentinel comparison uses != instead of is not, so class attribute defaults with unusual __ne__ (arrays) raise or misbehave when removing bare attributes.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"510\">\nTitle: Sentinel compared with `!=` instead of identity, invoking arbitrary __ne__/__eq__ of user defaults\n\nThe new check `getattr(cls, name, _sentinel) != _sentinel` calls the default value's own __ne__ (or reflected __eq__). The class attribute here is user-supplied (e.g. `x: np.ndarray = np.zeros(3)`, or objects with a custom __eq__). For a numpy array, `arr != _sentinel` returns an array, and the `and` then raises ValueError (ambiguous truth value) during class creation. For an object whose __eq__ always returns True, `!=` can be False, so the attribute is not deleted. The sentinel pattern is meant for an identity test, and the diff comment says 'unequivocal getattr() defaults'. The previous `is not None` was identity-based and could not hit this.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

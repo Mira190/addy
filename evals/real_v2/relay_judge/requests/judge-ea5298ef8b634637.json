@@ -1,0 +1,22 @@
+{
+ "key": "judge-ea5298ef8b634637",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/click/core.py\" line=\"2900\">\nRevert drops the is_bool_flag guard, so boolean flags with flag_value=False, default=True always resolve to False (issue 3111 regression).\n</reference_defect>\n\n<finding file=\"src/click/core.py\" line=\"2900\">\nTitle: Revert reintroduces default=True substitution for boolean flags (negative flag regression, issue 3111)\n\nThe reverted condition `value is True and self.is_flag` no longer excludes boolean flags (`is_bool_flag`, defined at core.py:2812). For a boolean flag with `flag_value=False, default=True`, get_default() now returns `self.flag_value` (False) instead of the legitimate Python value True. The default is silently always False, whether or not the flag is passed. The removed docstring described this exact failure. The tests in tests/test_options.py around line 2380 also encode the post-fix behaviour, so they are likely to fail or be left stale after this revert.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

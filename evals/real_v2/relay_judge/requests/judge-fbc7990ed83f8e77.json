@@ -1,0 +1,22 @@
+{
+ "key": "judge-fbc7990ed83f8e77",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/_models.py\" line=\"662\">\nHeaders.update iterates raw items and assigns one by one, so repeated headers in the update source overwrite each other and all but the last are lost.\n</reference_defect>\n\n<finding file=\"httpx/_models.py\" line=\"662\">\nTitle: Headers.update now keeps only the last value of repeated keys in the argument\n\nupdate() was changed from iterating the merged mapping view (`for header in headers: self[header] = headers[header]`, where headers[header] joins duplicate values with \", \") to iterating `headers.raw`, calling `self[key] = value` for each raw pair. __setitem__ replaces every existing entry of that key, so when the argument contains the same header more than once (e.g. Headers([(\"Accept\", \"a\"), (\"Accept\", \"b\")]) or a list of tuples with a repeated key, which Headers() accepts), each assignment overwrites the previous one and only the last value survives (\"b\" instead of \"a, b\"). Headers from Client(headers=...), request-level headers merged via update (httpx/_client.py:212, 356) and cookies/multi-valued headers like Accept or Set-Cookie can silently lose values. No test covers update with duplicate keys.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

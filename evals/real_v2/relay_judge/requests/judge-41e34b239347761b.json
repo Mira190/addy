@@ -1,0 +1,22 @@
+{
+ "key": "judge-41e34b239347761b",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/jinja2/environment.py\" line=\"407\">\noverlay() enable_async defaults to False instead of missing, so every overlay silently disables async on an async environment.\n</reference_defect>\n\n<finding file=\"src/jinja2/environment.py\" line=\"407\">\nTitle: overlay(enable_async=False) default makes every overlay silently disable async\n\nEvery other overlay parameter defaults to the `missing` sentinel so unspecified options are inherited from the parent. `enable_async` defaults to `False`, so the later guard `if enable_async is not missing: rv.is_async = enable_async` (environment.py:447-448) is always true and every overlay() call without the argument resets `is_async` to False. An overlay of an async environment (`Environment(enable_async=True).overlay(...)`) therefore silently becomes synchronous, breaking existing callers, contradicting the documented 'shares all the data with the current environment except the overridden attributes'. The sentinel check shows the author intended `missing` as the default.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

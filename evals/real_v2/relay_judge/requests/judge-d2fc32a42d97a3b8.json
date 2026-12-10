@@ -1,0 +1,22 @@
+{
+ "key": "judge-d2fc32a42d97a3b8",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/decoders.py\" line=\"228\">\nLineDecoder only handles a trailing \"\\r\" in the buffer when the next chunk starts with \"\\n\"; otherwise the \"\\r\" is not treated as a line break and lines merge across chunks.\n</reference_defect>\n\n<finding file=\"httpx/decoders.py\" line=\"228\">\nTitle: Trailing '\\r' in buffer is only resolved when the next chunk starts with '\\n'\n\nEdge case: a chunk ends in a bare '\\r' (buffer 'a\\r') and the next chunk starts with anything other than '\\n'. The guard at line 228 does not fire, and the '\\r' stays glued to the following text. decode('a\\r') then decode('b\\n') yields 'a\\rb\\n' (a '\\r' kept in the middle of a line, two lines merged). decode('a\\r') then decode('\\r\\n') yields 'a\\r\\n' rather than 'a\\n', '\\n'. A '\\r' followed by non-'\\n' text in the same chunk is split correctly (line 250), so behaviour depends on where the chunk boundary falls.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

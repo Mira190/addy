@@ -1,0 +1,22 @@
+{
+ "key": "judge-25e65d25707d939a",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"httpx/_utils.py\" line=\"332\">\nNO_PROXY entries like IPv6 addresses or CIDR/IP are turned into \"all://*<host>\" patterns that parse wrongly, regressing the old should_not_be_proxied handling.\n</reference_defect>\n\n<finding file=\"httpx/_utils.py\" line=\"332\">\nTitle: NO_PROXY entries with a leading dot no longer exempt the bare domain, so traffic that bypassed the proxy is now proxied\n\nThe removed `should_not_be_proxied` did `name.lstrip('.')` and matched `(.+\\.)?name$`. So NO_PROXY=.example.com exempted both www.example.com and example.com. The replacement builds the mount key `all://*{hostname}` (line 332), and the comment on lines 327-328 states that '.google.com' now disables only 'www.google.com' and not 'google.com'. URLPattern turns '*.example.com' into `^.+\\.example\\.com$` (_utils.py:490-493), which does not match 'example.com'. This is a silent behaviour change for existing deployments. Requests to the apex domain, for example internal services that rely on NO_PROXY=.corp.example, now go through HTTP_PROXY/ALL_PROXY. The PR description gives no reason for changing semantics, and the removed test only covered the www case, so nothing flags the loss. Python's stdlib proxy_bypass_environment and curl also ignore the leading dot.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

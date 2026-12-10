@@ -1,0 +1,22 @@
+{
+ "key": "judge-6a2cb0eede30ef8b",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"2385\">\nkw_only_args entries include defaults (\"x=attr_dict[...]\"), so the generated pre_init call has invalid syntax / crashes when __attrs_pre_init__ takes args with kw_only attributes having defaults.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"2385\">\nTitle: Kw-only fields with defaults or factories generate invalid code for pre-init call\n\n`kw_only_args` entries can be `y=attr_dict['y'].default` or `y=NOTHING` (lines 2253-2255, 2272-2274). Line 2385 formats each as `'%s=%s' % (kw_arg, kw_arg)`, giving `y=attr_dict['y'].default=attr_dict['y'].default`. That is a SyntaxError when the generated `__init__` is compiled. This breaks class creation for any class that has a kw_only field with a default and an `__attrs_pre_init__` taking arguments.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}
