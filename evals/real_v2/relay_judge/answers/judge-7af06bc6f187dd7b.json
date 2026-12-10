@@ -1,0 +1,1 @@
+{"same_defect": false, "why": "Finding says state is discarded; reference is FrozenInstanceError from plain setattr."}

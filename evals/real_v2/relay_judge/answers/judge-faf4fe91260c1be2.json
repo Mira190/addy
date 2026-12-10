@@ -1,0 +1,1 @@
+{"same_defect": false, "why": "Reference is Python 3.6 incompatibility/missing members; finding is isatty returning None, a different issue."}

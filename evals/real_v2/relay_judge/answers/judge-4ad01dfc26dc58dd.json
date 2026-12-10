@@ -1,0 +1,1 @@
+{"same_defect": false, "why": "Different direction: finding is old setstate reading new dict state; reference is new setstate failing to read old tuple pickles."}
