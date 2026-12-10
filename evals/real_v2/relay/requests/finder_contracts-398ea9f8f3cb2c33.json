@@ -1,0 +1,84 @@
+{
+ "key": "finder_contracts-398ea9f8f3cb2c33",
+ "role": "finder:contracts",
+ "effort": "medium",
+ "system": "You are one of several independent bug finders reviewing a code change before\nit merges. The goal is to catch defects that would break behaviour in\nproduction, leak data, or block a rollback, so a human reviewer can spend their\nattention on design and risk instead. Style, naming and refactoring are out of\nscope: linters and the author own those, and reporting them buries real bugs.\n\nThe change has a stated intent. A diff that is locally correct but doesn't do\nwhat was intended, or that breaks something elsewhere in the system, is a\ndefect; for a bug fix, a patch over the symptom that leaves the root cause is\none too.\n\nA finding is useful when the author can act on it without re-deriving it: it\npoints at a file and line present in the material below, cites the code that\nshows the problem (\"path:line\") rather than inferring behaviour from names, and\nnames the bug class (for example \"unscoped tenant query\") so every instance can\nbe fixed, not just one line. Separate verifiers will try to disprove each\nfinding, so an unsupported claim costs time and is dropped. Zero findings is a\ncomplete, valid answer.\n",
+ "prompt": "<pr_intent>\nmissing measure.py\n</pr_intent>\n\n<diff>\ndiff --git a/rich/measure.py b/rich/measure.py\nnew file mode 100644\nindex 00000000..541cda30\n--- /dev/null\n+++ b/rich/measure.py\n@@ -0,0 +1,75 @@\n+from operator import itemgetter\n+from typing import Iterable, NamedTuple, TYPE_CHECKING, Union\n+\n+from . import errors\n+from .protocol import is_renderable\n+from .segment import Segment\n+\n+if TYPE_CHECKING:\n+    from .console import Console, RenderableType\n+\n+\n+class Measurement(NamedTuple):\n+    \"\"\"Range of widths for a renderable object.\"\"\"\n+\n+    minimum: int\n+    maximum: int\n+\n+    @property\n+    def span(self) -> int:\n+        \"\"\"Get difference between maximum and minimum.\"\"\"\n+        return self.maximum - self.minimum\n+\n+    def normalize(self) -> \"Measurement\":\n+        minimum, maximum = self\n+        minimum = max(0, minimum)\n+        return Measurement(minimum, max(minimum, maximum))\n+\n+    def with_maximum(self, width: int) -> \"Measurement\":\n+        \"\"\"Get a RenderableWith where the widths are <= width.\n+        \n+        Args:\n+            width (int): Maximum desired width.\n+        \n+        Returns:\n+            RenderableWidth: new RenderableWidth object.\n+        \"\"\"\n+        minimum, maximum = self\n+        return Measurement(min(minimum, width), min(maximum, width))\n+\n+    @classmethod\n+    def get(\n+        cls, console: \"Console\", renderable: \"RenderableType\", max_width: int\n+    ) -> \"Measurement\":\n+        \"\"\"Get desired width for a renderable.\"\"\"\n+        if isinstance(renderable, str):\n+            renderable = console.render_str(renderable)\n+        if is_renderable(renderable):\n+            get_console_width = getattr(renderable, \"__measure__\", None)\n+            if get_console_width is not None:\n+                render_width = get_console_width(console, max_width).with_maximum(\n+                    max_width\n+                )\n+                return render_width.normalize()\n+            else:\n+                return Measurement(1, max_width)\n+        else:\n+            raise errors.NotRenderableError(\n+                f\"Unable to get render width for {renderable!r}; \"\n+                \"a str, Segment, or object with __console__ method is required\"\n+            )\n+\n+\n+def measure_renderables(\n+    cls, console: \"Console\", renderables: Iterable[\"RenderableType\"], max_width: int\n+) -> \"Measurement\":\n+    \"\"\"Measure a number of renderables.\"\"\"\n+\n+    measurements = [\n+        Measurement.get(console, renderable, max_width) for renderable in renderables\n+    ]\n+    measured_width = Measurement(\n+        max(measurments, key=itemgetter(0)).minimum,\n+        max(measurments, key=itemgetter(1)).maximum,\n+    )\n+    return measured_width\n\n</diff>\n\n<surrounding_code>\n=== rich/measure.py ===\n1: from operator import itemgetter\n2: from typing import Iterable, NamedTuple, TYPE_CHECKING, Union\n3: \n4: from . import errors\n5: from .protocol import is_renderable\n6: from .segment import Segment\n7: \n8: if TYPE_CHECKING:\n9:     from .console import Console, RenderableType\n10: \n11: \n12: class Measurement(NamedTuple):\n13:     \"\"\"Range of widths for a renderable object.\"\"\"\n14: \n15:     minimum: int\n16:     maximum: int\n17: \n18:     @property\n19:     def span(self) -> int:\n20:         \"\"\"Get difference between maximum and minimum.\"\"\"\n21:         return self.maximum - self.minimum\n22: \n23:     def normalize(self) -> \"Measurement\":\n24:         minimum, maximum = self\n25:         minimum = max(0, minimum)\n26:         return Measurement(minimum, max(minimum, maximum))\n27: \n28:     def with_maximum(self, width: int) -> \"Measurement\":\n29:         \"\"\"Get a RenderableWith where the widths are <= width.\n30:         \n31:         Args:\n32:             width (int): Maximum desired width.\n33:         \n34:         Returns:\n35:             RenderableWidth: new RenderableWidth object.\n36:         \"\"\"\n37:         minimum, maximum = self\n38:         return Measurement(min(minimum, width), min(maximum, width))\n39: \n40:     @classmethod\n41:     def get(\n42:         cls, console: \"Console\", renderable: \"RenderableType\", max_width: int\n43:     ) -> \"Measurement\":\n44:         \"\"\"Get desired width for a renderable.\"\"\"\n45:         if isinstance(renderable, str):\n46:             renderable = console.render_str(renderable)\n47:         if is_renderable(renderable):\n48:             get_console_width = getattr(renderable, \"__measure__\", None)\n49:             if get_console_width is not None:\n50:                 render_width = get_console_width(console, max_width).with_maximum(\n51:                     max_width\n52:                 )\n53:                 return render_width.normalize()\n54:             else:\n55:                 return Measurement(1, max_width)\n56:         else:\n57:             raise errors.NotRenderableError(\n58:                 f\"Unable to get render width for {renderable!r}; \"\n59:                 \"a str, Segment, or object with __console__ method is required\"\n60:             )\n61: \n62: \n63: def measure_renderables(\n64:     cls, console: \"Console\", renderables: Iterable[\"RenderableType\"], max_width: int\n65: ) -> \"Measurement\":\n66:     \"\"\"Measure a number of renderables.\"\"\"\n67: \n68:     measurements = [\n69:         Measurement.get(console, renderable, max_width) for renderable in renderables\n70:     ]\n71:     measured_width = Measurement(\n72:         max(measurments, key=itemgetter(0)).minimum,\n73:         max(measurments, key=itemgetter(1)).maximum,\n74:     )\n75:     return measured_width\n\nUnchanged code that names symbols this change defines or edits. Check that each of these uses still holds after the change.\n\n=== docs/source/appendix/box.rst (unchanged; refers to: span) ===\n12: \n13: .. raw:: html\n14: \n15:     <pre style=\"font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace\"><span style=\"color: #800080\">         box.ASCII          </span>\n16:     +-------------------------+\n17:     |<span style=\"color: #7f7f7f; font-weight: bold\">            </span>|<span style=\"color: #7f7f7f; font-weight: bold\">            </span>|\n18:     |------------+------------|\n19:     |<span style=\"color: #7f7f7f\">            </span>|<span style=\"color: #7f7f7f\">            </span>|\n20:     |------------+------------|\n21:     |<span style=\"color: #7f7f7f; font-weight: bold\">            </span>|<span style=\"color: #7f7f7f; font-weight: bold\">            </span>|\n22:     +-------------------------+\n23:     <span style=\"color: #800080\">         box.SQUARE         </span>\n24:     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n25:     \u2502<span style=\"color: #7f7f7f; font-weight: bold\">            </span>\u2502<span style=\"color: #7f7f7f; font-weight: bold\">            </span>\u2502\n26:     \u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524\n27:     \u2502<span style=\"color: #7f7f7f\">            </span>\u2502<span style=\"color: #7f7f7f\">            </span>\u2502\n28:     \u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524\n29:     \u2502<span style=\"color: #7f7f7f; font-weight: bold\">            </span>\u2502<span style=\"color: #7f7f7f; font-weight: bold\">            </span>\u2502\n30:     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n31:     <span style=\"color: #800080\">        box.MINIMAL         </span>\n32:                             \n\n=== docs/source/protocol.rst (unchanged; refers to: Measurement) ===\n62: Measuring Renderables\n63: ~~~~~~~~~~~~~~~~~~~~~\n64: \n65: Sometimes Rich needs to know how many characters an object will take up when rendering. The :class:`~rich.table.Table` class, for instance, will use this information to calculate the optimal dimensions for the columns. If you aren't using one of the renderable objects in the Rich module, you will need to supply a ``__measure__`` method which accepts a :class:`~rich.console.Console` and the maximum width and returns a :class:`~rich.measure.Measurement` object. The Measurement object should contain the *minimum* and *maximum* number of characters required to render.\n66: \n67: For example, if we are rendering a chess board, it would require a minimum of 8 characters to render. The maximum can be left as the maximum available width (assuming a centered board)::\n68: \n69:     class ChessBoard:\n70:         def __measure__(self, console: Console, max_width: int) -> Measurement:\n71:             return Measurement(8, max_width)\n\n=== rich/console.py (unchanged; refers to: Measurement, measure_renderables) ===\n33: from ._emoji_replace import _emoji_replace\n34: \n35: from .markup import render as render_markup\n36: from .measure import measure_renderables, Measurement\n37: from ._log_render import LogRender\n38: from .default_styles import DEFAULT_STYLES\n39: from . import errors\n...\n168:             self._render = list(self._renderables)\n169:         return self._render\n170: \n171:     def __measure__(self, console: \"Console\", max_width: int) -> \"Measurement\":\n172:         if self.fit:\n173:             return measure_renderables(console, self.renderables, max_width)\n174:         else:\n175:             return Measurement(max_width, max_width)\n176: \n177:     def __console__(\n178:         self, console: \"Console\", options: \"ConsoleOptions\"\n\n=== rich/containers.py (unchanged; refers to: Measurement) ===\n14:     )\n15:     from .text import Text\n16: \n17: from .measure import Measurement\n18: \n19: T = TypeVar(\"T\")\n20: \n...\n33:         \"\"\"Console render method to insert line-breaks.\"\"\"\n34:         yield from self._renderables\n35: \n36:     def __measure__(self, console: \"Console\", max_width: int) -> \"Measurement\":\n37:         dimensions = [\n38:             Measurement.get(console, renderable, max_width)\n39:             for renderable in self._renderables\n\n=== rich/markup.py (unchanged; refers to: normalize) ===\n84:             if tag.startswith(\"[/\"):\n85:                 style_name = tag[2:-1].strip()\n86:                 if style_name:\n87:                     style_name = Style.normalize(style_name)\n88:                 else:\n89:                     try:\n90:                         style_name = style_stack[-1]\n...\n101:                 style_stack.remove(style_name)\n102:                 stylize(style_position, len(text), style_name)\n103:             else:\n104:                 style_name = Style.normalize(tag[1:-1].strip())\n105:                 styles[style_name].append(len(text))\n106:                 style_stack.append(style_name)\n107: \n\n=== rich/style.py (unchanged; refers to: normalize) ===\n111: \n112:     @classmethod\n113:     @lru_cache(maxsize=1000)\n114:     def normalize(cls, style: str) -> str:\n115:         \"\"\"Normalize a style definition so that styles with the same effect have the same string\n116:         representation.\n117:         \n</surrounding_code>\n\n<lens>Focus on contracts the change alters or relies on: default values, signatures and parameter names, return and state formats (including pickled or stored data), behaviour subclasses inherit or override, and the language and platform versions the project supports. For each, ask who depended on the old behaviour (callers, subclasses, data written by older versions, users on the oldest supported runtime) and whether it still works for them.</lens>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "findings": {
+    "type": "array",
+    "items": {
+     "type": "object",
+     "properties": {
+      "file": {
+       "type": "string"
+      },
+      "line": {
+       "type": "integer"
+      },
+      "title": {
+       "type": "string"
+      },
+      "body": {
+       "type": "string"
+      },
+      "bug_class": {
+       "type": "string"
+      },
+      "category": {
+       "type": "string",
+       "enum": [
+        "correctness",
+        "security",
+        "data_loss",
+        "performance",
+        "reliability",
+        "style",
+        "naming",
+        "cleanup",
+        "refactor",
+        "diagnostics",
+        "formatting",
+        "docs-wording"
+       ]
+      },
+      "severity": {
+       "type": "string",
+       "enum": [
+        "important",
+        "nit"
+       ]
+      },
+      "suggested_fix": {
+       "type": "string"
+      },
+      "citations": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "file",
+      "line",
+      "title",
+      "body",
+      "bug_class",
+      "category",
+      "severity",
+      "suggested_fix",
+      "citations"
+     ],
+     "additionalProperties": false
+    }
+   }
+  },
+  "required": [
+   "findings"
+  ],
+  "additionalProperties": false
+ }
+}

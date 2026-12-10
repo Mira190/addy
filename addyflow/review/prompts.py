@@ -40,6 +40,7 @@ LENSES = {
     "intent": "Focus on intent: does the diff do what the PR description says? Does it reinterpret a requirement? What did it silently leave out?",
     "concurrency_state": "Focus on state: ordering, transaction boundaries, races, caching and invalidation, idempotency.",
     "cross_system": "Focus on what this change breaks elsewhere: callers, persisted data written by older versions, public APIs, migrations, config.",
+    "contracts": "Focus on contracts the change alters or relies on: default values, signatures and parameter names, return and state formats (including pickled or stored data), behaviour subclasses inherit or override, and the language and platform versions the project supports. For each, ask who depended on the old behaviour (callers, subclasses, data written by older versions, users on the oldest supported runtime) and whether it still works for them.",
     "data_safety": "Focus on data safety: PII in logs/errors, missing authorization or tenant scoping, injection, secrets.",
     "security": "You are the security reviewer. Find exploitable issues: authn/authz gaps, injection, SSRF, path traversal, unsafe deserialization, secrets in code or logs, unsafe defaults.",
 }

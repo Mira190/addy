@@ -49,6 +49,10 @@ HOLDOUT_FRACTION = 1 / 3
 VARIANTS = {
     "quick": dict(level="quick"),
     "standard": dict(level="standard"),
+    # candidate: the three standard lenses overlap heavily on dev (each finds
+    # 25-27 of the 30 raw hits), so swap the one with the fewest unique hits
+    # for a lens with a different viewpoint. Same number of calls.
+    "standard_contracts": dict(level="standard", lenses=["correctness", "edge_cases", "contracts"]),
 }
 
 JUDGE_SYSTEM = (
@@ -86,7 +90,7 @@ def run_case(variant: str, case: dict, backend):
     diff = parse(raw)
     cfg = config.Config(level=VARIANTS[variant]["level"])
     inp = review_input_for(repo, base, head, diff, intent, cfg)
-    return Reviewer(backend, cfg, max_workers=128).review(inp, Ledger())
+    return Reviewer(backend, cfg, lenses=VARIANTS[variant].get("lenses"), max_workers=128).review(inp, Ledger())
 
 
 def at_place(f, a) -> bool:
