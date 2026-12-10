@@ -1,0 +1,1 @@
+{"same_defect": false, "why": "KeyError on del __dict__, not __qualname__."}

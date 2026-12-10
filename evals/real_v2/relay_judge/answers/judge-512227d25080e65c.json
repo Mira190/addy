@@ -1,0 +1,1 @@
+{"same_defect": false, "why": "Slots conflict with class variables, not __qualname__."}

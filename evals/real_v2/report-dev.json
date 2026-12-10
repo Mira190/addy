@@ -1,0 +1,893 @@
+{
+ "split": "dev",
+ "summary": {
+  "standard/all": {
+   "cases": 40,
+   "bugs": 40,
+   "found_raw": 30,
+   "found_final": 29,
+   "recall_final": 0.725,
+   "lost_in_verification": 1,
+   "unmatched_important": 38,
+   "input_tokens_est": 8694592
+  },
+  "standard/attrs": {
+   "cases": 7,
+   "bugs": 7,
+   "found_raw": 4,
+   "found_final": 4,
+   "recall_final": 0.571,
+   "lost_in_verification": 0,
+   "unmatched_important": 16,
+   "input_tokens_est": 2012656
+  },
+  "standard/click": {
+   "cases": 2,
+   "bugs": 2,
+   "found_raw": 1,
+   "found_final": 1,
+   "recall_final": 0.5,
+   "lost_in_verification": 0,
+   "unmatched_important": 1,
+   "input_tokens_est": 470269
+  },
+  "standard/flask": {
+   "cases": 4,
+   "bugs": 4,
+   "found_raw": 3,
+   "found_final": 3,
+   "recall_final": 0.75,
+   "lost_in_verification": 0,
+   "unmatched_important": 3,
+   "input_tokens_est": 1112740
+  },
+  "standard/httpx": {
+   "cases": 3,
+   "bugs": 3,
+   "found_raw": 2,
+   "found_final": 2,
+   "recall_final": 0.667,
+   "lost_in_verification": 0,
+   "unmatched_important": 3,
+   "input_tokens_est": 662804
+  },
+  "standard/jinja": {
+   "cases": 3,
+   "bugs": 3,
+   "found_raw": 3,
+   "found_final": 3,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 4,
+   "input_tokens_est": 1003742
+  },
+  "standard/markupsafe": {
+   "cases": 1,
+   "bugs": 1,
+   "found_raw": 1,
+   "found_final": 1,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 0,
+   "input_tokens_est": 51380
+  },
+  "standard/rich": {
+   "cases": 18,
+   "bugs": 18,
+   "found_raw": 14,
+   "found_final": 13,
+   "recall_final": 0.722,
+   "lost_in_verification": 1,
+   "unmatched_important": 11,
+   "input_tokens_est": 2958995
+  },
+  "standard/werkzeug": {
+   "cases": 2,
+   "bugs": 2,
+   "found_raw": 2,
+   "found_final": 2,
+   "recall_final": 1.0,
+   "lost_in_verification": 0,
+   "unmatched_important": 0,
+   "input_tokens_est": 422006
+  }
+ },
+ "rows": [
+  {
+   "variant": "standard",
+   "id": "attrs-0d3cf3f6",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "src/attr/_funcs.py:204 evolve passes init=False attributes to __init__, so valid classes raise a bogus AttrsAttributeNotFoundError",
+    "src/attr/_funcs.py:206 evolve overwrites a caller's change when it is passed under the init (stripped) name of a private attribute",
+    "src/attr/_funcs.py:208 evolve silently discards a change given under the __init__ name of a private attribute",
+    "src/attr/_funcs.py:216 evolve maps every TypeError from cls(**changes) to AttrsAttributeNotFoundError and parses the message by string splitting",
+    "src/attr/_funcs.py:219 evolve misreports any TypeError from cls(**changes) as an unknown-attribute error"
+   ],
+   "calls": 13,
+   "input_tokens_est": 259195,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "attrs-7b201eb1",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "src/attr/_make.py:203 slots=True with these= conflicts with existing class attributes of the same name (ValueError) and is not handled",
+    "src/attr/_make.py:206 slots=True raises KeyError when the class has no __dict__ entry of its own (e.g. subclass of a regular class)",
+    "src/attr/_make.py:206 del cl_dict['__dict__'] raises KeyError for classes that don't introduce __dict__",
+    "src/attr/_make.py:207 Rebuilding the class with type() breaks zero-argument super() and drops a custom metaclass"
+   ],
+   "calls": 17,
+   "input_tokens_est": 270383,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "attrs-89a890a3",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "src/attr/_make.py:935 slots __setstate__ no longer accepts tuple state from pickles created by earlier versions"
+   ],
+   "calls": 11,
+   "input_tokens_est": 383076,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "attrs-c2824ac3",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/attr/_make.py:2378 pre_init call reuses __init__ parameter declarations (with defaults) as call arguments, so defaulted/factory params are never forwarded",
+    "src/attr/_make.py:2385 Keyword-only args with defaults or factories generate invalid pre_init call (SyntaxError)"
+   ],
+   "calls": 9,
+   "input_tokens_est": 415139,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "attrs-c6143d51",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/attr/validators.pyi:30 Stub parameter name for set_disabled does not match the implementation"
+   ],
+   "calls": 7,
+   "input_tokens_est": 206865,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "attrs-d2be76c9",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/attr/_make.py:538 Inherited __setstate__ triggers NotImplementedError for cache_hash subclasses of cache_hash classes",
+    "src/attr/_make.py:546 Dict-class __setstate__ discards the pickled state, so deserialized instances lose all their attributes",
+    "src/attr/_make.py:546 Injected __setstate__ for dict classes discards the pickled state"
+   ],
+   "calls": 11,
+   "input_tokens_est": 317112,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "attrs-dc1b5a01",
+   "repo": "attrs",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 7,
+   "input_tokens_est": 160886,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "click-bb7be1f6",
+   "repo": "click",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 198821,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "click-d874b0a2",
+   "repo": "click",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "src/click/core.py:1254 MultiCommand.to_info_dict dereferences get_command() result without a None check"
+   ],
+   "calls": 7,
+   "input_tokens_est": 271448,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "flask-6fbdeb80",
+   "repo": "flask",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 73445,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "flask-9c02f07f",
+   "repo": "flask",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 261069,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "flask-ef95998d",
+   "repo": "flask",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/flask/cli.py:957 flask shell banner still reads deprecated current_app.env"
+   ],
+   "calls": 7,
+   "input_tokens_est": 374708,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "flask-f92e820b",
+   "repo": "flask",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "src/flask/blueprints.py:320 Computed url_prefix ignores the parent's and child's constructor url_prefix, contradicting the documented behaviour",
+    "src/flask/blueprints.py:326 Nested registration mutates stored child options, so re-registering the parent compounds prefixes"
+   ],
+   "calls": 9,
+   "input_tokens_est": 403518,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "httpx-248aa580",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "httpx/decoders.py:228 Trailing '\\r' in buffer is only resolved when the next chunk starts with '\\n'",
+    "httpx/decoders.py:241 Buffered trailing '\\r' is not treated as a line ending when next chunk does not start with '\\n'",
+    "httpx/decoders.py:256 LineDecoder.decode overwrites the pending buffer instead of appending, dropping data across chunks"
+   ],
+   "calls": 11,
+   "input_tokens_est": 222715,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "httpx-682cad39",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 9,
+   "input_tokens_est": 266261,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "httpx-c725387b",
+   "repo": "httpx",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 173828,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "jinja-21da8f52",
+   "repo": "jinja",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 150287,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "jinja-8da77f97",
+   "repo": "jinja",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/jinja2/parser.py:277 Required-block body check assumes every body node has .nodes; non-Output statements raise AttributeError instead of a syntax error"
+   ],
+   "calls": 7,
+   "input_tokens_est": 345953,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "jinja-aafe94d9",
+   "repo": "jinja",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "src/jinja2/utils.py:843 jinja2.Markup is now a distinct subclass, breaking isinstance checks and spreading warnings",
+    "src/jinja2/utils.py:844 Deprecated jinja2.Markup shim raises TypeError on any construction with arguments",
+    "src/jinja2/utils.py:851 Deprecated jinja2.Markup shim raises TypeError when given a value"
+   ],
+   "calls": 12,
+   "input_tokens_est": 507502,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "markupsafe-965067ff",
+   "repo": "markupsafe",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 9,
+   "input_tokens_est": 51380,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-04fbb05e",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/measure.py:64 measure_renderables has a stray `cls` parameter, so the caller in console.py raises TypeError"
+   ],
+   "calls": 9,
+   "input_tokens_est": 26094,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-062488ff",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "rich/traceback.py:183 Runtime-evaluated `Tuple[...] | None` annotation fails at import on Python < 3.10"
+   ],
+   "calls": 7,
+   "input_tokens_est": 71064,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-13f87a40",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/cells.py:153 _cell_len no longer treats a ZWJ sequence as a single glyph, so it over-counts emoji ZWJ sequences"
+   ],
+   "calls": 11,
+   "input_tokens_est": 324964,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-637d3d0a",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "rich/pretty.py:146 Pretty.__rich_measure__ ignores max_string (and max_length), so measured width does not match rendered output"
+   ],
+   "calls": 5,
+   "input_tokens_est": 192274,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-7a38204c",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "nit"
+   ],
+   "unmatched_important": [],
+   "calls": 7,
+   "input_tokens_est": 29552,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-7af96dca",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/console.py:845 log(justify=...) no longer applies full justification after justify was dropped from Text creation"
+   ],
+   "calls": 9,
+   "input_tokens_est": 165106,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-829cd5f7",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 49611,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-865fe7ca",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/console.py:866 Console.render dereferences the possibly-None 'options' argument instead of _options",
+    "rich/console.py:964 Explicit print/log highlight=True is ignored when the Console was created with highlight=False"
+   ],
+   "calls": 14,
+   "input_tokens_est": 557128,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-96899fd4",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [
+    "rich/highlighter.py:76 Unrelated attrib_value regex change (\\w+ to \\S+) swallows trailing punctuation and braces in reprs"
+   ],
+   "calls": 9,
+   "input_tokens_est": 266669,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-99ed636b",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 239381,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-a0b69820",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 11,
+   "input_tokens_est": 181775,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-c1f04c05",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 6259,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-c55b357f",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 8,
+   "input_tokens_est": 130322,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-d38ffef7",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 45247,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-d598f371",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [],
+   "calls": 6,
+   "input_tokens_est": 160702,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-e30b822e",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "nit"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 142844,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-e96d889b",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 249425,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "rich-ee60bc13",
+   "repo": "rich",
+   "kind": "incident",
+   "hits_raw": [
+    false
+   ],
+   "hits_final": [
+    false
+   ],
+   "hit_severity": [],
+   "unmatched_important": [
+    "rich/cells.py:118 chop_cells measures from the end with a bogus +1 offset, so folded words get ragged, non-greedy line breaks",
+    "rich/cells.py:118 Reverse-order chop packs from the tail, so the first chunk of a folded word is short",
+    "rich/cells.py:118 chop_cells now chunks from the tail with an arbitrary '+1' offset, so fold boundaries are wrong unless the length happens to fit"
+   ],
+   "calls": 13,
+   "input_tokens_est": 120578,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "werkzeug-4aa0024e",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 7,
+   "input_tokens_est": 193454,
+   "errors": []
+  },
+  {
+   "variant": "standard",
+   "id": "werkzeug-ad0ef8c5",
+   "repo": "werkzeug",
+   "kind": "incident",
+   "hits_raw": [
+    true
+   ],
+   "hits_final": [
+    true
+   ],
+   "hit_severity": [
+    "important"
+   ],
+   "unmatched_important": [],
+   "calls": 5,
+   "input_tokens_est": 228552,
+   "errors": []
+  }
+ ]
+}

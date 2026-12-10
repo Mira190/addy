@@ -1,0 +1,22 @@
+{
+ "key": "judge-31b1d2804ed76468",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/console.py\" line=\"1055\">\nrender_str now gates highlighting on the console default, but print() does not pass its highlight arg, so print(highlight=True) is ignored when Console(highlight=False).\n</reference_defect>\n\n<finding file=\"rich/console.py\" line=\"1055\">\nTitle: Per-call print/log highlight=True is ignored when the Console was created with highlight=False\n\n_collect_renderables picks the highlighter from the per-call flag (console.py:1039-1040: highlight or (highlight is None and self._highlight)) and passes it as highlighter=_highlighter (console.py:1055). It does not pass highlight=. render_str then computes highlight_enabled = highlight or (highlight is None and self._highlight) (console.py:950) with highlight=None, so it falls back to the Console default. With Console(highlight=False), console.print('1 2 3', highlight=True) now gets highlight_enabled False and _highlighter None (console.py:964), and the explicit highlighter is dropped. Before this change an explicit highlighter was always applied (if highlighter is not None). The per-call override is a regression.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

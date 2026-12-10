@@ -1,0 +1,22 @@
+{
+ "key": "judge-c9df251f5ed240ab",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/jinja2/utils.py\" line=\"851\">\njinja2.Markup overrides __init__ on a str subclass and forwards args to object.__init__, raising TypeError; must override __new__.\n</reference_defect>\n\n<finding file=\"src/jinja2/utils.py\" line=\"851\">\nTitle: Deprecated jinja2.Markup shim raises TypeError when given a value\n\nThe shim `class Markup(markupsafe.Markup)` overrides `__init__(self, *args, **kwargs)` and calls `super().__init__(*args, **kwargs)`. markupsafe.Markup is a str subclass that builds its value in `__new__`; `__init__` resolves to `object.__init__`. Because this class overrides `__init__`, `object.__init__` rejects any extra arguments, so `jinja2.Markup('<b>')` raises `TypeError: object.__init__() takes exactly one argument` instead of warning and returning a Markup. This breaks the public `from jinja2 import Markup` API that was meant to be kept as a deprecated alias. The warning should be emitted from `__new__`, which receives the value. A second consequence: str-returning Markup methods use `self.__class__`, so operations on instances of this subclass would re-trigger the deprecation warning, and `isinstance(markupsafe.Markup(...), jinja2.Markup)` is False. No test exercises the deprecated shim, so the break goes unnoticed.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

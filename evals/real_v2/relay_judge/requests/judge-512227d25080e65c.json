@@ -1,0 +1,22 @@
+{
+ "key": "judge-512227d25080e65c",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"207\">\nRebuilding the slotted class with type() loses __qualname__, so reprs of nested/local slotted classes lack the enclosing names that dict classes show.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"203\">\nTitle: slots=True with these= conflicts with existing class attributes of the same name (ValueError) and is not handled\n\n__slots__ is built from every name in __attrs_attrs__ (line 203), but only names found as _CountingAttr in the class body (ca_list, lines 188-191) are removed from cl_dict. With `these={...}` (documented for properties or Django models, lines 154-160) the attrs names may already exist in the class namespace as properties or plain class attributes. They are not removed, so `type(...)` fails with `ValueError: 'x' in __slots__ conflicts with class variable`. The same happens for inherited attributes and a default-valued class variable of the same name.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

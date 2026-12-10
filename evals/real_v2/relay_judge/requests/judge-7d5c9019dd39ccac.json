@@ -1,0 +1,22 @@
+{
+ "key": "judge-7d5c9019dd39ccac",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"207\">\nRebuilding the slotted class with type() loses __qualname__, so reprs of nested/local slotted classes lack the enclosing names that dict classes show.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"206\">\nTitle: del cl_dict['__dict__'] raises KeyError for classes that don't introduce __dict__\n\n`del cl_dict['__dict__']` (src/attr/_make.py:206) assumes the decorated class's own namespace contains a '__dict__' descriptor. That is only true for a class whose bases are all slotted/object. A class that inherits from a non-slotted base (e.g. `@attr.s(slots=True) class Sub(Super)` with Super from `@attr.s`, or any plain class), or a class that already declares __slots__, has no '__dict__' entry in cl.__dict__, so decoration fails with KeyError at class-definition time. The same copy also keeps the stale '__weakref__' descriptor from the old class in cl_dict, which does not belong to the new slotted layout.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

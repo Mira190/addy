@@ -1,0 +1,1 @@
+{"same_defect": false, "why": "Weakref/pickle issue, not __qualname__."}

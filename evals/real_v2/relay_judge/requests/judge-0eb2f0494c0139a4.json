@@ -1,0 +1,22 @@
+{
+ "key": "judge-0eb2f0494c0139a4",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/jinja2/utils.py\" line=\"851\">\njinja2.Markup overrides __init__ on a str subclass and forwards args to object.__init__, raising TypeError; must override __new__.\n</reference_defect>\n\n<finding file=\"src/jinja2/utils.py\" line=\"849\">\nTitle: Deprecated jinja2.Markup shim raises TypeError on construction\n\nThe new `class Markup(markupsafe.Markup)` overrides `__init__` and forwards the constructor arguments with `super().__init__(*args, **kwargs)`. markupsafe.Markup builds its value in `__new__` and has no `__init__`, so this resolves to `object.__init__`. Because the subclass overrides `__init__`, object.__init__ rejects any extra arguments with `TypeError: object.__init__() takes exactly one argument`. Every `jinja2.Markup('x')` call (the previously supported import, which the PR means to deprecate and keep working) now fails instead of warning, so existing user code breaks rather than getting a DeprecationWarning.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

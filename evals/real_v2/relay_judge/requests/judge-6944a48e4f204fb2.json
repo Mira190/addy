@@ -1,0 +1,22 @@
+{
+ "key": "judge-6944a48e4f204fb2",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"207\">\nRebuilding the slotted class with type() loses __qualname__, so reprs of nested/local slotted classes lack the enclosing names that dict classes show.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"207\">\nTitle: Slots class loses weakref support and Python 2 default pickling\n\nThe rebuilt class declares __slots__ without '__weakref__' and removes '__dict__', so `weakref.ref(instance)` raises TypeError for slots classes although the same class works without slots=True. Instances also have no __getstate__/__setstate__: on Python 2 (this code base targets it, see `_compat`) pickle protocol 0/1 refuses classes with __slots__ and no __getstate__, and `copy`/pickle of slots instances is not exercised by any test.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

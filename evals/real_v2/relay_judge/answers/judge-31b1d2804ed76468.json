@@ -1,0 +1,1 @@
+{"same_defect": true, "why": "Same: print does not pass highlight, so render_str falls back to console default and per-call highlight=True is ignored."}

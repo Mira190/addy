@@ -1,0 +1,22 @@
+{
+ "key": "judge-1d2b1e7bc59b9a48",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"207\">\nRebuilding the slotted class with type() loses __qualname__, so reprs of nested/local slotted classes lack the enclosing names that dict classes show.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"207\">\nTitle: Rebuilding the class with type(...) drops a custom metaclass and breaks zero-argument super()\n\nThe slots path creates a brand new class via `type(cl.__name__, cl.__bases__, cl_dict)`. This ignores the original metaclass (ABCMeta, Enum-style or custom metaclasses are silently replaced by `type`, or the call fails with a metaclass conflict when a base uses one). Methods copied into cl_dict that use zero-argument `super()` or `__class__` keep a closure cell pointing at the old, discarded class, so `super().method()` later raises TypeError because `self` is not an instance of that old class. The old class object also remains the one referenced by anything that captured it earlier (e.g. the __init__ generated before the rebuild, registries).\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

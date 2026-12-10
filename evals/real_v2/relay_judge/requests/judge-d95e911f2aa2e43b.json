@@ -1,0 +1,22 @@
+{
+ "key": "judge-d95e911f2aa2e43b",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"src/attr/_make.py\" line=\"207\">\nRebuilding the slotted class with type() loses __qualname__, so reprs of nested/local slotted classes lack the enclosing names that dict classes show.\n</reference_defect>\n\n<finding file=\"src/attr/_make.py\" line=\"206\">\nTitle: slots=True raises KeyError for classes whose own namespace lacks '__dict__' (subclass of a non-slots class, or a class already without __dict__)\n\n`del cl_dict['__dict__']` assumes cl.__dict__ always has a '__dict__' entry. That entry only exists when no base class already provides instance dicts. For `@attr.s(slots=True) class Sub(Regular)` where Regular is an ordinary or non-slots attrs class (the common inheritance case), the key is absent and class creation crashes with KeyError. The tests only subclass slots bases (SubSlots(SuperSlots)), so this path is not covered. The stale '__weakref__' entry is also left in cl_dict.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}

@@ -1,0 +1,1 @@
+{"same_defect": true, "why": "Same: __init__ override forwarding args to object.__init__ raises TypeError."}

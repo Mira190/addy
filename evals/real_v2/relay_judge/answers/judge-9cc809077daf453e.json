@@ -1,0 +1,1 @@
+{"same_defect": false, "why": "Zero-arg super and metaclass loss, not __qualname__."}
