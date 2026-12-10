@@ -163,5 +163,23 @@ def report():
     print(json.dumps(summary, indent=1))
 
 
+def gate_rows(variant: str) -> list[dict]:
+    """Per-case outcomes in the shape addyflow.selfimprove.gate expects."""
+    rows = json.loads((HERE / "report.json").read_text())["rows"]
+    return [{"case": r["id"], "kind": r["kind"], "bugs": len(r.get("hits_final", [])),
+             "found": sum(r.get("hits_final", [])), "flagged": bool(r.get("important_on_clean"))}
+            for r in rows if r["variant"] == variant]
+
+
+def compare() -> None:
+    """python run.py compare BASELINE CANDIDATE: paired stats + no-regression gate
+    on the cases both variants ran (run `report` first)."""
+    from addyflow.selfimprove import gate
+    base, cand = gate_rows(sys.argv[2]), gate_rows(sys.argv[3])
+    common = {r["case"] for r in base} & {r["case"] for r in cand}
+    print(json.dumps(gate([r for r in base if r["case"] in common], [r for r in cand if r["case"] in common]),
+                     indent=1))
+
+
 if __name__ == "__main__":
-    {"step": step, "report": report}[sys.argv[1]]()
+    {"step": step, "report": report, "compare": compare}[sys.argv[1]]()

@@ -228,8 +228,9 @@ def _merge(g: list[Finding]) -> Finding:
 
 class Reviewer:
     def __init__(self, backend: Backend, cfg: Config, lenses: list[str] | None = None,
-                 max_workers: int = 8, early_stop: bool = True):
+                 max_workers: int = 8, early_stop: bool = True, lessons=None):
         self.backend = backend
+        self.lessons = lessons  # addyflow.lessons.LessonStore (active lessons only take effect)
         self.cfg = cfg
         spec = cfg.level_spec
         self.lenses = lenses or spec["lenses"]
@@ -299,16 +300,19 @@ class Reviewer:
             c, i = job
             out = self.backend.complete_json(
                 role=f"verifier:{i}", system=prompts.VERIFIER_SYSTEM,
-                prompt=prompts.verifier_prompt(finding=c.to_dict()),
+                prompt=prompts.verifier_prompt(
+                    finding=c.to_dict(),
+                    history=self.lessons.for_candidate(c.file, c.bug_class, c.category) if self.lessons else None),
                 shared=shared, schema=prompts.VERIFIER_SCHEMA, effort=self.cfg.effort,
             )
             return c, bool(out.get("valid")), out.get("reason", "")
 
         # Votes are cast in rounds and stop once the majority is settled: with
         # 3 voters and quorum 2, two agreeing votes decide, and the third is
-        # only asked for on a split. The outcome is identical to casting every
-        # vote (a settled majority cannot flip); on the Sonnet eval every vote
-        # was unanimous, so this saves a third of verifier calls.
+        # only asked for on a split. The keep/drop verdict is identical to
+        # casting every vote (a settled majority cannot flip; checked
+        # exhaustively for n<=7). Vote counts are lower, and an error a skipped
+        # vote would have hit is never recorded.
         n, q = self.n_verifiers, self.quorum
         issued = {id(c): 0 for c in cands}
 

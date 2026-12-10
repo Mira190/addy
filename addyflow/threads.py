@@ -51,6 +51,9 @@ class Thread:
     reaction: str = ""  # one of REACTIONS once closed
     reason: str = ""
     closed_by: str = ""  # author | auto
+    bug_class: str = ""
+    category: str = ""
+    resolved_by: str = ""  # who closed it, when known (lessons need >1 person)
 
 
 class ThreadStore:
@@ -70,16 +73,17 @@ class ThreadStore:
         for f in findings:
             if f.fingerprint not in self.threads:
                 self.threads[f.fingerprint] = Thread(
-                    f.fingerprint, source, f.file, f.line, f.title, f.severity.value)
+                    f.fingerprint, source, f.file, f.line, f.title, f.severity.value,
+                    bug_class=f.bug_class, category=f.category)
 
-    def resolve(self, fingerprint: str, reaction: str, reason: str) -> Thread:
+    def resolve(self, fingerprint: str, reaction: str, reason: str, by: str = "") -> Thread:
         if reaction not in REACTIONS:
             raise ValueError(f"reaction must be one of {REACTIONS}")
         if reaction != "fixed" and not reason.strip():
             raise ValueError("closing a thread without fixing it needs a short reason")
         t = self.threads[fingerprint]
         t.status = "fixed" if reaction == "fixed" else "resolved"
-        t.reaction, t.reason, t.closed_by = reaction, reason, "author"
+        t.reaction, t.reason, t.closed_by, t.resolved_by = reaction, reason, "author", by
         return t
 
     @property

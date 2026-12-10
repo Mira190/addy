@@ -158,10 +158,18 @@ def verifier_shared(*, rules: str, files_context: str, diff_text: str) -> str:
     return "\n\n".join(parts)
 
 
-def verifier_prompt(*, finding: dict) -> str:
+def verifier_prompt(*, finding: dict, history: list[str] | None = None) -> str:
     claim = (
         f"File: {finding['file']}\nLine: {finding['line']}\nTitle: {finding['title']}\n"
         f"Bug class: {finding['bug_class']}\nClaim: {finding['body']}\n"
         f"Cited: {', '.join(finding.get('citations', []))}"
     )
-    return f"<candidate>\n{claim}\n</candidate>"
+    out = f"<candidate>\n{claim}\n</candidate>"
+    if history:
+        # Human outcomes on earlier PRs (addyflow/lessons.py). Context only: a
+        # past dismissal of the same class is not evidence about this code.
+        out += ("\n\n<review_history>\n" + "\n".join(f"- {h}" for h in history) +
+                "\nThis is context about how this repo treated similar findings before, not a rule. "
+                "Judge this candidate only on the evidence in the code. If it is a real defect here, "
+                "it is valid regardless of this history.\n</review_history>")
+    return out

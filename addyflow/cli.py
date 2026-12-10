@@ -27,6 +27,7 @@ from . import checklist as ckl
 from . import classifiers, commitgate, config, gate, gitutil, metrics, risk, steward
 from .conditions import Answer, Env
 from .diff import parse
+from .lessons import LessonStore
 from .llm import PendingAnswer, make_backend
 from .context import MAX_CONTEXT_BYTES, review_input_for
 from .review.engine import Ledger, Reviewer
@@ -120,7 +121,14 @@ def cmd_review(args) -> int:
     ctx, rules = rinp.files_context, rinp.rules
     backend = make_backend(args.backend, cfg.model, getattr(args, "relay_dir", None))
     lenses = ["security", "data_safety"] if args.security else None
-    reviewer = Reviewer(backend, cfg, lenses=lenses)
+    lessons_p = state / "lessons.json"
+    lessons = LessonStore(lessons_p) if lessons_p.exists() and not getattr(args, "no_lessons", False) else None
+    if lessons is not None and any(p.startswith(cfg.state_dir.rstrip("/") + "/") for p in diff.paths):
+        # A change may not edit what judges it: a PR that touches the state dir
+        # could plant "lessons" that teach the reviewer to look away.
+        print(f"note: this change touches {cfg.state_dir}/; review history (lessons) not used", file=sys.stderr)
+        lessons = None
+    reviewer = Reviewer(backend, cfg, lenses=lenses, lessons=lessons)
 
     store = ThreadStore(state / "threads" / f"{key}.json")
     if incremental is not None:
@@ -151,8 +159,37 @@ def cmd_threads(args) -> int:
         for t in store.threads.values():
             print(f"{t.fingerprint}  {t.status:8}  {t.severity:12}  {t.file}:{t.line}  {t.title}")
         return 0
-    store.resolve(args.fingerprint, args.reaction, args.reason or "")
+    store.resolve(args.fingerprint, args.reaction, args.reason or "", by=getattr(args, "by", "") or "")
     store.save()
+    return 0
+
+
+def cmd_lessons(args) -> int:
+    """Experience memory from human thread outcomes (addyflow/lessons.py)."""
+    root = _root()
+    cfg = _cfg(root, None)
+    state = root / cfg.state_dir
+    store = LessonStore(state / "lessons.json")
+    if args.action == "ingest":
+        for p in sorted((state / "threads").glob("*.json")):
+            for lid in store.ingest(p.stem, list(ThreadStore(p).threads.values())):
+                le = store.lessons[lid]
+                print(f"{lid}  -> {le.status:9}  {le.scope or '/'}  {le.bug_class}")
+        store.save()
+        return 0
+    if args.action == "activate":
+        report = json.loads(Path(args.gate_report).read_text())
+        try:
+            le = store.activate(args.id, report)
+        except (KeyError, ValueError) as e:
+            print(f"refused: {e}", file=sys.stderr)
+            return 1
+        store.save()
+        print(f"{le.id} active (gate {le.gate})")
+        return 0
+    for le in store.lessons.values():
+        print(f"{le.id}  {le.status:9}  dismissed={len(le.dismissed_prs)} fixed={len(le.fixed_prs)} "
+              f"shown={le.shown}  {le.scope or '/'}  {le.bug_class}")
     return 0
 
 
@@ -329,6 +366,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--pr")
     s.add_argument("--backend", default="anthropic", choices=["anthropic", "none", "relay"])
     s.add_argument("--relay-dir", help="relay backend: directory for requests/ and answers/ (default .addyflow/relay)")
+    s.add_argument("--no-lessons", action="store_true", help="ignore .addyflow/lessons.json")
     s.add_argument("--no-references", action="store_true",
                    help="show only the changed files, not unchanged call sites of changed symbols")
     s.add_argument("--json", action="store_true")
@@ -340,7 +378,14 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--fingerprint")
     s.add_argument("--reaction", choices=["fixed", "rejected", "intentional", "did_not_matter"])
     s.add_argument("--reason")
+    s.add_argument("--by", help="who closed it; lessons need closures by more than one person")
     s.set_defaults(fn=cmd_threads)
+
+    s = sub.add_parser("lessons", help="experience memory learnt from human thread outcomes")
+    s.add_argument("action", choices=["list", "ingest", "activate"])
+    s.add_argument("--id")
+    s.add_argument("--gate-report", help="JSON from addyflow.selfimprove.gate with accepted=true")
+    s.set_defaults(fn=cmd_lessons)
 
     for name, fn in (("approvals", cmd_approvals), ("gate", cmd_gate)):
         s = sub.add_parser(name)
