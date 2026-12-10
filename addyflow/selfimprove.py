@@ -26,7 +26,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 PROTECTED_GLOBS = (
-    "evals/**/cases.py", "evals/**/check_answers.py", "evals/**/*.jsonl",
+    "evals/**/cases.py", "evals/**/cases.json", "evals/**/check_answers.py", "evals/**/*.jsonl",
+    "evals/real_v2/run.py", "evals/real_v2/build.py", "evals/real_v2/relay_judge/**",
     "addyflow/evals.py", "addyflow/selfimprove.py",
 )
 
