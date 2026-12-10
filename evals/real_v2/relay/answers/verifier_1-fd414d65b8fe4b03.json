@@ -1,0 +1,1 @@
+{"valid": true, "reason": "The added docs example contains `child = Blueprint(\"child\", __name__, url_prefix=\"/child)`. The string opened before /child is never closed, so the snippet is not valid Python. The cited line contains exactly what the report says. It is a documentation defect in a new code example and not a style issue.", "citations": ["docs/blueprints.rst:131"]}
