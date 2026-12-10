@@ -1,0 +1,322 @@
+[
+ {
+  "id": "click-43a7d70f",
+  "repo": "click",
+  "intro": "43a7d70f1e2a4a929af99b848612e0fd478e6e50",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "src/click/_termui_impl.py",
+    "line": 689,
+    "line_end": 689,
+    "summary": "On Windows, passing '/select,<path>' as a single list arg makes subprocess quote the whole token when the path has spaces, so explorer fails to select the file.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "click-61f8101f",
+  "repo": "click",
+  "intro": "61f8101f4e0d02cb902ef17853fa35ad88185265",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "src/click/core.py",
+    "line": 2807,
+    "line_end": 2807,
+    "summary": "Unguarded 'default_value == \"\"' raises for default objects whose __eq__ raises on str comparison, breaking help rendering with show_default.",
+    "category": "error_handling"
+   }
+  ]
+ },
+ {
+  "id": "click-bb7be1f6",
+  "repo": "click",
+  "intro": "bb7be1f6a91f3fd1267d1a6d68771273d593f9c7",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "src/click/core.py",
+    "line": 2900,
+    "line_end": 2900,
+    "summary": "Revert drops the is_bool_flag guard, so boolean flags with flag_value=False, default=True always resolve to False (issue 3111 regression).",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "click-d874b0a2",
+  "repo": "click",
+  "intro": "d874b0a24697ab33151a667e0ff04af7cfb51e69",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "src/click/types.py",
+    "line": 50,
+    "line_end": 50,
+    "summary": "ParamType.to_info_dict reads self.name unconditionally; custom ParamType subclasses that never set name raise AttributeError.",
+    "category": "error_handling"
+   }
+  ]
+ },
+ {
+  "id": "flask-6fbdeb80",
+  "repo": "flask",
+  "intro": "6fbdeb80c76b8a698ab366d21ccd786731b17361",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "src/flask/blueprints.py",
+    "line": 358,
+    "line_end": 358,
+    "summary": "Else branch overwrites the child blueprint url_prefix (from register_blueprint override or constructor) with the parent state prefix, which can be None, dropping the child prefix.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "flask-9c02f07f",
+  "repo": "flask",
+  "intro": "9c02f07f9bb4c88207c2a6860742c452c35d2948",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/flask/__init__.py",
+    "line": 68,
+    "line_end": 80,
+    "summary": "Second __getattr__ branch for Markup checks name == 'escape' (copy-paste), so flask.Markup raises AttributeError instead of a deprecation warning.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "flask-ef95998d",
+  "repo": "flask",
+  "intro": "ef95998d79eed3b8350d8db825e3d98f25c179f2",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/flask/app.py",
+    "line": 693,
+    "line_end": 693,
+    "summary": "Default ENV config falls back to 'development' when FLASK_ENV unset, instead of 'production' (previous get_env behavior and documented default).",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "flask-f92e820b",
+  "repo": "flask",
+  "intro": "f92e820b4bf357e9792d08ce398802715a63eafe",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/flask/blueprints.py",
+    "line": 326,
+    "line_end": 326,
+    "summary": "Nested blueprint always gets a url_prefix option (default \"\"), which overrides the child blueprint own constructor url_prefix; child prefix is ignored unless passed at register time.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "jinja-21da8f52",
+  "repo": "jinja",
+  "intro": "21da8f529888a2144bafd183439d26564c6dc134",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/jinja2/environment.py",
+    "line": 407,
+    "line_end": 407,
+    "summary": "overlay() enable_async defaults to False instead of missing, so every overlay silently disables async on an async environment.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "jinja-8da77f97",
+  "repo": "jinja",
+  "intro": "8da77f9753be0c4357daf2ac8b53730a2d977fdf",
+  "split": "dev",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "src/jinja2/parser.py",
+    "line": 277,
+    "line_end": 277,
+    "summary": "Required-block check assumes every body node is Output with .nodes; other nodes (set, if) raise AttributeError instead of a syntax error.",
+    "category": "error_handling"
+   }
+  ]
+ },
+ {
+  "id": "jinja-aafe94d9",
+  "repo": "jinja",
+  "intro": "aafe94d97a75ffd82f8d38c0a9b5d7e6d250e3e7",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/jinja2/utils.py",
+    "line": 851,
+    "line_end": 851,
+    "summary": "jinja2.Markup overrides __init__ on a str subclass and forwards args to object.__init__, raising TypeError; must override __new__.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "jinja-b7ce542d",
+  "repo": "jinja",
+  "intro": "b7ce542db1cd1e85f5c47a6ec7eb584aa189bffc",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/jinja2/__init__.py",
+    "line": 55,
+    "line_end": 55,
+    "summary": "Deprecated __version__ returns the werkzeug distribution version (or raises) instead of jinja2; warning text also names Werkzeug.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "werkzeug-0d193937",
+  "repo": "werkzeug",
+  "intro": "0d193937c814032bbdee193fc6e80e08faf253ec",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/werkzeug/routing.py",
+    "line": 790,
+    "line_end": 790,
+    "summary": "Typo regex.parts raises NameError when compiling rules with merge_slashes=False and consecutive slashes.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "werkzeug-2ceab584",
+  "repo": "werkzeug",
+  "intro": "2ceab5849ee32016a4cdffb959be5c0e829d8db3",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/werkzeug/debug/console.py",
+    "line": 152,
+    "line_end": 152,
+    "summary": "locals param shadowed: dict(globals) is assigned to locals then updated with itself, so the caller locals are lost in the debugger console.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "werkzeug-411ba540",
+  "repo": "werkzeug",
+  "intro": "411ba540d7c59b20b172970ed1d844d6e19fc26a",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/werkzeug/wrappers/response.py",
+    "line": 519,
+    "line_end": 519,
+    "summary": "For 304 responses the filter keeps keys in an empty set, so all headers (Date, ETag, etc.) are stripped, not just entity headers.",
+    "category": "correctness"
+   }
+  ]
+ },
+ {
+  "id": "werkzeug-44e38c29",
+  "repo": "werkzeug",
+  "intro": "44e38c2985bcd3a7c17467bead901b8f36528f5f",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "src/werkzeug/debug/tbtools.py",
+    "line": 251,
+    "line_end": 251,
+    "summary": "Cycle memo stores exception objects in a set; unhashable exception types raise TypeError in the debugger. Should track id().",
+    "category": "error_handling"
+   }
+  ]
+ },
+ {
+  "id": "werkzeug-4aa0024e",
+  "repo": "werkzeug",
+  "intro": "4aa0024efc288742911787d59939c9f7d8c8a035",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/werkzeug/sansio/utils.py",
+    "line": 232,
+    "line_end": 232,
+    "summary": "Deprecation __getattr__ shim is guarded by TYPE_CHECKING instead of not TYPE_CHECKING, so at runtime get_content_length raises ImportError/AttributeError instead of warning.",
+    "category": "compatibility"
+   }
+  ]
+ },
+ {
+  "id": "werkzeug-7866f25e",
+  "repo": "werkzeug",
+  "intro": "7866f25e91b29cdaa098fbaa8ab0decbd1bfdae4",
+  "split": "holdout",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/werkzeug/local.py",
+    "line": 143,
+    "line_end": 143,
+    "summary": "In the non-stdlib ContextVar fallback, release_local sets {} per ident instead of removing it, so storage grows with every greenlet/thread ident and leaks memory.",
+    "category": "resource"
+   }
+  ]
+ },
+ {
+  "id": "werkzeug-9c92a5f9",
+  "repo": "werkzeug",
+  "intro": "9c92a5f90442944e75a895e34086850afe998303",
+  "split": "holdout",
+  "confidence": "medium",
+  "answers": [
+   {
+    "file": "src/werkzeug/routing/map.py",
+    "line": 231,
+    "line_end": 231,
+    "summary": "Map.bind catches only UnicodeEncodeError; str.encode(\"idna\") can raise other UnicodeError (e.g. label too long/empty), so an invalid host gives an uncaught error instead of BadHost.",
+    "category": "error_handling"
+   }
+  ]
+ },
+ {
+  "id": "werkzeug-ad0ef8c5",
+  "repo": "werkzeug",
+  "intro": "ad0ef8c51aebf4062ffb47a3da28bc1ce0fb88f4",
+  "split": "dev",
+  "confidence": "high",
+  "answers": [
+   {
+    "file": "src/werkzeug/datastructures.py",
+    "line": 2958,
+    "line_end": 2958,
+    "summary": "FileStorage.save calls fspath on any dst; os.fspath raises TypeError for open file objects, breaking saving to file-like objects.",
+    "category": "correctness"
+   }
+  ]
+ }
+]
