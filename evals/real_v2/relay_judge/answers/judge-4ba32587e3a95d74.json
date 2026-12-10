@@ -1,0 +1,1 @@
+{"same_defect": true, "why": "Same empty-set filter dropping all headers on 304."}

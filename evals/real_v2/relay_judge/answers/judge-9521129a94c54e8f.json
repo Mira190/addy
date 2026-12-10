@@ -1,0 +1,1 @@
+{"same_defect": false, "why": "Different: raw vs rendered width, not empty-code max() ValueError."}

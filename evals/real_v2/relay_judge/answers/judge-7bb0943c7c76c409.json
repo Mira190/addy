@@ -1,0 +1,1 @@
+{"same_defect": true, "why": "Same: mode assumed str, int mode raises TypeError."}

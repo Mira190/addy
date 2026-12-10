@@ -1,0 +1,1 @@
+{"same_defect": true, "why": "Same: function class attribute binds as method, passing self."}

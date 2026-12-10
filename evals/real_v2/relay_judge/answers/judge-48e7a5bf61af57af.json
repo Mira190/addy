@@ -1,0 +1,1 @@
+{"same_defect": false, "why": "Finding is about empty/0 FORCE_COLOR semantics, not unset giving False instead of None."}

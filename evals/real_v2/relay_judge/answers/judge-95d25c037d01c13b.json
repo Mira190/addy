@@ -1,0 +1,1 @@
+{"same_defect": false, "why": "Different: attrs recursion guard, not fields shadowing UnboundLocalError."}

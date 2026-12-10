@@ -1,0 +1,1 @@
+{"same_defect": true, "why": "Same: and/or precedence lets hash=True add field-based hash to exceptions."}

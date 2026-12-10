@@ -1,0 +1,1 @@
+{"same_defect": true, "why": "Same: empty code makes max() raise ValueError."}

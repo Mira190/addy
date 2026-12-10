@@ -1,0 +1,1 @@
+{"same_defect": true, "why": "Same: unset FORCE_COLOR yields False, disabling auto-detection."}
