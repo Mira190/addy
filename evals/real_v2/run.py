@@ -41,6 +41,7 @@ from addyflow.gitutil import git  # noqa: E402
 from addyflow.llm import PendingAnswer, RelayBackend  # noqa: E402
 from addyflow.models import Severity  # noqa: E402
 from addyflow.review.engine import Ledger, Reviewer  # noqa: E402
+from addyflow.review import prompts  # noqa: E402
 
 PALLETS = Path(os.environ.get("PALLETS_DIR", "/home/user/pallets"))
 RELAY = HERE / "relay"
@@ -56,6 +57,9 @@ VARIANTS = {
     # second candidate after the swap lost the one case only `intent` caught:
     # keep all three and add `contracts` (+1 finder call per PR).
     "standard_plus_contracts": dict(level="standard", lenses=["correctness", "edge_cases", "intent", "contracts"]),
+    # third: the verifier rejected real regressions as "deliberate" (see prompts.VERIFIER_SYSTEM_V2)
+    "plus_contracts_vsys2": dict(level="standard", lenses=["correctness", "edge_cases", "intent", "contracts"],
+                                 verifier_system="v2"),
 }
 
 JUDGE_SYSTEM = (
@@ -93,7 +97,8 @@ def run_case(variant: str, case: dict, backend):
     diff = parse(raw)
     cfg = config.Config(level=VARIANTS[variant]["level"])
     inp = review_input_for(repo, base, head, diff, intent, cfg)
-    return Reviewer(backend, cfg, lenses=VARIANTS[variant].get("lenses"), max_workers=128).review(inp, Ledger())
+    return Reviewer(backend, cfg, lenses=VARIANTS[variant].get("lenses"), max_workers=128,
+                    verifier_system={"v2": prompts.VERIFIER_SYSTEM_V2}.get(VARIANTS[variant].get("verifier_system"))).review(inp, Ledger())
 
 
 def at_place(f, a) -> bool:

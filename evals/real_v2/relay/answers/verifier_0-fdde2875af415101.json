@@ -1,0 +1,1 @@
+{"valid": true, "reason": "measure.py:68 binds `measurements`, but lines 72 and 73 read `measurments`, which is not defined anywhere in the module. Any call that gets past the signature raises NameError.", "citations": ["rich/measure.py:68", "rich/measure.py:72", "rich/measure.py:73"]}

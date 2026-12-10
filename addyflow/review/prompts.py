@@ -93,6 +93,18 @@ is invalid. Mark it valid only if you can point to the specific code that makes
 it a real defect.
 """
 
+# v2 (candidate, real_v2 dev): most wrong rejections there read "the change is
+# deliberate, so not a defect" for regressions the project later fixed. Looking
+# intentional is not the same as being asked for.
+VERIFIER_SYSTEM_V2 = VERIFIER_SYSTEM + """\
+A change that looks deliberate is not thereby correct. If the diff changes
+behaviour that callers, subclasses, stored data or users on a supported
+platform relied on, and the PR intent neither asks for nor announces that
+change, the report is valid: judge it by who breaks, not by whether the code
+looks intentional. Mark it invalid as intended only when the PR intent, or a
+changelog or docs edit in this diff, states the new behaviour.
+"""
+
 VERIFIER_SCHEMA = {
     "type": "object",
     "properties": {

@@ -228,7 +228,8 @@ def _merge(g: list[Finding]) -> Finding:
 
 class Reviewer:
     def __init__(self, backend: Backend, cfg: Config, lenses: list[str] | None = None,
-                 max_workers: int = 8, early_stop: bool = True, lessons=None):
+                 max_workers: int = 8, early_stop: bool = True, lessons=None,
+                 verifier_system: str | None = None):
         self.backend = backend
         self.lessons = lessons  # addyflow.lessons.LessonStore (active lessons only take effect)
         self.cfg = cfg
@@ -238,6 +239,7 @@ class Reviewer:
         self.quorum = spec["quorum"]
         self.max_workers = max_workers
         self.early_stop = early_stop
+        self.verifier_system = verifier_system or prompts.VERIFIER_SYSTEM
 
     # ---- stage 1: find ---------------------------------------------------
     def _find(self, inp: ReviewInput, diff: Diff, ledger: Ledger,
@@ -299,7 +301,7 @@ class Reviewer:
         def _run(job):
             c, i = job
             out = self.backend.complete_json(
-                role=f"verifier:{i}", system=prompts.VERIFIER_SYSTEM,
+                role=f"verifier:{i}", system=self.verifier_system,
                 prompt=prompts.verifier_prompt(
                     finding=c.to_dict(),
                     history=self.lessons.for_candidate(c.file, c.bug_class, c.category) if self.lessons else None),

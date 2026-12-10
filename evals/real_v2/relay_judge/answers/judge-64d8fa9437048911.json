@@ -1,0 +1,1 @@
+{"same_defect": true, "why": "Both say _cell_len no longer skips the character after a ZWJ, so ZWJ emoji sequences are over-measured (2 cells becomes 4)."}

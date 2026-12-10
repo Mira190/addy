@@ -1,0 +1,22 @@
+{
+ "key": "judge-64d8fa9437048911",
+ "role": "judge",
+ "effort": "low",
+ "system": "You grade a code-review benchmark. You get the reference description of one real defect (written from the commit that later fixed it) and one finding a reviewer reported at the same place. Say whether the finding identifies the same defect: the same wrong behaviour with the same cause. A finding that only mentions the line, names a different problem, or is too vague to act on does not count. Wording, depth and the suggested fix do not matter.",
+ "prompt": "<reference_defect file=\"rich/cells.py\" line=\"153\">\n_cell_len no longer skips the character following a ZWJ, so ZWJ emoji sequences are over-measured (each joined emoji counted again).\n</reference_defect>\n\n<finding file=\"rich/cells.py\" line=\"152\">\nTitle: _cell_len no longer treats ZWJ as joining, so ZWJ emoji sequences are double counted and disagree with split_graphemes\n\nThe old code consumed the character after a ZWJ (next(iter_characters)) so '\ud83d\udc69\\u200d\ud83d\udd27' measured 2 cells. The new loop at rich/cells.py:152-160 simply ignores U+200D and then measures the following emoji, so the same sequence measures 4 cells. This contradicts the existing test_split_graphemes case ('\ud83d\udc69\\u200d\ud83d\udd27', expected cell_len 2, which asserts cell_len(text) == expected_cell_length at tests/test_cells.py:181 and so now fails), and contradicts split_graphemes which still skips the character after a ZWJ and reports a width of 2 (rich/cells.py:188-193). Callers now get inconsistent answers: set_cell_size/_wrap/Segment use cell_len while split_text/chop_cells use split_graphemes, so family/profession emoji will be mis-padded, mis-wrapped and cropped incorrectly. The crash fix (trailing ZWJ -> StopIteration) was made by dropping ZWJ semantics instead of guarding the skip, and test_zwj only covers digits, not emoji joins.\n</finding>",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "same_defect": {
+    "type": "boolean"
+   },
+   "why": {
+    "type": "string"
+   }
+  },
+  "required": [
+   "same_defect",
+   "why"
+  ]
+ }
+}
