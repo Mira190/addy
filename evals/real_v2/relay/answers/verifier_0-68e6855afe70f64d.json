@@ -1,0 +1,1 @@
+{"valid": true, "reason": "docs/blueprints.rst line 131 in the added example reads child = Blueprint(\"child\", __name__, url_prefix=\"/child) with the closing quote missing, so the documented snippet is a syntax error as written. It is a small docs defect, but the line contains exactly what is claimed.", "citations": ["docs/blueprints.rst:131"]}
