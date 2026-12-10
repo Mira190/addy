@@ -1,0 +1,1 @@
+{"valid":true,"reason":"The implementation is `def set_disabled(disabled)` but the stub declares `def set_disabled(run: bool)`. The keyword name differs and has inverted meaning, so `set_disabled(run=True)` passes type checking but raises TypeError at runtime. Nothing in the diff reconciles the two.","citations":["src/attr/validators.pyi:30","src/attr/validators.py:38"]}
